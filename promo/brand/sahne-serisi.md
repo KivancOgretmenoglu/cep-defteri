@@ -536,8 +536,87 @@ Kelime zamanları ElevenLabs Scribe ile ölçüldü (`assets/voice/sihir/words.j
 
 ---
 
+## 14. Taksitzilla
+**Durum:** üretildi (`out/taksitzilla.mp4`, 24,28 sn; serinin ilk reklam reelsi: sonda ortak takip satırı, takip kartının altında "Uygulama: link profilde" hapı) · **Tür:** dev canavar filmi · **Oyuncular:** Fıstık, üç minik canavar (TELEFON, KULAKLIK, MONT), dev Taksitzilla
+**Fikir:** "Ayda sadece…" denince taksit küçük görünür. Üç sevimli minik taksit birleşince ayda 2.750 TL'lik dev olur ve harçlığın keyif kısmını (KAHVE, SİNEMA) yer. Fikir listesinin 49. maddesi.
+
+**Kanca (0. kare):** Gece çatı katı; arkada neon tabelalı şehir (KAHVE, SİNEMA, MARKET, YURT), ay ve yıldızlar; önde KARGO kutuları. Turkuaz minik canavar kutusunun önünde, sağ patisindeki çubukta "TELEFON / 1.250 TL / × 12 ay" pankartı; sağda keyifli Fıstık. Kutu: **"Ayda sadece 1.250 TL mi?"**
+
+**Akış (videodaki zamanlar)**
+- 0–2,55 sn: Kanca; seslendirme 0,12'de. "1.250"de (1,65) pankart zıplar.
+- 2,6–5,8 sn: "Yanına kulaklık: 500. Mont: 1.000 lira!": kutu kapakları açılır; "kulaklık"ta (3,04) kulaklıklı mor canavar fırlar, "500"de (3,78) pankartı; "Mont"ta (4,74) atkılı kırmızı canavar, "1.000"de (5,24). Fıstık sevinçle el sallar. Kutu: "Sonra kulaklık 500 TL, mont 1.000 TL".
+- 5,85–7,4 sn: "Üçü birden ayda kaç lira?": canavarlar öne sıçrar, kalp atışı başlar. Kutu: "Sen hesapla: üçü birden ayda kaç TL?" (sayımda soluklaşır).
+- 7,45–10,45 sn: Karar anı (gerçek 3 sn): müzik ve altyazı susar; halka ve "HESAPLA / Ayda kaç TL? Yoruma yaz"; pankartlar kalp atışıyla zıplar, Fıstık patisi yüzünde düşünür.
+- 10,45 sn: Birleşme: canavarlar ortaya sıçrar, flaş, gümbürtü, duman; pankartlar uçup devin göğsünde birleşir.
+- 10,6–11,45 sn: Kamera geri çekilir; şehrin arkasından dev Taksitzilla yükselir ve kükrer (10,75–11,6); göğsünde "AYDA / 2.750 TL / 1.250 + 500 + 1.000". Fıstık çatıda titrer. Kutu: "Ayda 2.750 TL: Taksitzilla uyandı!"
+- 11,6–13,72 sn: "2.750! Taksitzilla uyandı!": "Taksitzilla"da (12,69) KAHVE tabelası kopup ağzına uçar (ham, neon söner, pencereler kararır), "uyandı"da (13,39) SİNEMA.
+- 13,9–16,1 sn: "Parça parça ödeyince toplamı görmüyoruz!": kart "BAĞIŞ DENEYİ: AYNI PARA": "“Günde 1 dolar” → DAHA ÇOK EVET" (14,28), "“Yılda 350 dolar” → DAHA AZ EVET" (15,15), ders satırı "Parçaya bölünen fiyat ucuz görünür" (15,65); altta zeminli kaynak satırı "Kaynak: Gourville 1998 · Journal of Consumer Research".
+- 16,15–18,8 sn: Cep Defteri, Özet: "Kullanılabilir para · Ay sonuna kadar"; "hepsini"de (16,93) yaklaşan taksitler alt alta (Telefon 1/12, Kulaklık 1/6, Mont 1/3, "Her ay · … taksit"), "toplar"da (17,33) tutar basamak basamak 6.900 → 5.650 → 5.150 → 4.150 TL, "kalanı"nda (17,89) yeşil, "gösterir"de (18,19) "günde yaklaşık 180 TL · 23 gün". Kutu: "Cep Defteri'nde taksitler alt alta, kalan ortada".
+- 18,85–20,75 sn: Kapanış sorusu (altyazısız): kutu "Senin şu an kaç taksitin var?" + "Yoruma yaz".
+- 20,8–23,7 sn: Ortak takip satırı ve takip kartı; 21,3'te altında "Uygulama: link profilde · Android · ücretsiz" hapı; 23,25'te Fıstık'ın patisi "Takip et"e basar, düğme "Takip ediliyor" olur.
+- 23,73–24,28 sn: Karartma, dairesel geçişle yeniden kanca (döngü).
+
+**Müzik:** kancada `chip`, soru ve sayımda `quiz` (sayımda bant durması), dev canavarda `horror`, araştırmada `lofi`, uygulama, soru ve takipte `pop`, döngüde yine `chip`. Kutu kapağı, minik canavar cıyakları, pankart vuruşları, kalp atışı ve sayım; birleşmede gümbürtü ve yer gürlemesi, kükreme (seslendirmeden önce biter), tabela yemede neon sönmesi ve "ham"; arkada gece rüzgârı ve uzak şehir uğultusu. Konuşma altında müzik `voiceDuck` ile kısılır. Miks −14,3 LUFS, tepe −2,6 dBTP.
+
+**Seslendirme (videodaki hali; hepsi voice_check'te UYGUN)**
+1. `[energetic]` Telefon: ayda sadece bin iki yüz elli lira! (3,78 dB)
+2. `[excited]` Yanına kulaklık: beş yüz. Mont: bin lira! (4,24 dB)
+3. `[curious]` Üçü birden ayda kaç lira? (4,31 dB)
+4. İki bin yedi yüz elli! Taksitzilla uyandı! (`eleven_multilingual_v2`, etiketsiz, 4,09 dB; `[dramatic]` v4 iki denemede 6,12 ve 5,83 dB)
+5. `[dramatic]` Parça parça ödeyince toplamı görmüyoruz! (3,89 dB)
+6. `[excited]` Cep Defteri hepsini toplar, kalanı gösterir! (4,37 dB)
+7. `[playful]` Senin şu an kaç taksitin var? (altyazısız, 4,55 dB)
+8. `[playful]` Her hafta bir para tuzağı. Kaçırmamak için takip et! (ortak takip satırı, `assets/voice/ortak/takip.mp3`)
+
+Kelime zamanları ElevenLabs Scribe ile ölçüldü (`assets/voice/taksit/words.json`). ElevenLabs akışı: "Cep Defteri · Taksitzilla seslendirme".
+
+**Kapanış kutusu:** "Senin şu an kaç taksitin var?" · çip: "Yoruma yaz" · ardından takip kartı (altında "Uygulama: link profilde" hapı)
+**Uygulamayla bağ:** Her taksiti Bütçe'de "Taksitli ödeme" planı olarak yaz: kullanılabilir para yaklaşan taksitleri baştan düşer ve Özet'te "günde yaklaşık … TL" görünür; yaklaşan ödemelerde "1/12" gibi etiketlenir.
+**Açıklamanın ilk satırı:** "Ayda sadece 1.250 TL" ama üçü birden ayda kaç TL? 🦖
+**Doğrulama sonucu:** Gourville (1998), "Pennies-a-Day: The Effect of Temporal Reframing on Transaction Evaluation", *Journal of Consumer Research* 24(4): 395–408. Bağış senaryosunda aynı tutar günlük ("günde 1 dolar") ya da yıllık ("yılda yaklaşık 350 dolar") istendi; küçük tutarda günlük çerçeve daha çok kabul aldı. İkincil kaynaklardaki yüzdeler tutarsız olduğu için ekranda yalnız yön var ("daha çok / daha az evet"); makalenin tam metnine bu ortamdan erişilemedi (ağ kuralı). Atlas ve Bartels (2018) büyük tutarlarda bu çerçevenin tersine dönebileceğini not eder. Taksit tutarları ve kullanılabilir para örnek. reels-analiz turu: 12 izleyici-ajandan 10'u tamamladı (iki Opus değerlendirici durduruldu); v2 düzeltmeleri: kapanışta tek çağrı, araştırma kartına ders satırı ve okunur kaynak satırı, telefon ekranı alt güvenli alanın üstünde, tutar ara değersiz, kükreme seslendirmeden önce, dev etiket binanın üstünde; sonda İNDİR satırı yerine ortak takip satırı ve kartı (CLAUDE.md), indirme yolu kartın altındaki hapta.
+
+---
+
+## 15. Para Mahkemesi
+**Durum:** üretildi (`out/para-mahkemesi.mp4`, 24,08 sn; reklam reelsi: sonda ortak takip satırı, takip kartının altında "Uygulama: link profilde" hapı) · **Tür:** mahkeme · **Oyuncular:** hakim Bilge (cübbe, tokmak), sanıklar Ceviz ve Diken
+**Fikir:** Hesap eşit bölünecekse herkes biraz daha fazla ısmarlar; az yiyen fazlasını öder. İzleyici jüridir: EŞİT mi, AYRI mı? Fikir listesinin 33. maddesi.
+
+**Kanca (0. kare):** Karanlık mahkeme salonu, ahşap paneller, altın terazi, spot ışıkları; kürsüde cübbeli hakim Bilge, kanadında tokmak; önde ayakta Ceviz (çorba) ve Diken (biftek + tatlı), aralarında sehpalarda kartlar "CEVİZ / ÇORBA / 200 TL" ve "DİKEN / BİFTEK+TATLI / 1.000 TL". Kutu: **"Jüri sensin: hesap nasıl bölünür?"**
+
+**Akış (videodaki zamanlar)**
+- 0–3,75 sn: Kanca; 0,15'te tokmak iner, salon uğultusu susar; seslendirme 0,12'de. "çorba"da (0,45) Ceviz höpürdetir, 0,6'dan itibaren kamera Ceviz'e; "200"de (1,35) kartı zıplar. "Diken"de (2,15) spot ve kamera Diken'e; "biftek"te cızırtı, "tatlı"da zil, "1.000"de (3,52) kart ve yazar kasa.
+- 3,8–5,78 sn: "Diken, eşit bölelim diyor. Sen?": "eşit"te (4,38) Diken'in balonu "EŞİT BÖLELİM!" (bu sürede altyazı yok), Ceviz şaşırır; "Sen?"de (5,58) kamera geri çekilir, kalp atışı. Kutu: "Sen olsan? EŞİT mi, AYRI mı?"
+- 5,85–8,85 sn: Karar anı (gerçek 3 sn): müzik ve altyazı susar; halka ve "KARAR VER / EŞİT mi, AYRI mı? Yoruma yaz"; Bilge'nin tokmağı havada, her saniye hafifçe iner.
+- 8,85 sn: Tokmak iner (vurucu akor, flaş).
+- 9,05–11,48 sn: "Eşit bölünce Ceviz, 400 lira fazla öder!": pano "EŞİT: 1.200 ÷ 2 = 600 TL" (9,35), "CEVİZ: yedi 200, öder 600" (9,72), "400"de (10,35) kırmızı "+400 TL" damgası, hüzünlü trombon.
+- 11,6–14,7 sn: "Gerçek deneyde: eşit bölünce sipariş üçte bir arttı!": kart "RESTORAN DENEYİ · 6 KİŞİLİK MASALAR": "Ayrı ödeyince" (12,5) ve "Eşit bölününce" (13,4) çubukları, "+1/3", ders satırı "Eşit bölününce kişi başı ≈ 1/3 fazla sipariş" (13,9); altında zeminli kaynak satırı.
+- 14,65–17,7 sn: Cep Defteri, Yeni işlem: "1.200 TL · Yemek & kafe · Hesap: Banka"; "hesabı"nda (15,63) "Hesabı bölüş" açılır, Diken seçilir; "kim"de (16,53) "Diken payı 1.000 TL" yazılır ve not "Senin harcaman 200 TL olarak yazılır; Diken sana 1.000 TL borçlu olur."; 17,1'de Kaydet; 17,39'da "✓ Bölüşüldü · senin payın 200 TL, Diken 1.000 TL borçlu".
+- 17,75–20,55 sn: Kapanış sorusu (altyazısız): kutu "Siz nasıl bölüyorsunuz?" + "Yoruma yaz".
+- 20,6–23,5 sn: Ortak takip satırı ve takip kartı; 21,1'de altında "Uygulama: link profilde · Android · ücretsiz" hapı; 23,05'te Ceviz'in patisi "Takip et"e basar, düğme "Takip ediliyor" olur.
+- 23,53–24,08 sn: Karartma, döngü.
+
+**Müzik:** kancada `ragtime` (sessiz film komedisi), soruda `thriller` (sayımda bant durması), kararda `melodrama` (tokmak anında vurucu akor), araştırmada `lofi`, uygulama, soru ve takipte `pop`, döngüde `ragtime`. Salon uğultusu, tokmak, höpürtü, ızgara cızırtısı, yazar kasa, Diken'in burun çekişi, kalp atışı ve sayım, damga, hüzünlü trombon, uygulama tıkları. Miks −14,1 LUFS, tepe −2,8 dBTP.
+
+**Seslendirme (videodaki hali)**
+1. `[energetic]` Ceviz çorba içti: iki yüz. Diken biftek ve tatlı: bin! (5,35 dB)
+2. `[curious]` Diken, eşit bölelim diyor. Sen? (5,30 dB)
+3. `[dramatic]` Eşit bölünce Ceviz, dört yüz lira fazla öder! (4,87 dB)
+4. `[excited]` Gerçek deneyde: eşit bölünce sipariş üçte bir arttı! (4,66 dB)
+5. `[excited]` Cep Defteri'nde hesabı bölüş: kim ne yediyse o! (4,31 dB)
+6. Siz nasıl bölüyorsunuz: eşit mi, kim ne yediyse mi? (`eleven_multilingual_v2`, etiketsiz, 4,54 dB; `[playful]` v4 iki denemede 5,55 ve 5,99 dB; altyazısız)
+7. `[playful]` Her hafta bir para tuzağı. Kaçırmamak için takip et! (ortak takip satırı, `assets/voice/ortak/takip.mp3`)
+
+Üretilip kullanılmayan: `[dramatic]` "Dava: bin iki yüz liralık hesap!" (süre 25 sn'yi aşmasın diye çıkarıldı). Kelime zamanları ElevenLabs Scribe ile ölçüldü (`assets/voice/mahkeme/words.json`). ElevenLabs akışı: "Cep Defteri · Para Mahkemesi seslendirme".
+
+**Kapanış kutusu:** "Siz nasıl bölüyorsunuz?" · çip: "Yoruma yaz" · ardından takip kartı (altında "Uygulama: link profilde" hapı; "Hep biftek söyleyen arkadaşına gönder" açıklamada)
+**Uygulamayla bağ:** Gider girerken "Hesabı bölüş": kendi payın gider olarak, arkadaşının payı alacak olarak yazılır; kim kime ne borçlu Borçlar'da durur.
+**Açıklamanın ilk satırı:** Hesap eşit mi bölünmeli, kim ne yediyse mi? ⚖️
+**Doğrulama sonucu:** Gneezy, Haruvy ve Yafe (2004), "The Inefficiency of Splitting the Bill", *The Economic Journal* 114(495): 265–280. Restoranda altışar kişilik gruplar; ödeme koşulu (herkes kendi ödüyor, eşit bölüşüyor, yemek bedava) sipariş öncesi biliniyordu. İkincil kaynaklara göre kişi başı ortalama sipariş kendi öderken ≈37,3, eşit bölünürken ≈50,9, bedavayken ≈82,3 (para birimi kaynaklarda tutarsız); oran ≈1,36, ekranda "≈ 1/3 fazla". İki kişilik hikâyede etki daha küçük olabilir; bu yüzden kart deneyin masa boyunu söyler. Makalenin tam metnine bu ortamdan erişilemedi. reels-analiz turu: 12 izleyici-ajandan 10'u tamamladı; v2 düzeltmeleri: kapanışta tek çağrı ("Biftekçi arkadaşına gönder" açıklamaya), opak karar panosu, kartlarda kimin olduğu, araştırma kartında masa boyu ve ders satırı, okunur kaynak satırı, telefon ekranı alt güvenli alanın üstünde, açılış planı daha uzun; sonda İNDİR satırı yerine ortak takip satırı ve kartı (CLAUDE.md), indirme yolu kartın altındaki hapta.
+
+---
+
 ## Kaynaklar
-- Gneezy, Haruvy ve Yafe (2004): [RePEc](https://ideas.repec.org/a/ecj/econjl/v114y2004i495p265-280.html), [özet](https://en.wikipedia.org/wiki/Unscrupulous_diner%27s_dilemma)
+- Gneezy, Haruvy ve Yafe (2004): [RePEc](https://ideas.repec.org/a/ecj/econjl/v114y2004i495p265-280.html), [UCSD Rady (PDF)](https://rady.ucsd.edu/_files/faculty-research/uri-gneezy/splitting-bill.pdf), [özet](https://en.wikipedia.org/wiki/Unscrupulous_diner%27s_dilemma)
 - Bankrate (2021) borç anketi: [PDF](https://www.bankrate.com/pdfs/pr/20211213-lending-money-survey.pdf)
 - Sussman ve Alter (2012): [NYU Stern özeti](https://stern.nyu.edu/experience-stern/faculty-research/adam-alter-exceptional-expense)
 - Hershfield ve ark. (2011): [Stanford VHIL](https://vhil.stanford.edu/publications/increasing-saving-behavior-through-age-progressed-renderings-future-self), [CLEAR incelemesi](https://clear.dol.gov/study/increasing-saving-behavior-through-age-progressed-renderings-future-self-hershfield-et-al-2011)
@@ -553,4 +632,5 @@ Kelime zamanları ElevenLabs Scribe ile ölçüldü (`assets/voice/sihir/words.j
 - Dunn, Aknin ve Norton (2008): [Science](https://www.science.org/doi/10.1126/science.1150952), [Harvard Gazette](https://news.harvard.edu/gazette/story/2008/04/money-spent-on-others-can-buy-happiness/), [ScienceDaily](https://www.sciencedaily.com/releases/2008/03/080320150034.htm), [HBS Working Knowledge](https://www.library.hbs.edu/working-knowledge/spending-on-happiness)
 - Aknin, Dunn, Proulx, Lok ve Norton (2020) kayıtlı yineleme: [ResearchGate](https://www.researchgate.net/publication/340468788_Does_spending_money_on_others_promote_happiness_A_registered_replication_report) · Kim ve ark. (2022): [PLOS ONE](https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0272434), [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC9451075/)
 - Tversky ve Kahneman (1981): [Science](https://www.science.org/doi/10.1126/science.7455683), [Indiana Public Media](https://indianapublicmedia.org/amomentofscience/when-psychology-meets-accounting.php)
+- Gourville (1998): [RePEc](https://ideas.repec.org/a/oup/jconrs/v24y1998i4p395-408.html) · Atlas ve Bartels (2018): [JCR (PDF)](https://home.uchicago.edu/~bartels/papers/Atlas-Bartels-2018-JCR.pdf)
 - Shampanier, Mazar ve Ariely (2007): [Duke (PDF)](https://people.duke.edu/~dandan/webfiles/PapersPI/Zero%20as%20a%20Special%20Price.pdf), [Semantic Scholar](https://www.semanticscholar.org/paper/Zero-as-a-Special-Price:-The-True-Value-of-Free-Shampanier-Mazar/91783e7de55a3a0f2523b7c4f4f85c12faf5a5bf) · Ariely, Time yazısı: [danariely.com](https://danariely.com/time-magazine/) · özet: [The Decision Lab](https://thedecisionlab.com/reference-guide/psychology/zero-price-effect)

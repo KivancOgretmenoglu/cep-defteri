@@ -734,3 +734,69 @@ Cep Defteri'nde kargo bedava olsun diye eklediğin ürünü ayrı yaz: kargonun 
 ```
 
 **Yayın notu:** Kapak karesi olarak 0,0 sn'yi seç (sihir şovu, silindir şapkalı Diken, TRÜF 15 TL / ŞEKER 1 TL kartları, Ceviz + "Bu numaraya herkes kanıyor"). En iyi zaman Efsane Cuma'dan (27 Kasım 2026) önceki günler: kargo kampanyaları konuşulurken. 40. madde (Efsane Cuma zombileri) de aynı haftaya planlıysa ikisinin arasına en az iki gün koy. İlk yorumu sabitle: "Ceviz önce trüfü seçti, şeker bedava olunca ona koştu. Sen ne derdin: T mi, Ş mi? (Tutarlar örnek.)" Karar anında soru "TRÜF mü, ŞEKER mi?" + "Yoruma yaz": izleyicinin kendi seçimi. Çağrılar sonda: önce kapanış sorusu + "Yoruma yaz", sonra ortak takip satırı ve takip kartı. Rakamlar Ariely'nin anlattığı deneyden; makaledeki deneylerde fiyatlar farklı, bu yüzden ekrandaki kaynak satırı önce kitabı sayar ("Ariely 2008 · Shampanier, Mazar ve Ariely 2007"). Instagram'da "Yapay zekâ bilgisi" etiketini aç.
+
+---
+
+## 33 · taksitzilla (kavram: parçalı fiyat / "ayda sadece", Sahne serisi, ilk reklam reelsi, seslendirme: Buğra, döngülü, 24,28 sn)
+
+**Neden bu video:** Fikir listesindeki 49. madde; uygulama Play Store'a çıktıktan sonra hem organik hem de öne çıkarılarak (günde 5 $) indirme toplamak için. Hikâye bir para tuzağı (taksiti ayda tutarıyla görmek), çözüm uygulamanın asıl işi: kullanılabilir para yaklaşan taksitleri baştan düşer. Sonda her reelsteki gibi ortak takip satırı ve takip kartı var; kartın altındaki "Uygulama: link profilde · Android · ücretsiz" hapı indirme yolunu gösterir.
+
+**Seslendirme satırları** (`assets/voice/taksit/k1…k7.mp3`, ortak `assets/voice/ortak/takip.mp3`; ElevenLabs akışı "Cep Defteri · Taksitzilla seslendirme"):
+1. `[energetic]` Telefon: ayda sadece bin iki yüz elli lira!
+2. `[excited]` Yanına kulaklık: beş yüz. Mont: bin lira!
+3. `[curious]` Üçü birden ayda kaç lira?
+4. İki bin yedi yüz elli! Taksitzilla uyandı! (`eleven_multilingual_v2`, etiketsiz)
+5. `[dramatic]` Parça parça ödeyince toplamı görmüyoruz!
+6. `[excited]` Cep Defteri hepsini toplar, kalanı gösterir!
+7. `[playful]` Senin şu an kaç taksitin var? (altyazısız) + ortak takip satırı
+
+**Açıklama:**
+```
+"Ayda sadece 1.250 TL" ama üçü birden ayda kaç TL? 🦖
+Senin şu an kaç taksitin var? Yoruma yaz 👇
+📌 Kaydet; bir dahaki "ayda sadece" yazısında aklına gelsin.
+
+Telefon 12 × 1.250 TL, kulaklık 6 × 500 TL, mont 3 × 1.000 TL. Tek tek bakınca minik görünüyorlar; birlikte ilk üç ay her ay 2.750 TL. Tutarlar örnek.
+Araştırma: aynı bağış "günde 1 dolar" diye istenince, "yılda 350 dolar" diye istenmesine göre daha çok kişi kabul ediyor (Gourville, 1998, Journal of Consumer Research). Parçalara bölünen fiyat, toplamından küçük görünüyor.
+Cep Defteri'nde taksitleri "Taksitli ödeme" planı olarak yazınca kullanılabilir paran hepsini baştan düşer: ay sonuna kadar günde ne kadar harcayabileceğini görürsün.
+
+Cep Defteri Play Store'da, ücretsiz 👉 link profilde
+"Ayda sadece" diyen arkadaşına gönder.
+
+#taksit #öğrencibütçesi #bütçe #paraipuçları #davranışsalekonomi #harçlık #cepdefteri
+```
+
+**Yayın notu:** Kapak karesi 0,0 sn (çatı, neon şehir, pankartlı minik canavar, Fıstık + "Ayda sadece 1.250 TL mi?"). İlk yorumu sabitle: "Ekrandaki rakamlarla: üçü birden ayda kaç TL? Cevabı 10. saniyede 🦖 (Tutarlar örnek.)" Videodaki hap ve açıklama "link profilde" diyor: profildeki bağlantı Play Store sayfasına gitsin (`…&utm_source=instagram&utm_campaign=profil`). Öne çıkarılacaksa: hedef "Daha fazla web sitesi ziyareti", bağlantı UTM'li Play Store linki (`…&utm_source=instagram&utm_campaign=taksitzilla`); müzik koddan üretildiği için telifli değil, öne çıkarmaya uygun. Trend ses denenecekse müziksiz sürümü yükle (`out/taksitzilla-muziksiz.mp4`), ama o sürüm öne çıkarılırken Instagram sesi değiştirmeni isteyebilir. Instagram'da "Yapay zekâ bilgisi" etiketini aç (yapay seslendirme).
+
+---
+
+## 34 · para-mahkemesi (kavram: hesap bölüşme / eşit bölünce fazla sipariş, Sahne serisi, reklam reelsi, seslendirme: Buğra, döngülü, 24,08 sn)
+
+**Neden bu video:** Fikir listesindeki 33. madde; öğrencilerin her hafta yaşadığı bir tartışma (eşit mi, kim ne yediyse mi). İzleyici jüri: yorumda kendi usulünü yazar, arkadaşına gönderir. Çözüm uygulamanın "Hesabı bölüş" özelliği. Sonda her reelsteki gibi ortak takip satırı ve takip kartı var; kartın altındaki "Uygulama: link profilde · Android · ücretsiz" hapı indirme yolunu gösterir.
+
+**Seslendirme satırları** (`assets/voice/mahkeme/m2…m6.mp3`, `m7c.mp3`, ortak `takip.mp3`; ElevenLabs akışı "Cep Defteri · Para Mahkemesi seslendirme"):
+1. `[energetic]` Ceviz çorba içti: iki yüz. Diken biftek ve tatlı: bin!
+2. `[curious]` Diken, eşit bölelim diyor. Sen?
+3. `[dramatic]` Eşit bölünce Ceviz, dört yüz lira fazla öder!
+4. `[excited]` Gerçek deneyde: eşit bölünce sipariş üçte bir arttı!
+5. `[excited]` Cep Defteri'nde hesabı bölüş: kim ne yediyse o!
+6. Siz nasıl bölüyorsunuz: eşit mi, kim ne yediyse mi? (`eleven_multilingual_v2`, etiketsiz, altyazısız) + ortak takip satırı
+
+**Açıklama:**
+```
+Hesap eşit mi bölünmeli, kim ne yediyse mi? ⚖️
+Siz nasıl bölüyorsunuz? Yoruma yaz 👇
+📌 Kaydet; bir dahaki yemekte aklına gelsin.
+
+Ceviz çorba içti: 200 TL. Diken biftek ve tatlı yedi: 1.000 TL. Hesap 1.200 TL. Eşit bölünce kişi başı 600 TL: Ceviz yediğinden 400 TL fazla öder. Tutarlar örnek.
+Araştırma: altışar kişilik masalarla yapılan bir restoran deneyinde, hesabın eşit bölüneceğini bilen masalar, herkesin kendi ödediği masalara göre kişi başı yaklaşık üçte bir daha fazla sipariş verdi (Gneezy, Haruvy ve Yafe, 2004, Economic Journal). Fazlası ortak hesaba yazılınca "nasılsa bölüşüyoruz" demek kolaylaşıyor. Benzer şeyler yediyseniz eşit bölmek pratik; fark büyükse ayrı ödemek adil.
+Cep Defteri'nde gideri girerken "Hesabı bölüş"e dokun: kendi payın gider, arkadaşının payı alacak olarak yazılır; kim kime ne borçlu, unutulmaz.
+
+Cep Defteri Play Store'da, ücretsiz 👉 link profilde
+Hep biftek söyleyen arkadaşına gönder 😄
+
+#hesapbölüşme #öğrencihayatı #arkadaşlar #öğrencibütçesi #bütçe #davranışsalekonomi #cepdefteri
+```
+
+**Yayın notu:** Kapak karesi 0,0 sn (mahkeme salonu, hakim Bilge, Ceviz ve Diken, "CEVİZ · ÇORBA 200 TL" / "DİKEN · BİFTEK+TATLI 1.000 TL" + "Jüri sensin: hesap nasıl bölünür?"). İlk yorumu sabitle: "Jüri kararını ver: EŞİT mi, AYRI mı? Bir sonraki davada sonucu okuyacağız ⚖️" Öne çıkarılacaksa: hedef "Daha fazla web sitesi ziyareti", bağlantı UTM'li Play Store linki (`…&utm_source=instagram&utm_campaign=para-mahkemesi`). Instagram'da "Yapay zekâ bilgisi" etiketini aç.
+

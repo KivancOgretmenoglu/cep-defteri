@@ -3515,6 +3515,315 @@ def cue_sihir(t0, skip=0, o=None):
         put(SFX, key_click(0.4), T(o['dim'])); put(SFX, sub(0.8), T(o['dim'] + 0.02), 0.3)
 
 
+
+def takip_sfx(T, o):
+    """Ortak takip kartı (indir.js: takipKarti): kart açılır, "Uygulama: link profilde" hapı belirir; pati "Takip et"e basar."""
+    if 'follow' in o:
+        F = o['follow']
+        put(SFX, stereo_move(whoosh(0.3, 500, 2400, 0.5), -0.3, 0.2), T(F - 0.05), 0.18)
+        put(SFX, bloop(520, 1300, 0.07, 0.28), T(F + 0.05))
+        put(SFX, bloop(700, 1500, 0.06, 0.14), T(F + 0.55), pan=0.1)
+    if 'tapf' in o:
+        Tf = o['tapf']
+        put(SFX, ui_tap(0.6), T(Tf))
+        put(SFX, fm_bell(1568, 0.7, 0.18), T(Tf + 0.06))
+        put(SFX, pling(2093, 0.1, 0.5), T(Tf + 0.12), pan=0.3)
+
+
+def indir_sfx(T, o):
+    """Ortak İNDİR kartı (indir.js): kart açılır; pati "Yükle"ye basar, yükleme çubuğu dolar, "Aç" zili."""
+    if 'follow' in o:
+        F = o['follow']
+        put(SFX, stereo_move(whoosh(0.3, 500, 2400, 0.5), -0.3, 0.2), T(F - 0.05), 0.18)
+        put(SFX, bloop(520, 1300, 0.07, 0.28), T(F + 0.05))
+        put(SFX, bloop(700, 1500, 0.06, 0.16), T(F + 0.55), pan=0.1)  # "Link profilde" hapı
+    if 'tapf' in o:
+        Tf = o['tapf']
+        put(SFX, ui_tap(0.6), T(Tf))
+        for i in range(6):  # yükleme: yükselen kısa tıklar
+            put(SFX, bloop(500 + i * 120, 700 + i * 140, 0.04, 0.1), T(Tf + 0.1 + i * 0.1), pan=0.2)
+        put(SFX, fm_bell(1568, 0.7, 0.2), T(Tf + 0.78))
+        put(SFX, pling(2093, 0.1, 0.5), T(Tf + 0.84), pan=0.3)
+
+
+def roar(d=1.25):
+    """dev canavar kükremesi: kayan perdeli testere + hırıltılı gürültü, ağız formantı açılıp kapanır"""
+    n = int(d * SR)
+    t = np.arange(n) / SR
+    f = glide(118, 58, d, 0.8) * (1 + 0.03 * np.sin(2 * np.pi * 7 * t))
+    ph = phase(f)
+    x = wave_(ph, 'saw') * 0.7 + wave_((ph * 2.01) % 1.0, 'saw') * 0.3 + wave_((ph * 0.5) % 1.0, 'saw') * 0.4
+    g = noise(d) * (0.55 + 0.45 * np.sin(2 * np.pi * 31 * t))
+    c = 380 + 1100 * np.sin(np.pi * np.clip(t / d, 0, 1)) ** 0.7
+    y = sweep_bp(x + 0.6 * g, c, q=0.9) * 2.2 + lp(x, 300) * 0.8
+    y = np.tanh(y * 1.8) * adsr(n, 0.07, 0.3, 0.75, 0.4)
+    k = kick(1.0) * 0.8
+    y[: len(k)] += k
+    return y * 0.8
+
+
+def chomp():
+    """ham: diş vuruşu + çatırtı"""
+    x = np.zeros(int(0.35 * SR))
+    for off, v in ((0.0, 1.0), (0.1, 0.7)):
+        c = bp(noise(0.06), 900, 6000) * expd(0.06, 55) * v
+        b = np.sin(2 * np.pi * phase(glide(180, 70, 0.08))) * expd(0.08, 40) * v * 0.9
+        i = int(off * SR)
+        x[i : i + len(c)] += c
+        x[i : i + len(b)] += b
+    return np.tanh(x * 1.4)
+
+
+def neon_off():
+    """neon söner: vızıltı, iki çıtırtı, sus"""
+    d = 0.45
+    t = tt(d)
+    hum = wave_(phase(np.full(len(t), 100.0)), 'square') * 0.12 * (np.sin(2 * np.pi * 9 * t) > -0.2)
+    hum = lp(hum, 2200) * np.clip(1 - t / d, 0, 1)
+    for off in (0.12, 0.27):
+        c = bp(noise(0.02), 2000, 9000) * expd(0.02, 120) * 0.6
+        i = int(off * SR)
+        hum[i : i + len(c)] += c
+    return hum
+
+
+def cardboard():
+    """karton kapak açılır: kısa kağıt sürtmesi + boğuk tık"""
+    x = bp(noise(0.12), 400, 3500) * expd(0.12, 22) * 0.7
+    k = np.sin(2 * np.pi * phase(glide(240, 120, 0.06))) * expd(0.06, 50) * 0.6
+    x[: len(k)] += k
+    return x
+
+
+def critter(f0=900, n=2, v=0.3):
+    """minik canavar cıyaklaması (sevimli)"""
+    out = np.zeros(int((0.12 * n + 0.1) * SR))
+    for j in range(n):
+        f = glide(f0 * (1 + 0.12 * j), f0 * 1.5 * (1 + 0.12 * j), 0.09)
+        x = np.sin(2 * np.pi * phase(f) + 1.2 * np.sin(2 * np.pi * 38 * tt(0.09))) * np.sin(np.pi * np.linspace(0, 1, len(f))) * v
+        i = int(j * 0.12 * SR)
+        out[i : i + len(x)] += x
+    return out
+
+
+def cue_taksit(t0, skip=0, o=None):
+    """Taksitzilla (gece şehri, çatı): gece ambiyansı, kutu kapakları, minik canavar cıyakları, pankart vuruşları, kalp atışı
+    ve gerçek 3 sn sayım, birleşme (yükseliş + flaş + gümbürtü), devin yükselişi ve kükremesi, tabela yeme (kopma, ham, neon
+    söner), araştırma kartı, uygulama satırları ve tutar sayacı, kapanış, takip kartı. Takvim taksit.js'teki SCENES.taksit ile aynı."""
+    o = o or {}
+    T = at(t0, skip)
+
+    def thump(v):
+        x = np.sin(2 * np.pi * phase(glide(70, 40, 0.18))) * expd(0.18, 16)
+        h = np.sin(2 * np.pi * phase(glide(170, 95, 0.1))) * expd(0.1, 30) * 0.45
+        x[: len(h)] += h
+        return x * v
+
+    sub = lambda d=1.0: np.tanh(np.sin(2 * np.pi * phase(glide(65, 30, d))) * expd(d, 3) * 1.4)
+
+    if 'p1250' in o:  # açılış: gece rüzgârı ve uzak şehir uğultusu; minik canavar cıyaklar, "1.250"de pankart zıplar
+        D_ = o.get('dim', 23.0)
+        put(AMB, wind(D_) * 0.22, T(0))
+        put(AMB, lp(noise(D_), 140) * 0.35, T(0))
+        put(SFX, critter(980, 2, 0.22), T(0.25), pan=-0.1)
+        put(SFX, bloop(520, 1040, 0.07, 0.22), T(o['p1250'])); put(SFX, pling(1319, 0.1, 0.35), T(o['p1250'] + 0.06))
+    for kk, pk, f0, pan in (('kul', 'p500', 760, -0.4), ('mont', 'p1000', 1150, 0.3)):  # kutu açılır, canavar fırlar, pankart
+        if kk in o:
+            K = o[kk]
+            put(SFX, cardboard(), T(K - 0.2), 0.6, pan=pan)
+            put(SFX, boing(0.4, 0.22), T(K - 0.05), pan=pan)
+            put(SFX, critter(f0, 2, 0.24), T(K + 0.12), pan=pan)
+            put(SFX, ui_tap(0.4), T(K + 0.5), pan=pan)
+        if pk in o:
+            put(SFX, bloop(460, 920, 0.07, 0.2), T(o[pk]), pan=pan); put(SFX, pling(1175 if pk == 'p500' else 1480, 0.1, 0.35), T(o[pk] + 0.06), pan=pan)
+    if 'ask' in o:  # soru: alt vuruş; minikler sıraya sıçrar; kalp atışı
+        A, Z = o['ask'], o['zero']
+        put(SFX, sub(1.0), T(A - 0.03), 0.5)
+        for j, pan in enumerate((-0.4, 0.0, 0.4)):
+            put(SFX, critter(900 + j * 180, 1, 0.16), T(A + 0.08 + j * 0.05), pan=pan)
+        t, k = A + 0.15, 0
+        while t < Z - 0.1:
+            put(SFX, thump(0.9), T(t)); put(SFX, thump(0.6), T(t + 0.16))
+            t += max(0.42, 0.62 - 0.03 * k); k += 1
+    if 'count' in o:  # gerçek 3 saniye: bip, saat tıkı, sonda nefes
+        C, Z = o['count'], o['zero']
+        n = int(round(Z - C))
+        for j in range(n):
+            put(SFX, pluck(81 if j < n - 1 else 86, 0.14, 'square', 0.5, cut=4000, v=0.3), T(C + j))
+            put(SFX, tick(j % 2 == 0, 0.22), T(C + j + 0.5), pan=0.2)
+        put(SFX, inhale(0.3), T(Z - 0.32), 0.6)
+    if 'zero' in o:  # birleşme: ortaya sıçrayış, flaş, gümbürtü; dev yükselir ve kükrer
+        Z = o['zero']
+        for j, pan in enumerate((-0.5, 0.0, 0.5)):
+            put(SFX, stereo_move(whoosh(0.22, 500, 2200, 0.4), pan, 0.0), T(Z + 0.02 * j), 0.18)
+        put(SFX, boom(1.0), T(Z + 0.22), 0.55)
+        put(SFX, sub(1.4), T(Z + 0.22), 0.5)
+        rum = lp(noise(1.2), 180) * np.sin(np.pi * np.linspace(0, 1, int(1.2 * SR))) * 1.4  # yükselişte yer gürlemesi
+        put(SFX, rum, T(Z + 0.3), 0.7)
+        put(SFX, roar(0.8), T(Z + 0.42), 0.7)  # gümbürtüden sonra başlar, seslendirmeden önce biter
+        for i, pan in enumerate((-0.3, 0.3, 0.0)):  # pankartlar uçar, dev etikete yapışır
+            put(SFX, whoosh(0.25, 900, 3200, 0.4), T(Z + 0.3 + i * 0.05), 0.12, pan=pan)
+        put(SFX, stamp(), T(Z + 0.66), 0.5)
+    for ek in ('eat1', 'eat2'):  # tabela kopar, ağza uçar: ham; neon söner
+        if ek in o:
+            E_ = o[ek]
+            put(SFX, neon_off(), T(E_ - 0.02), 0.7, pan=-0.3 if ek == 'eat1' else 0.0)
+            put(SFX, whoosh(0.3, 600, 2600, 0.5), T(E_), 0.2)
+            put(SFX, chomp(), T(E_ + 0.3), 0.8)
+            put(SFX, sub(0.6), T(E_ + 0.3), 0.35)
+    if 'sci' in o:  # araştırma kartı ve satırlar
+        S = o['sci']
+        put(SFX, stereo_move(whoosh(0.35, 400, 3000, 0.6), 0.3, -0.1), T(S - 0.08), 0.2)
+        for rk, f in (('r1', 1319), ('r2', 988)):
+            if rk in o:
+                put(SFX, key_click(0.2), T(o[rk])); put(SFX, pling(f, 0.12, 0.4), T(o[rk] + 0.15))
+    if 'app' in o:  # telefon yükselir; satırlar gelir; tutar düşer; kalan parlar
+        A = o['app']
+        put(SFX, stereo_move(whoosh(0.35, 300, 2400, 0.5), 0.0, 0.0), T(A - 0.05), 0.2)
+        put(SFX, ui_tap(0.4), T(A + 0.3))
+        if 'rows' in o:
+            for i in range(3):
+                put(SFX, bloop(600 + 90 * i, 1200 + 90 * i, 0.05, 0.16), T(o['rows'] + i * 0.14))
+        if 'sum' in o:
+            for i in range(3):
+                for j in range(4):
+                    put(SFX, key_click(0.12), T(o['sum'] + i * 0.15 + j * 0.04))
+        if 'kalan' in o:
+            put(SFX, fm_bell(1568, 0.6, 0.2), T(o['kalan']))
+        if 'gun' in o:
+            put(SFX, pling(2093, 0.1, 0.45), T(o['gun']))
+    if 'cta' in o:  # soru kutusu
+        C = o['cta']
+        put(SFX, flutter(0.3), T(C), 0.18)
+        put(SFX, bloop(500, 1100, 0.1, 0.2), T(C + 0.25), pan=0.1)
+    takip_sfx(T, o)
+    if 'dim' in o:  # ışıklar söner; döngü kancaya döner
+        put(SFX, key_click(0.4), T(o['dim'])); put(SFX, sub(0.8), T(o['dim'] + 0.02), 0.3)
+
+
+def gavel(v=1.0):
+    """tokmak: sert tahta vuruşu + boğuk gövde + kısa oda yankısı"""
+    d = 0.5
+    x = (np.sin(2 * np.pi * 420 * tt(0.08)) * 0.6 + np.sin(2 * np.pi * 1130 * tt(0.08)) * 0.3) * expd(0.08, 45)
+    x = np.concatenate([x, np.zeros(int((d - 0.08) * SR))])
+    c = bp(noise(0.03), 1500, 7000) * expd(0.03, 120) * 0.8
+    x[: len(c)] += c
+    b = np.sin(2 * np.pi * phase(glide(140, 60, 0.2))) * expd(0.2, 18) * 0.9
+    x[: len(b)] += b
+    tail = lp(noise(d), 1800) * expd(d, 9) * 0.12
+    return np.tanh((x + tail) * 1.6) * v
+
+
+def murmur(d):
+    """salon uğultusu: alçak, dalgalanan konuşma gürültüsü"""
+    t = tt(d)
+    x = bp(noise(d), 250, 1400, 2) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.7 * t) * np.sin(2 * np.pi * 1.9 * t + 1))
+    return x * np.clip(t / 0.4, 0, 1) * np.clip((d - t) / 0.3, 0, 1) * 0.5
+
+
+def sizzle(d=0.6):
+    """ızgara cızırtısı"""
+    x = hp(noise(d), 3500) * (0.5 + 0.5 * (rng.random(int(d * SR)) > 0.97)) * expd(d, 3) * 0.35
+    return x
+
+
+def cue_mahkeme(t0, skip=0, o=None):
+    """Para Mahkemesi: salon uğultusu ve açılış tokmağı, çorba höpürtüsü, etiket vuruşları, ızgara cızırtısı, Diken'in balonu,
+    kalp atışı ve gerçek 3 sn sayım, karar tokmağı, pano satırları, +400 damgası ve hüzünlü trombon, araştırma çubukları,
+    uygulama (anahtar, yazı, kaydet, bildirim), kapanış, takip kartı. Takvim mahkeme.js'teki SCENES.mahkeme ile aynı."""
+    o = o or {}
+    T = at(t0, skip)
+
+    def thump(v):
+        x = np.sin(2 * np.pi * phase(glide(70, 40, 0.18))) * expd(0.18, 16)
+        h = np.sin(2 * np.pi * phase(glide(170, 95, 0.1))) * expd(0.1, 30) * 0.45
+        x[: len(h)] += h
+        return x * v
+
+    sub = lambda d=1.0: np.tanh(np.sin(2 * np.pi * phase(glide(65, 30, d))) * expd(d, 3) * 1.4)
+
+    if 'corba' in o:  # açılış: uğultu, tokmak salonu susturur
+        put(AMB, murmur(0.9), T(0.0), 0.7)
+        put(SFX, gavel(0.9), T(0.15))
+        put(SFX, gavel(0.55), T(0.32))
+    if 'corba' in o:  # Ceviz çorbayı höpürdetir
+        put(SFX, gulp(), T(o['corba'] + 0.05), 0.5, pan=-0.4)
+    if 'p200' in o:
+        put(SFX, bloop(460, 920, 0.07, 0.22), T(o['p200']), pan=-0.3); put(SFX, pling(1175, 0.1, 0.35), T(o['p200'] + 0.06), pan=-0.3)
+    if 'diken' in o:  # spot Diken'e döner
+        put(SFX, key_click(0.4), T(o['diken'] - 0.08), pan=0.4)
+        put(SFX, stereo_move(whoosh(0.25, 500, 2200, 0.4), -0.2, 0.4), T(o['diken'] - 0.1), 0.15)
+    if 'biftek' in o:
+        put(SFX, sizzle(0.7), T(o['biftek']), 0.8, pan=0.3)
+    if 'tatli' in o:
+        put(SFX, pling(1568, 0.12, 0.4), T(o['tatli'] + 0.1), pan=0.4); put(SFX, pling(2093, 0.08, 0.35), T(o['tatli'] + 0.18), pan=0.4)
+    if 'p1000' in o:
+        put(SFX, bloop(520, 1040, 0.07, 0.24), T(o['p1000']), pan=0.3)
+        put(SFX, cash_register(), T(o['p1000'] + 0.05), 0.45, pan=0.3)
+    if 'esit' in o:  # Diken'in balonu; salonda şaşkın uğultu
+        E_ = o['esit']
+        put(SFX, sniff(), T(E_ - 0.1), 0.5, pan=0.4)
+        put(SFX, bloop(400, 1200, 0.1, 0.25), T(E_), pan=0.4)
+        put(AMB, murmur(0.7), T(E_ + 0.15), 0.6)
+    if 'ask' in o:  # "Sen?": alt vuruş ve kalp atışı
+        A, Z = o['ask'], o['zero']
+        put(SFX, sub(1.0), T(A - 0.03), 0.5)
+        t, k = A + 0.15, 0
+        while t < Z - 0.1:
+            put(SFX, thump(0.9), T(t)); put(SFX, thump(0.6), T(t + 0.16))
+            t += max(0.42, 0.62 - 0.03 * k); k += 1
+    if 'count' in o:
+        C, Z = o['count'], o['zero']
+        n = int(round(Z - C))
+        for j in range(n):
+            put(SFX, pluck(81 if j < n - 1 else 86, 0.14, 'square', 0.5, cut=4000, v=0.3), T(C + j))
+            put(SFX, tick(j % 2 == 0, 0.22), T(C + j + 0.5), pan=0.2)
+        put(SFX, inhale(0.3), T(Z - 0.32), 0.6)
+    if 'zero' in o:  # karar: tokmak iner
+        Z = o['zero']
+        put(SFX, gavel(1.0), T(Z))
+        put(SFX, boom(0.7), T(Z), 0.5)
+        put(SFX, gavel(0.6), T(Z + 0.2))
+    for bk in ('b1', 'b2'):
+        if bk in o:
+            for i in range(5):
+                put(SFX, key_click(0.12), T(o[bk] + i * 0.05))
+    if 'p400' in o:  # +400 TL damgası; Ceviz'e hüzünlü trombon
+        P = o['p400']
+        put(SFX, stamp(), T(P), 0.7)
+        put(SFX, sub(0.8), T(P), 0.4)
+        put(SFX, sad_trombone(), T(P + 0.45), 0.25, pan=-0.3)
+    if 'sci' in o:
+        S = o['sci']
+        put(SFX, stereo_move(whoosh(0.35, 400, 3000, 0.6), 0.3, -0.1), T(S - 0.08), 0.2)
+        for sk, f in (('s1', 988), ('s2', 1319)):
+            if sk in o:
+                for i in range(6):
+                    put(SFX, key_click(0.1), T(o[sk] + i * 0.07))
+                put(SFX, pling(f, 0.12, 0.4), T(o[sk] + 0.5))
+        if 's2' in o:
+            put(SFX, fm_bell(1568, 0.5, 0.16), T(o['s2'] + 0.45))
+    if 'app' in o:  # telefon; anahtar; payı yazar; kaydet; bildirim
+        A = o['app']
+        put(SFX, stereo_move(whoosh(0.35, 300, 2400, 0.5), 0.0, 0.0), T(A - 0.05), 0.2)
+        if 'tog' in o:
+            put(SFX, ui_tap(0.5), T(o['tog'])); put(SFX, bloop(500, 1100, 0.06, 0.18), T(o['tog'] + 0.04))
+            put(SFX, ui_tap(0.35), T(o['tog'] + 0.3))
+        if 'pay' in o:
+            for i in range(5):
+                put(SFX, key_click(0.16), T(o['pay'] + i * 0.07))
+        if 'kay' in o:
+            put(SFX, ui_tap(0.6), T(o['kay']))
+        if 'toast' in o:
+            put(SFX, fm_bell(1568, 0.6, 0.2), T(o['toast'])); put(SFX, pling(2093, 0.1, 0.45), T(o['toast'] + 0.08))
+    if 'cta' in o:
+        C = o['cta']
+        put(SFX, flutter(0.3), T(C), 0.18)
+        put(SFX, bloop(500, 1100, 0.1, 0.2), T(C + 0.25), pan=0.1)
+    takip_sfx(T, o)
+    if 'dim' in o:
+        put(SFX, key_click(0.4), T(o['dim'])); put(SFX, sub(0.8), T(o['dim'] + 0.02), 0.3)
+
 CUES = {k[4:]: v for k, v in globals().items() if k.startswith('cue_')}
 
 # ═════════ ANA MÜZİK ═════════

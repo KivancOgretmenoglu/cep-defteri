@@ -655,6 +655,8 @@ window.ready = (async () => {
   if (typeof defineKarar === 'function') defineKarar();
   if (typeof defineBilet === 'function') defineBilet();
   if (typeof defineSihir === 'function') defineSihir();
+  if (typeof defineTaksit === 'function') defineTaksit();
+  if (typeof defineMahkeme === 'function') defineMahkeme();
   for (const [type, t0, opts = {}] of reel.scenes) {
     OPTS = opts;
     SCENES[type](t0, opts);

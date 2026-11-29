@@ -7848,5 +7848,497 @@
         "assets/voice/ortak/takip.mp3"
       ]
     ]
+  },
+  "taksitzilla": {
+    "title": "Taksitzilla (parçalı fiyat / 'ayda sadece'): telefon 1.250, kulaklık 500, mont 1.000 TL; üçü birden ayda kaç TL? Birleşip dev canavar olurlar (gece şehri, çatıda Fıstık, gerçek 3 sn karar anı; Gourville 1998; Sahne serisi, reklam reelsi)",
+    "end": 24.28,
+    "loop": true,
+    "handheld": true,
+    "musicGain": 0.45,
+    "noMusicVariant": true,
+    "limiter": true,
+    "musicPlan": [
+      [
+        0,
+        5.85,
+        "chip"
+      ],
+      [
+        5.85,
+        10.45,
+        "quiz"
+      ],
+      [
+        10.45,
+        13.9,
+        "horror"
+      ],
+      [
+        13.9,
+        16.15,
+        "lofi"
+      ],
+      [
+        16.15,
+        23.98,
+        "pop",
+        {
+          "bpm": 108
+        }
+      ],
+      [
+        23.98,
+        24.28,
+        "chip"
+      ]
+    ],
+    "music": {
+      "gaps": [
+        [
+          7.45,
+          10.45
+        ]
+      ]
+    },
+    "voiceDuck": {
+      "release": 0.25,
+      "music": 0.22
+    },
+    "captionPixel": true,
+    "captionY": 590,
+    "captionMaxWords": 3,
+    "captionUntil": 18.85,
+    "captionCut": [
+      [
+        7.45,
+        10.45
+      ]
+    ],
+    "boxes": [
+      [
+        0,
+        2.55,
+        "Ayda sadece<br><b>1.250 TL mi?</b>",
+        300,
+        {
+          "size": 88,
+          "pulse": true
+        }
+      ],
+      [
+        2.6,
+        5.8,
+        "Sonra kulaklık 500 TL,<br><b>mont 1.000 TL</b>",
+        300,
+        {
+          "size": 76,
+          "pulse": true,
+          "quiet": true
+        }
+      ],
+      [
+        5.85,
+        10.42,
+        "Sen hesapla:<br><b>üçü birden ayda kaç TL?</b>",
+        300,
+        {
+          "size": 72,
+          "pulse": true,
+          "quiet": true,
+          "dim": [
+            7.45,
+            10.45
+          ],
+          "dimTo": 0.75
+        }
+      ],
+      [
+        10.5,
+        13.85,
+        "Ayda 2.750 TL:<br><b>Taksitzilla uyandı!</b>",
+        300,
+        {
+          "size": 80,
+          "pulse": true,
+          "quiet": true
+        }
+      ],
+      [
+        13.9,
+        16.1,
+        "Parça parça ödeyince<br><b>toplam görünmüyor</b>",
+        300,
+        {
+          "size": 76,
+          "pulse": true,
+          "quiet": true
+        }
+      ],
+      [
+        16.15,
+        18.8,
+        "Cep Defteri'nde taksitler<br><b>alt alta, kalan ortada</b>",
+        300,
+        {
+          "size": 70,
+          "pulse": true,
+          "quiet": true
+        }
+      ],
+      [
+        18.85,
+        20.75,
+        "Senin şu an<br><b>kaç taksitin var?</b>",
+        300,
+        {
+          "size": 84,
+          "pulse": true
+        }
+      ],
+      [
+        18.95,
+        20.75,
+        "Yoruma yaz",
+        600,
+        {
+          "size": 56,
+          "quiet": true
+        }
+      ],
+      [
+        23.98,
+        24.28,
+        "Ayda sadece<br><b>1.250 TL mi?</b>",
+        300,
+        {
+          "size": 88,
+          "pulse": true,
+          "quiet": true
+        }
+      ]
+    ],
+    "scenes": [
+      [
+        "taksit",
+        0,
+        {
+          "p1250": 1.65,
+          "kul": 3.04,
+          "p500": 3.78,
+          "mont": 4.74,
+          "p1000": 5.24,
+          "ask": 5.85,
+          "count": 7.45,
+          "zero": 10.45,
+          "eat1": 12.69,
+          "eat2": 13.385,
+          "sci": 13.9,
+          "r1": 14.28,
+          "r2": 15.15,
+          "app": 16.15,
+          "rows": 16.93,
+          "sum": 17.33,
+          "kalan": 17.89,
+          "gun": 18.19,
+          "cta": 18.85,
+          "follow": 20.8,
+          "tapf": 23.25,
+          "dim": 23.73
+        }
+      ],
+      [
+        "taksit",
+        23.98,
+        {
+          "wdur": 0.3
+        }
+      ]
+    ],
+    "voiceTempo": 1.2,
+    "voiceFilter": "brand",
+    "voiceFiles": [
+      [
+        0.12,
+        "assets/voice/taksit/k1.mp3",
+        "Telefon: ayda sadece 1.250 lira!"
+      ],
+      [
+        2.6,
+        "assets/voice/taksit/k2.mp3",
+        "Yanına kulaklık: 500. Mont: 1.000 lira!"
+      ],
+      [
+        5.85,
+        "assets/voice/taksit/k3.mp3",
+        "Üçü birden ayda kaç lira?"
+      ],
+      [
+        11.6,
+        "assets/voice/taksit/k4c.mp3",
+        "2.750! Taksitzilla uyandı!"
+      ],
+      [
+        13.9,
+        "assets/voice/taksit/k5.mp3",
+        "Parça parça ödeyince toplamı görmüyoruz!"
+      ],
+      [
+        16.3,
+        "assets/voice/taksit/k6.mp3",
+        "Cep Defteri hepsini toplar, kalanı gösterir!"
+      ],
+      [
+        18.85,
+        "assets/voice/taksit/k7.mp3"
+      ],
+      [
+        20.8,
+        "assets/voice/ortak/takip.mp3"
+      ]
+    ]
+  },
+  "para-mahkemesi": {
+    "title": "Para Mahkemesi (hesap bölüşme / 'eşit bölelim'): Ceviz çorba 200, Diken biftek + tatlı 1.000; EŞİT mi, AYRI mı? (mahkeme salonu, hakim Bilge ve tokmak, gerçek 3 sn karar anı; Gneezy, Haruvy ve Yafe 2004; Sahne serisi, reklam reelsi)",
+    "end": 24.08,
+    "loop": true,
+    "handheld": true,
+    "musicGain": 0.45,
+    "noMusicVariant": true,
+    "limiter": true,
+    "musicPlan": [
+      [
+        0,
+        3.8,
+        "ragtime",
+        {
+          "bpm": 112
+        }
+      ],
+      [
+        3.8,
+        8.85,
+        "thriller"
+      ],
+      [
+        8.85,
+        11.6,
+        "melodrama",
+        {
+          "stab": 0.0
+        }
+      ],
+      [
+        11.6,
+        14.65,
+        "lofi"
+      ],
+      [
+        14.65,
+        23.78,
+        "pop",
+        {
+          "bpm": 108
+        }
+      ],
+      [
+        23.78,
+        24.08,
+        "ragtime",
+        {
+          "bpm": 112
+        }
+      ]
+    ],
+    "music": {
+      "gaps": [
+        [
+          5.85,
+          8.85
+        ]
+      ]
+    },
+    "voiceDuck": {
+      "release": 0.25,
+      "music": 0.22
+    },
+    "captionPixel": true,
+    "captionY": 590,
+    "captionMaxWords": 3,
+    "captionUntil": 17.75,
+    "captionCut": [
+      [
+        3.8,
+        8.85
+      ]
+    ],
+    "boxes": [
+      [
+        0,
+        3.75,
+        "Jüri sensin:<br><b>hesap nasıl bölünür?</b>",
+        300,
+        {
+          "size": 84,
+          "pulse": true
+        }
+      ],
+      [
+        3.8,
+        8.82,
+        "Sen olsan?<br><b>EŞİT mi, AYRI mı?</b>",
+        300,
+        {
+          "size": 84,
+          "pulse": true,
+          "quiet": true,
+          "dim": [
+            5.85,
+            8.85
+          ],
+          "dimTo": 0.75
+        }
+      ],
+      [
+        8.9,
+        11.55,
+        "Eşit bölünce<br><b>Ceviz 400 TL fazla öder</b>",
+        300,
+        {
+          "size": 76,
+          "pulse": true,
+          "quiet": true
+        }
+      ],
+      [
+        11.6,
+        14.6,
+        "Hesap eşit bölününce<br><b>sipariş artıyor</b>",
+        300,
+        {
+          "size": 74,
+          "pulse": true,
+          "quiet": true
+        }
+      ],
+      [
+        14.65,
+        17.7,
+        "Cep Defteri'nde hesabı bölüş:<br><b>kim ne yediyse o</b>",
+        300,
+        {
+          "size": 68,
+          "pulse": true,
+          "quiet": true
+        }
+      ],
+      [
+        17.75,
+        20.55,
+        "Siz nasıl<br><b>bölüyorsunuz?</b>",
+        300,
+        {
+          "size": 88,
+          "pulse": true
+        }
+      ],
+      [
+        17.85,
+        20.55,
+        "Yoruma yaz",
+        600,
+        {
+          "size": 56,
+          "quiet": true
+        }
+      ],
+      [
+        23.78,
+        24.08,
+        "Jüri sensin:<br><b>hesap nasıl bölünür?</b>",
+        300,
+        {
+          "size": 84,
+          "pulse": true,
+          "quiet": true
+        }
+      ]
+    ],
+    "scenes": [
+      [
+        "mahkeme",
+        0,
+        {
+          "corba": 0.45,
+          "p200": 1.35,
+          "diken": 2.15,
+          "biftek": 2.35,
+          "tatli": 2.79,
+          "p1000": 3.52,
+          "esit": 4.38,
+          "ask": 5.58,
+          "count": 5.85,
+          "zero": 8.85,
+          "b1": 9.35,
+          "b2": 9.72,
+          "p400": 10.35,
+          "sci": 11.6,
+          "s1": 12.5,
+          "s2": 13.4,
+          "app": 14.65,
+          "tog": 15.63,
+          "pay": 16.53,
+          "kay": 17.1,
+          "toast": 17.39,
+          "cta": 17.75,
+          "follow": 20.6,
+          "tapf": 23.05,
+          "dim": 23.53
+        }
+      ],
+      [
+        "mahkeme",
+        23.78,
+        {
+          "wdur": 0.3
+        }
+      ]
+    ],
+    "voiceTempo": 1.2,
+    "voiceFilter": "brand",
+    "voiceFiles": [
+      [
+        0.12,
+        "assets/voice/mahkeme/m2.mp3",
+        "Ceviz çorba içti: 200. Diken biftek ve tatlı: 1.000!"
+      ],
+      [
+        3.8,
+        "assets/voice/mahkeme/m3.mp3",
+        "Diken, eşit bölelim diyor. Sen?"
+      ],
+      [
+        9.05,
+        "assets/voice/mahkeme/m4.mp3",
+        "Eşit bölünce Ceviz, 400 lira fazla öder!"
+      ],
+      [
+        11.6,
+        "assets/voice/mahkeme/m5.mp3",
+        "Gerçek deneyde: eşit bölünce sipariş üçte bir arttı!"
+      ],
+      [
+        14.85,
+        "assets/voice/mahkeme/m6.mp3",
+        "Cep Defteri'nde hesabı bölüş: kim ne yediyse o!"
+      ],
+      [
+        17.75,
+        "assets/voice/mahkeme/m7c.mp3"
+      ],
+      [
+        20.6,
+        "assets/voice/ortak/takip.mp3"
+      ]
+    ]
   }
 }
