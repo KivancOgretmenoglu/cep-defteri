@@ -123,3 +123,100 @@ describe('Karafatma', () => {
     expect(guide).toContain(`.widget-mock--${k}`);
   });
 });
+
+describe('Dora', () => {
+  const k = 'dora' as const;
+  const ch = CHARACTERS[k];
+
+  it('DORA kodu Dora’yı açar; büyük harf ve boşluk fark etmez; Hamamcan’ın kodu yerinde', () => {
+    for (const c of ['DORA', 'dora', ' Dora ', 'do ra']) expect(redeemCode(c), c).toBe('dora');
+    for (const c of ['dor', 'doraa', 'dora1']) expect(redeemCode(c), c).toBeNull();
+    expect(redeemCode('hamamcan')).toBe('karafatma');
+  });
+
+  it('gizli: seçicide yalnız açıldıysa görünür, misafir olarak gelmez; Android simgesi ve aracı var', () => {
+    expect(SECRET_KEYS).toContain(k);
+    expect(MASCOT_KEYS as string[]).not.toContain(k);
+    for (const id of SCENE_IDS) expect(SCENES[id].pref as string[]).not.toContain(k);
+    expect(pickable(k, [])).toBe(false);
+    expect(pickable(k, ['karafatma'])).toBe(false);
+    expect(pickable(k, ['dora'])).toBe(true);
+    expect(unlockedOf(['dora', 'karafatma'])).toEqual(['karafatma', 'dora']);
+    expect(ANDROID_KEYS).toContain(k);
+  });
+
+  it('48×48 ayrıntılı gövde; birim ızgarası 24×24', () => {
+    expect(ch.res).toBe(2);
+    expect(bodyGrid(k)).toHaveLength(48);
+    expect(unitGrid(k).every((r) => r.length === 24)).toBe(true);
+  });
+
+  it('her kıyafet × duygu × göz × kol duruşu tuvale sığar', () => {
+    const eyes: EyeStyle[] = ['mood', 'closed', 'half', 'happy', 'squeeze', 'x', 'wide', 'none'];
+    for (const o of Object.keys(OUTFITS))
+      for (const mood of ['calm', 'happy', 'thoughtful', 'curious', 'celebrate'] as const)
+        for (const e of eyes)
+          for (const paws of [null, 'up', 'stretch', 'wave', 'wave2', 'face'] as const) {
+            const sc = compose(k, mood, o, { coffee: 'r', nightcap: true, zzz: true, eyes: e, look: [1, -1], paws });
+            const bad = [...sc.figure, ...sc.extras].filter(([x, y, w, h]) => !Number.isFinite(x + y + w + h) || x < -2 || x + w > CW + 2 || y < -2 || y + h > CH + 1);
+            expect(bad, `${o} ${mood} ${e} ${paws}`).toEqual([]);
+          }
+  });
+
+  it('kol kalkınca sarkan kol gövdeden silinir (üç kol olmaz)', () => {
+    const hand = ch.hiArm!.hand;
+    const low = (paws: Parameters<typeof compose>[3] extends infer L ? L : never) =>
+      compose(k, 'calm', 'plain', paws as object).figure.filter((r) => r[4] === hand && r[1] >= 4 + 18);
+    const left = (rs: ReturnType<typeof low>) => rs.filter((r) => r[0] < 4 + 12).length;
+    const right = (rs: ReturnType<typeof low>) => rs.filter((r) => r[0] >= 4 + 12).length;
+    const plain = low({});
+    expect(left(plain)).toBeGreaterThan(0);
+    expect(right(plain)).toBeGreaterThan(0);
+    const up = low({ paws: 'up' });
+    expect(left(up) + right(up)).toBe(0);
+    const wave = low({ paws: 'wave' });
+    expect(left(wave)).toBeGreaterThan(0);
+    expect(right(wave)).toBe(0);
+  });
+
+  it('takım elbise: ceket gövdede, ayakkabı ve çoraplar boyanmaz, pembe takım ona yok', () => {
+    const fig = compose(k, 'calm', 'suit').figure;
+    expect(fig.some((r) => r[4] === '#454E6B')).toBe(true);
+    expect(fig.some((r) => r[4] === '#F2DC2E')).toBe(true);
+    expect(fig.some((r) => r[4] === PINK_SUIT.jacket)).toBe(false);
+    expect(wardrobeFor(k)).not.toContain('pinksuit');
+    const neckY = ch.anchors.neck.y + 4;
+    expect(fig.filter((r) => r[4] === '#454E6B').every((r) => r[1] >= neckY)).toBe(true);
+  });
+
+  it('imza hareketleri kısa ve tek kareye iner', () => {
+    expect(ch.signature).toEqual(['map', 'backpack', 'vamos']);
+    for (const s of ch.signature) {
+      const fs = buildAction(s as ActionName, { who: k, outfit: 'plain', sprout: 0 });
+      expect(fs.length, s).toBeGreaterThan(0);
+      expect(fs.reduce((a, f) => a + f.ms, 0), s).toBeLessThanOrEqual(1700);
+      expect(reduceFrames(fs)).toHaveLength(1);
+    }
+  });
+
+  it('kendi ağzı, selamları ve rehber satırları tam', () => {
+    const v = VOICES[k];
+    for (const pool of [v.expense, v.income, v.jokes, v.pops, v.invest ?? [], v.debt ?? []]) expect(pool.length).toBeGreaterThan(0);
+    for (const kind of ['morning', 'monday', 'night', 'monthStart', 'spy', 'exam', 'newyear', 'bayram', 'summer', 'party'] as const) expect(greetFor(k, kind)).toBe(v.greet![kind]);
+    for (const step of GUIDE_STEPS) expect(GUIDE_LINES[k][step.id].tr && GUIDE_LINES[k][step.id].en, step.id).toBeTruthy();
+    expect(eventPool({ type: 'expense', amount: 1, categoryId: 'e-food' }, k)).not.toBeNull();
+  });
+
+  it('tema CSS’i ve rehber aracı önizlemesi var; yedekte taşınır', () => {
+    const art: string = readFileSync(new URL('./themeArt.css', import.meta.url), 'utf8');
+    const guide: string = readFileSync(new URL('../guide/guide.css', import.meta.url), 'utf8');
+    expect(art).toContain(`html[data-mascot='${k}']`);
+    expect(guide).toContain(`.widget-mock--${k}`);
+    const d = emptyData();
+    d.settings.unlockedMascots = ['karafatma', 'dora'];
+    d.settings.mascot = { key: 'dora', name: null, outfit: 'plain' };
+    const r = parseBackup(serializeBackup(d));
+    expect(r.ok && r.data.settings.unlockedMascots).toEqual(['karafatma', 'dora']);
+    expect(r.ok && r.data.settings.mascot.key).toBe('dora');
+  });
+});

@@ -21,7 +21,7 @@ export interface Frame extends MascotLive {
 export type ActionName =
   | 'stretch' | 'hop' | 'wave' | 'turn' | 'peek' | 'sneeze' | 'yawn' | 'dance' | 'lookaround'
   | 'glasses' | 'water' | 'write' | 'pages' | 'music' | 'shiver' | 'captip' | 'spylook' | 'glint' | 'psst' | 'study'
-  | 'tailwag' | 'earflap' | 'stash' | 'curl' | 'leaf' | 'tilt' | 'bowfix' | 'nibble' | 'tea' | 'antenna' | 'scuttle'
+  | 'tailwag' | 'earflap' | 'stash' | 'curl' | 'leaf' | 'tilt' | 'bowfix' | 'nibble' | 'tea' | 'antenna' | 'scuttle' | 'map' | 'backpack' | 'vamos'
   | 'giggle' | 'jump' | 'spin' | 'hey' | 'dizzy' | 'tickle'
   | 'note' | 'coins' | 'sprout' | 'confetti' | 'wiggle' | 'shrug' | 'disguise' | 'undisguise' | 'nod'
   | CategoryReaction;
@@ -276,6 +276,41 @@ export function buildAction(name: ActionName, ctx: ActionCtx): Frame[] {
         { ms: 220, eyes: 'happy', squash: true },
       ];
     }
+    case 'map': {
+      // Haritayı açar, iki yana bakar, yolu bulur.
+      const [x, y] = holdR;
+      const mx = midX - 5, my = eyeY + 8;
+      const rolled: R[] = [[x, y - 4, 2, 4, MAP_PAPER], [x + 2, y - 4, 1, 4, MAP_EDGE]];
+      return [
+        { ms: 160, look: [1, 1], props: rolled },
+        { ms: 200, look: [0, 1], props: mapSheet(mx, my) },
+        { ms: 380, look: [-1, 1], props: mapSheet(mx, my) },
+        { ms: 380, look: [1, 1], props: mapSheet(mx, my) },
+        { ms: 320, eyes: 'happy', blush: true, props: mapSheet(mx, my), over: star(mx + 8, my - 4), pop: P('Yolu buldum!', 'Found the way!') },
+      ];
+    }
+    case 'backpack': {
+      // Sırt çantasını yana alır, karıştırır, içinden bir banknot çıkar.
+      const [x, y] = holdL;
+      const bx = x - 4, by = y - 5;
+      return [
+        { ms: 160, look: [-1, 0], props: bag(bx, by) },
+        { ms: 200, look: [-1, 1], props: bag(bx, by), over: [[bx + 1, by - 2, 1, 1, '#B9AE9B'], [bx + 4, by - 1, 1, 1, '#B9AE9B']] },
+        { ms: 200, look: [-1, 1], squash: true, props: bag(bx, by) },
+        { ms: 260, look: [-1, -1], eyes: 'wide', props: [...bag(bx, by), ...bill(bx, by - 4)] },
+        { ms: 340, eyes: 'happy', paws: 'wave', props: [...bag(bx, by), ...bill(bx, by - 5)], pop: P('Sırt çantam her şeyi taşır!', 'My backpack has it all!') },
+      ];
+    }
+    case 'vamos':
+      // Yumruk havada zıplar: ¡Vámonos!
+      return [
+        { ms: 100, squash: true },
+        { ms: 120, dy: -3, paws: 'wave2', eyes: 'happy', pop: P('¡Vámonos!', '¡Vámonos!') },
+        { ms: 220, dy: -4, paws: 'wave2', eyes: 'happy', over: star(midX + 9, headTop - 2) },
+        { ms: 120, dy: -2, paws: 'wave2', eyes: 'happy' },
+        { ms: 120, squash: true },
+        { ms: 240, eyes: 'happy', blush: true },
+      ];
     case 'tilt':
       return [{ ms: 200, look: [-1, 0], dx: -1 }, { ms: 420, look: [-1, -1], dx: -1, eyes: 'wide' }, { ms: 200, look: [1, 0], dx: 1 }, { ms: 200 }];
 
@@ -436,6 +471,20 @@ const plane = (x: number, y: number): R[] => [
 ];
 /** İnce belli çay bardağı (sol üst köşe): ağız, kızıl çay, bel, alt gövde. */
 const teaGlass = (x: number, y: number): R[] => [[x, y, 3, 1, '#EDE6DA'], [x, y + 1, 3, 1, '#B5361E'], [x + 1, y + 2, 1, 1, '#8E2512'], [x, y + 3, 3, 1, '#B5361E'], [x, y + 4, 3, 1, '#EDE6DA']];
+/** Kâşif haritası: kâğıt, katlama izleri, kırmızı kesik yol, yeşil ada, hedefte X. */
+const MAP_PAPER = '#F3E3B5', MAP_EDGE = '#C9A86A';
+const mapSheet = (x: number, y: number): R[] => [
+  [x, y, 10, 6, MAP_PAPER], [x, y + 6, 10, 1, MAP_EDGE], [x + 3, y, 1, 6, '#E6D29C'], [x + 6, y, 1, 6, '#E6D29C'],
+  [x + 6, y + 1, 3, 2, '#7DB36A'], [x + 1, y + 4, 1, 1, '#D2423A'], [x + 3, y + 3, 1, 1, '#D2423A'], [x + 5, y + 3, 1, 1, '#D2423A'],
+  [x + 7, y + 3, 1, 1, '#D2423A'], [x + 8, y + 4, 1, 1, '#D2423A'], [x + 7, y + 5, 1, 1, '#D2423A'],
+];
+/** Mor sırt çantası (sol üst köşe): gövde, kapak, sarı toka, yan cep. */
+const bag = (x: number, y: number): R[] => [
+  [x, y + 1, 6, 6, '#9C6AD6'], [x + 1, y, 4, 1, '#9C6AD6'], [x, y + 1, 6, 2, '#7446AE'], [x + 2, y + 2, 2, 1, '#F2C230'],
+  [x + 1, y + 4, 4, 2, '#B48BE6'], [x, y + 7, 6, 1, '#5E3592'],
+];
+/** Yeşil banknot. */
+const bill = (x: number, y: number): R[] => [[x + 1, y, 4, 3, '#7DB36A'], [x + 2, y + 1, 2, 1, '#E7F2D8'], [x + 1, y, 1, 1, '#5E9E4E']];
 const dust = (x: number, y: number): R[] => [[x, y, 1, 1, '#D9D0C1'], [x - 2, y - 1, 1, 1, '#E3DCCF']];
 
 function categoryFrames(name: ActionName, g: Geo): Frame[] {

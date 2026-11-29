@@ -2,6 +2,7 @@
  * Maskotların kısa espri, selam ve ipuçları (Türkçe + İngilizce).
  * Ton: sıcak, yargılamayan; harcamayı asla ayıplamaz, yatırım değerinin düşüşünü yorumlamaz.
  * Hamamcan (gizli maskot, anahtarı 'karafatma') küfürbazdır: fiyatlara, faturaya, terliğe, ay sonuna söver; kullanıcıya asla.
+ * Dora (gizli maskot) neşeli küçük kâşiftir: harita, sırt çantası, araya İspanyolca sözcükler.
  * `{name}` yer tutucusu maskotun (kullanıcının verdiği ya da varsayılan) adıyla değişir.
  * Her karakterin kendi "ağzı" vardır; ortak havuzla karıştırılır.
  */
@@ -194,6 +195,45 @@ export const VOICES: Record<MascotKey, Voice> = {
       bayram: [L('İyi bayramlar! Harçlık geldiyse yaz, gelmediyse kim almadıysa ayıp ona.', 'Happy holidays! If you got holiday money, log it. If not, shame on them.')],
       summer: [L('Yaz geldi, sıcaktan kabuğum eriyor lan. Dondurma bütçesi var mı?', 'Summer’s here, my shell’s melting, damn it. Any ice cream budget?')],
       party: [L('Bugün senin günün lan! Pasta kırıntısı bana, gerisi sana.', 'It’s your day, damn it! Cake crumbs for me, the rest for you.')],
+    },
+  },
+  dora: {
+    own: 0.7,
+    expense: [
+      L('Haritaya işledim! Paranın gittiği yolu artık biliyoruz.', 'Marked on the map! Now we know where the money went.'),
+      L('Bir kayıt daha! Her harcama küçük bir macera. ¡Muy bien!', 'Another entry! Every expense is a little adventure. ¡Muy bien!'),
+      L('Sırt çantama koydum, unutmayız. ¡Excelente!', 'Tucked it in my backpack, we won’t forget. ¡Excelente!'),
+      L('Ormanı, nehri, köprüyü geçtik; bu kaydı da geçtik!', 'Over the forest, across the river, past the bridge; and this entry too!'),
+      L('Hangi kategori? Doğru bildin! Kaydettim.', 'Which category? You got it! Logged.'),
+    ],
+    income: [
+      L('¡Lo hicimos! Para geldi, dans edelim!', '¡Lo hicimos! Money’s in, let’s dance!'),
+      L('Hazine bulduk! Haritaya bir yıldız koyuyorum.', 'We found treasure! Putting a star on the map.'),
+      L('Gelir kaydı tamam. Sırt çantası biraz ağırlaştı, ¡qué bueno!', 'Income logged. The backpack got a bit heavier, ¡qué bueno!'),
+    ],
+    invest: [L('Hazineyi güvenli bir yere sakladık. Haritada X ile işaretli!', 'We hid the treasure somewhere safe. X marks the spot!'), L('Biriktirmek de bir keşif yolculuğu. ¡Vámonos!', 'Saving is a journey of discovery too. ¡Vámonos!')],
+    debt: [L('Borç defteri tamam. Arkadaşlar birbirine yardım eder!', 'IOUs updated. Friends help each other!')],
+    refund: [L('İade geldi! Para geri döndü, yaşasın!', 'A refund! The money came back, hooray!')],
+    goal: [L('¡Lo hicimos! Hedefe ulaştık! Hep birlikte: başardık, başardık!', '¡Lo hicimos! We reached the goal! All together: we did it, we did it!')],
+    undo: [L('Geri aldık, yolu baştan çiziyorum.', 'Undone. Redrawing the route.')],
+    jokes: [
+      L('Haritama sordum: ay sonuna giden yol bütçeden geçiyormuş.', 'I asked my map: the road to month-end goes through the budget.'),
+      L('Sırt çantamda her şey var: harita, kalem, bir de sağlam bir bütçe.', 'My backpack has everything: a map, a pencil and a solid budget.'),
+      L('Bir, iki, üç... Saymayı severim. Özellikle birikimi!', 'One, two, three… I love counting. Especially savings!'),
+      L('Cesur kâşifler fişleri saklar. Ya da bana yazdırır.', 'Brave explorers keep their receipts. Or have me log them.'),
+    ],
+    pops: [L('¡Hola!', '¡Hola!'), L('¡Vámonos!', '¡Vámonos!'), L('Hihi!', 'Hehe!'), L('Keşfe hazırım!', 'Ready to explore!')],
+    greet: {
+      morning: [L('¡Buenos días! Bugün nereyi keşfediyoruz?', '¡Buenos días! Where are we exploring today?')],
+      monday: [L('Pazartesi! Yeni haftanın haritası hazır. ¡Vámonos!', 'Monday! The map for the new week is ready. ¡Vámonos!')],
+      night: [L('¡Buenas noches! Haritayı katladım, yarın yine yola çıkarız.', '¡Buenas noches! Map folded, we’ll set off again tomorrow.')],
+      monthStart: [L('Yeni ay, yeni macera! Önce yolumuzu çizelim.', 'New month, new adventure! Let’s plan our route first.')],
+      spy: [L('Gizli görev! Tutarları sakladım, kimse görmesin.', 'Secret mission! Amounts hidden, nobody can see.')],
+      exam: [L('Sınav haftası! Sen çalış, ben sessizce bekliyorum. Sen yaparsın!', 'Exam week! You study, I’ll wait quietly. You can do it!')],
+      newyear: [L('¡Feliz Año Nuevo! Yeni yılın haritası bomboş, birlikte dolduralım.', '¡Feliz Año Nuevo! The new year’s map is blank, let’s fill it together.')],
+      bayram: [L('İyi bayramlar! Harçlık geldiyse sırt çantasına, sonra deftere!', 'Happy holidays! Holiday money goes in the backpack, then in the book!')],
+      summer: [L('Yaz macerası başlıyor! Dondurma da bütçede olsun.', 'Summer adventure begins! Let’s fit ice cream into the budget.')],
+      party: [L('¡Feliz cumpleaños! Bugün kutlama günü!', '¡Feliz cumpleaños! Today we celebrate!')],
     },
   },
 };

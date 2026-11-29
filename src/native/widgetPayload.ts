@@ -196,6 +196,10 @@ const VOICE: Partial<Record<MascotKey, Record<Lang, { noted: string; writing: st
     tr: { noted: 'Yazdım lan! ✓', writing: 'Yazıyorum, bekle lan…', queued: 'Yazdım lan ✓' },
     en: { noted: 'Logged, damn it! ✓', writing: 'Hold on, writing it…', queued: 'Logged ✓' },
   },
+  dora: {
+    tr: { noted: '¡Lo hicimos! ✓', writing: 'Haritaya işliyorum…', queued: '¡Lo hicimos! ✓' },
+    en: { noted: '¡Lo hicimos! ✓', writing: 'Marking the map…', queued: '¡Lo hicimos! ✓' },
+  },
 };
 
 export function widgetPayload(data: Data, today: ISODate, mode: 'real' | 'demo', now = Date.now(), opts: WidgetOpts = {}): WidgetPayload {

@@ -1,5 +1,6 @@
 /**
- * Cep Defteri'nin maskotları: altı özgün hayvan karakter ve gizli kodla açılan bir yedinci (Hamamcan; iç anahtarı 'karafatma').
+ * Cep Defteri'nin maskotları: altı özgün hayvan karakter ve gizli kodla açılan iki karakter
+ * (Hamamcan, iç anahtarı 'karafatma'; Dora, küçük kâşif).
  * Her biri 24×24 piksellik bir gövde çizimi, yüz ve aksesuarlar için bağlantı noktaları (anchors),
  * renk teması ve kişilik bilgisinden oluşur. Bu dosya saftır (tarayıcıya dokunmaz):
  * uygulama, Android simge üretici ve testler aynı tanımı kullanır.
@@ -7,14 +8,14 @@
 
 export type PublicMascotKey = 'fistik' | 'bilge' | 'ceviz' | 'diken' | 'karamel' | 'pamuk';
 /** Gizli maskotlar: seçicide yalnız Ayarlar'daki gizli kod girildikten sonra görünür (bkz. secret.ts). */
-export type SecretMascotKey = 'karafatma';
+export type SecretMascotKey = 'karafatma' | 'dora';
 export type MascotKey = PublicMascotKey | SecretMascotKey;
 /**
  * Herkese açık maskotlar. Seçici ve misafir sahneleri bu listeyle çalışır.
  * Gizli maskotlar burada yoktur: seçicide kodla açılınca görünür, misafir olarak uğramazlar.
  */
 export const MASCOT_KEYS: PublicMascotKey[] = ['fistik', 'bilge', 'ceviz', 'diken', 'karamel', 'pamuk'];
-export const SECRET_KEYS: SecretMascotKey[] = ['karafatma'];
+export const SECRET_KEYS: SecretMascotKey[] = ['karafatma', 'dora'];
 export const ALL_MASCOT_KEYS: MascotKey[] = [...MASCOT_KEYS, ...SECRET_KEYS];
 /**
  * Android'de simgesi ve ana ekran aracı olan maskotlar (gizliler dahil), bu sırayla: AppIconPlugin.KEYS,
@@ -98,7 +99,12 @@ export interface Character {
    * Ayrıntılı yüz (res 2): göz akı ve kontur gövdede çizilir; bebekler, kapaklar ve ağız duyguya göre render.ts'te.
    * Koordinatlar gövde ızgarasında (48'lik).
    */
-  hiFace?: { eyes: [number, number][]; rx: number; ry: number; lid: string; mouth: [number, number] };
+  hiFace?: { eyes: [number, number][]; rx: number; ry: number; lid: string; mouth: [number, number]; iris?: string };
+  /**
+   * Ayrıntılı gövdede (res 2) kaldırılmış kollar: omuz noktası (48'lik ızgara, sol kol), kol rengi, kalınlık ve uç
+   * (el) rengi. Yoksa ince, eklemli böcek bacağı çizilir (Hamamcan).
+   */
+  hiArm?: { shoulder: [number, number]; color: string; width: number; hand: string; cuff?: string };
   /** Gövde (göz/ifade hariç) */
   body: () => Grid;
 }
@@ -479,6 +485,148 @@ export const CHARACTERS: Record<MascotKey, Character> = {
       // Antenler: başın tepesinden uzun, dışa kıvrık (ince, konturdan sonra)
       curve(g, [20, 8], [12, -6], [1, 7], LG);
       curve(g, [27, 8], [35, -6], [46, 7], LG);
+      return g;
+    },
+  },
+  dora: {
+    key: 'dora',
+    fur: '#D9873F',
+    name: { tr: 'Dora', en: 'Dora' },
+    species: { tr: 'Küçük kâşif', en: 'Little explorer' },
+    intro: {
+      tr: '¡Hola! Ben Dora. Sırt çantam hazır, haritam elimde: birlikte paranın izini sürelim mi? ¡Vámonos!',
+      en: "¡Hola! I'm Dora. Backpack ready, map in hand: shall we follow the money trail together? ¡Vámonos!",
+    },
+    traits: {
+      tr: 'Meraklı, cesur, hiç yılmaz. Haritayı, sırt çantasını ve yeni maceraları sever. Her kaydı küçük bir keşif sayar.',
+      en: 'Curious, brave, never gives up. Loves maps, her backpack and new adventures. Every entry is a little discovery.',
+    },
+    palette: { accent: '#B23C8C', soft: '#FBDDF0', line: '#EFB0D8', paper: '#FAF1EC', darkAccent: '#F08AC8', darkSoft: '#4A2240', darkLine: '#7A3A68', iconBg: '#FBDDF0' },
+    quipChance: 0.4,
+    signature: ['map', 'backpack', 'vamos'],
+    res: 2,
+    hiFace: { eyes: [[18.5, 18.5], [29.5, 18.5]], rx: 3.2, ry: 3.8, lid: '#C9752F', mouth: [24, 25], iris: '#6B3A1E' },
+    hiArm: { shoulder: [14, 30], color: '#D9873F', width: 3, hand: '#D78540', cuff: '#F06CC0' },
+    anchors: {
+      eye: [9, 8],
+      eyeGap: 5,
+      lid: '#C9752F',
+      head: { x: 12, y: 4, w: 14 },
+      neck: { x: 12, y: 14, w: 10 },
+      hold: { l: [4, 18], r: [19, 18] },
+      blush: [[8, 12], [15, 12]],
+    },
+    body() {
+      const N = 48;
+      const g = grid(N);
+      const HR = '#3A2014', HH = '#5E3823', HD = '#2A160C';
+      const SK = '#D9873F', SS = '#BD6A2C', SL = '#E7A060', LG = '#D58340', HN = '#D78540';
+      const PK = '#F06CC0', PS = '#CC4FA0', PL = '#F8A6DA';
+      const PU = '#9C6AD6', PD = '#7446AE';
+      const OR = '#F2642F', OS = '#C94A1E';
+      const YS = '#F2DC2E', YD = '#C9B21E';
+      const SO = '#F4A6C6', SG = '#DDD6D0';
+      /** Parçalar ayrı katmanlarda çizilip konturlanır, sonra arkadan öne üst üste konur (iç çizgiler belli olsun). */
+      const layer = (draw: (l: Grid) => void, ink = true) => {
+        let l = grid(N);
+        draw(l);
+        if (ink) l = outline(l);
+        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (l[y][x]) g[y][x] = l[y][x];
+      };
+      const mir = (pts: [number, number][]) => mirror(pts, N);
+      // Bacaklar, çoraplar, ayakkabılar (her bacak ayrı)
+      for (const side of [0, 1]) {
+        const X = (x: number) => (side ? N - 1 - x : x);
+        layer((l) => {
+          for (let y = 39; y < 43; y++) for (let x = 18; x < 22; x++) l[y][X(x)] = LG;
+          // Ayakkabı: beyaz, pembe taban
+          for (let y = 43; y < 47; y++) for (let x = 16; x < 23; x++) if (!(y === 43 && (x === 16 || x === 22))) l[y][X(x)] = W;
+          for (let x = 16; x < 23; x++) l[46][X(x)] = SO;
+          l[46][X(16)] = null;
+          // Fırfırlı sarı çorap
+          for (let y = 41; y < 43; y++) for (let x = 18; x < 22; x++) l[y][X(x)] = YS;
+          for (let x = 17; x < 23; x++) l[41][X(x)] = YS;
+        });
+        px(g, [[19, 44], [20, 44], [20, 45], [21, 45]].map(([x, y]): [number, number] => [X(x), y]), SO);
+        px(g, [[17, 45], [18, 45]].map(([x, y]): [number, number] => [X(x), y]), SG);
+        px(g, [[17, 42], [19, 42], [21, 42]].map(([x, y]): [number, number] => [X(x), y]), YD);
+      }
+      // Turuncu şort
+      layer((l) => {
+        rect(l, 16, 35, 16, 5, OR);
+        rect(l, 17, 40, 6, 1, OR);
+        rect(l, 25, 40, 6, 1, OR);
+      });
+      px(g, [[23, 38], [24, 38], [23, 39], [24, 39], [24, 37]], INK);
+      for (let x = 16; x < 32; x++) if (g[39][x] === OR) g[39][x] = OS;
+      px(g, [[17, 40], [30, 40]], OS);
+      // Pembe tişört (gövde)
+      layer((l) => ell(l, 24, 32.2, 9.4, 5.6, PK));
+      // Kollar (gövdenin önünde, yanlarda sarkar) ve eller; sol bilekte boncuklu bileklik
+      for (const side of [0, 1]) {
+        layer((l) => {
+          line(l, 13, 30, 11, 37, SK, 3);
+          disk(l, 12.4, 38.4, 1.9, HN);
+          if (side) for (let y = 0; y < N; y++) l[y].reverse();
+        });
+      }
+      px(g, [[11, 36], [13, 36]], '#2BA6C2');
+      px(g, [[12, 36], [14, 36]], '#F2C230');
+      px(g, [[11, 33], [11, 34], [12, 35]], SL);
+      px(g, mir([[11, 33], [11, 34], [12, 35]]), SL);
+      // Kısa kollu yen
+      layer((l) => {
+        ell(l, 15.8, 30.2, 3.4, 2.7, PK);
+        ell(l, 32.2, 30.2, 3.4, 2.7, PK);
+      });
+      for (let y = 26; y < 39; y++) for (let x = 0; x < N; x++) if (g[y][x] === PK && g[y + 1]?.[x] === INK) g[y][x] = PS;
+      px(g, [[15, 29], [16, 29], [18, 30]], PL);
+      // Sırt çantasının mor askıları
+      layer((l) => {
+        line(l, 17, 28, 19, 35, PU, 2);
+        line(l, 30, 28, 28, 35, PU, 2);
+      }, false);
+      px(g, [[18, 30], [18, 31], [29, 30], [29, 31]], PD);
+      // Boyun
+      layer((l) => rect(l, 21, 25, 6, 4, SK));
+      px(g, [[22, 28], [23, 28], [24, 28], [25, 28]], SS);
+      // Saç: kubbe + düz kesilmiş küt saç, uçları dışa kıvrık
+      layer((l) => {
+        ell(l, 24, 14.5, 15.2, 12.6, HR);
+        rect(l, 9, 14, 30, 13, HR);
+        px(l, [[8, 22], [8, 23], [8, 24], [8, 25], [8, 26], [7, 25], [7, 26]], HR);
+        px(l, mir([[8, 22], [8, 23], [8, 24], [8, 25], [8, 26], [7, 25], [7, 26]]), HR);
+        // tepede iki tel
+        px(l, [[22, 2], [21, 1], [21, 0]], HR);
+      });
+      // Saç parlaklığı ve kat çizgileri
+      curve(g, [12, 12], [13, 4], [21, 3], HH);
+      curve(g, [15, 12], [17, 6], [22, 5], HH);
+      curve(g, [27, 4], [33, 4], [35, 10], HH);
+      line(g, 11, 15, 12, 23, HD);
+      line(g, 36, 15, 35, 23, HD);
+      // Yüz
+      layer((l) => ell(l, 24, 19.2, 10.6, 9.4, SK));
+      // Kâkül: alnı örten düz kesik, birkaç sivri uçla; altına ince kontur
+      const fringe = (x: number) => ([15, 16, 22, 28, 29, 33].includes(x) ? 13 : 12);
+      for (let x = 12; x < 37; x++) {
+        const f = fringe(x);
+        for (let y = 8; y <= f; y++) if (g[y][x] === SK || g[y][x] === INK) g[y][x] = HR;
+        if (g[f + 1][x] === SK) g[f + 1][x] = INK;
+      }
+      // Yüzün kenarı hafif gölge, sol üstte ışık
+      for (let y = 13; y < 28; y++)
+        for (let x = 0; x < N; x++)
+          if (g[y][x] === SK && (g[y][x + 1] === INK || g[y + 1]?.[x] === INK) && x > 24) g[y][x] = SS;
+      px(g, [[15, 16], [15, 17], [16, 15]], SL);
+      // Kocaman kahverengi gözler (akı burada; bebek ve kapaklar render.ts'te)
+      for (const cx of [18.5, 29.5]) {
+        ell(g, cx, 18.5, 4.2, 4.8, INK);
+        ell(g, cx, 18.5, 3.2, 3.8, W);
+      }
+      // Küçük burun ve tatlı gülümseme
+      px(g, [[24, 22], [25, 23]], SS);
+      px(g, [[20, 25], [21, 26], [22, 26], [23, 26], [24, 26], [25, 26], [26, 26], [27, 25]], INK);
       return g;
     },
   },

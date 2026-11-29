@@ -282,6 +282,9 @@ body[data-tour='1'] .mascot-quip {
 .widget-mock--karafatma {
   background: linear-gradient(transparent 64%, #9c4a2c 64% 70%, #c9a074 70%), repeating-linear-gradient(45deg, #b8352c 0 6px, #e7d2a8 6px 9px, #2f6b4e 9px 13px, #e7d2a8 13px 16px);
 }
+.widget-mock--dora {
+  background: linear-gradient(transparent 64%, #6fa35a 64% 70%, #c9a86a 70%), radial-gradient(circle at 70% 30%, #fff3b0 0 10%, transparent 11%), linear-gradient(#8fd0e8, #d8f0f4 64%);
+}
 .widget-mock__mascot {
   position: absolute;
   left: 8px;

@@ -110,7 +110,11 @@ function hiFaceRects(ch: Character, mood: Mood, style: EyeStyle, look: [number, 
   };
   const pupil = (cx: number, cy: number, w: number, hh: number, dx: number, dy: number) => {
     const x = Math.round(cx - w / 2 + dx), y = Math.round(cy - hh / 2 + dy);
-    h(x, y, w, hh, INK);
+    if (f.iris) {
+      // Renkli iris, ortasında koyu bebek
+      h(x, y, w, hh, f.iris);
+      h(x + 1, y + 1, Math.max(1, w - 2), Math.max(1, hh - 2), INK);
+    } else h(x, y, w, hh, INK);
     h(x, y, 1, 1, '#FFFFFF');
   };
   for (const [cx, cy] of f.eyes) {
@@ -399,6 +403,8 @@ function hatRects(ch: Character, hat: Hat, lift: boolean): R[] {
 const SUIT_FIT: Record<MascotKey, { x0: number; x1: number; tie: string; sleeve?: string[]; keep?: string[] }> = {
   // Kanatlar kol olur (o renkler ceketin koyu tonuyla boyanır); bacaklar boyanmaz
   karafatma: { x0: 3, x1: 20, tie: '#C2453E', sleeve: ['#7A3A16', '#A8622F', '#D49A64'], keep: ['#3A1A0A', '#8A5230'] },
+  // Kollar ceketin kolu olur; eller, bacaklar, çoraplar ve ayakkabılar boyanmaz
+  dora: { x0: 5, x1: 18, tie: '#9C6AD6', sleeve: ['#D9873F', '#E7A060'], keep: ['#D58340', '#D78540', '#F2DC2E', '#C9B21E', '#FFFFFF', '#F4A6C6', '#DDD6D0', '#2BA6C2', '#F2C230'] },
   fistik: { x0: 5, x1: 18, tie: '#C2453E' },
   bilge: { x0: 6, x1: 17, tie: '#C2453E' },
   ceviz: { x0: 5, x1: 15, tie: '#3E8A8C' },
@@ -659,6 +665,7 @@ function rowEdges(key: MascotKey, y: number): [number, number] {
 const HI_LEG = '#3A1A0A';
 const HI_SPIKE = '#8A5230';
 function hiPawRects(ch: Character, pose: PawPose): R[] {
+  if (ch.hiArm) return hiHumanArmRects(ch, pose);
   const res = ch.res ?? 2, n = 24 * res, k = 1 / res;
   const out: R[] = [];
   const dot = (x: number, y: number, c: string) => out.push(at(x * k, y * k, k, k, c));
@@ -696,6 +703,92 @@ function hiPawRects(ch: Character, pose: PawPose): R[] {
       break;
   }
   return out;
+}
+
+/** Kaldırılan kol hangi taraftaysa: 'l' sol, 'r' sağ (bakanın sağı), 'lr' ikisi. */
+const armSides = (pose: PawPose): '' | 'r' | 'lr' => (!pose ? '' : pose === 'up' || pose === 'stretch' ? 'lr' : 'r');
+
+/**
+ * Ayrıntılı gövdede insan kolu (Dora): omuzdaki yenden çıkan, konturlu ten rengi kol ve yuvarlak el.
+ * Hamamcan'ın bacak duruşlarıyla aynı yerlere uzanır (omuz farkı kadar kaydırılır); sarkan kol gövdeden silinir.
+ */
+function hiHumanArmRects(ch: Character, pose: PawPose): R[] {
+  const arm = ch.hiArm!;
+  const res = ch.res ?? 2, n = 24 * res, k = 1 / res;
+  const [sx, sy] = arm.shoulder;
+  const ddx = sx - 11, ddy = sy - 30;
+  const ink: R[] = [], fill: R[] = [];
+  const dot = (to: R[], x: number, y: number, w: number, c: string, mirror: boolean) =>
+    to.push(at((mirror ? n - x - w : x) * k, y * k, w * k, w * k, c));
+  const limb = (mirror: boolean, elbow: [number, number], hand: [number, number]) => {
+    const pts: [number, number][] = [[sx, sy], [elbow[0] + ddx, elbow[1] + ddy], [hand[0] + ddx, hand[1] + ddy]];
+    for (let s = 0; s < 2; s++) {
+      const [x0, y0] = pts[s], [x1, y1] = pts[s + 1];
+      const steps = Math.max(1, Math.abs(x1 - x0), Math.abs(y1 - y0));
+      for (let i = 0; i <= steps; i++) {
+        const x = Math.round(x0 + ((x1 - x0) * i) / steps), y = Math.round(y0 + ((y1 - y0) * i) / steps);
+        dot(ink, x - 1, y - 1, arm.width + 2, INK, mirror);
+        dot(fill, x, y, arm.width, arm.color, mirror);
+      }
+    }
+    const [hx, hy] = pts[2];
+    dot(ink, hx - 2, hy - 2, arm.width + 3, INK, mirror);
+    dot(fill, hx - 1, hy - 1, arm.width + 1, arm.hand, mirror);
+    if (arm.cuff) {
+      dot(ink, sx - 2, sy - 2, arm.width + 3, INK, mirror);
+      dot(fill, sx - 1, sy - 1, arm.width + 1, arm.cuff, mirror);
+    }
+  };
+  switch (pose) {
+    case 'up':
+      limb(false, [4, 26], [3, 17]);
+      limb(true, [4, 26], [3, 17]);
+      break;
+    case 'stretch':
+      limb(false, [4, 24], [5, 12]);
+      limb(true, [4, 24], [5, 12]);
+      break;
+    case 'wave':
+      limb(true, [4, 26], [2, 17]);
+      break;
+    case 'wave2':
+      limb(true, [5, 25], [6, 15]);
+      break;
+    case 'face':
+      limb(true, [5, 33], [17, 26]);
+      break;
+    default:
+      return [];
+  }
+  return [...ink, ...fill];
+}
+
+/**
+ * Gövde dikdörtgenleri. İnsan kollu karakterde kol kalkınca gövdede sarkan kol (ve eli) silinir: sol kolun
+ * bölgesi `hiArm.shoulder` sütununun solunda, omuzdan aşağısı; sağ kol aynası.
+ */
+const bodyCacheR = new Map<string, R[]>();
+function bodyRects(ch: Character, pose: PawPose): R[] {
+  const res = ch.res ?? 1;
+  const sides = ch.hiArm ? armSides(pose) : '';
+  const id = ch.key + ':' + sides;
+  let r = bodyCacheR.get(id);
+  if (r) return r;
+  let g = bodyGrid(ch.key);
+  if (sides) {
+    g = g.map((row) => row.slice());
+    const n = g.length;
+    const [sx, sy] = ch.hiArm!.shoulder;
+    const xEnd = sx; // bu sütunun solu kol (gövde konturu sx'te kalır)
+    for (let y = sy + 3; y < n; y++)
+      for (let x = 0; x < xEnd; x++) {
+        if (sides === 'lr') g[y][x] = null;
+        g[y][n - 1 - x] = null;
+      }
+  }
+  r = gridRects(g, OX, OY, res);
+  bodyCacheR.set(id, r);
+  return r;
 }
 
 /** Kaldırılmış patiler: gövdenin dış kenarından çıkar (kontur sütunuyla örtüşür, yapışık görünür). */
@@ -752,7 +845,8 @@ export interface Scene {
 export function compose(key: MascotKey, mood: Mood, outfitKey: string, L: MascotLive = {}): Scene {
   const ch = CHARACTERS[key];
   const o = outfitFor(key, L.outfit ?? outfitKey);
-  const body = gridRects(bodyGrid(key), OX, OY, ch.res ?? 1);
+  const pose = L.paws ?? (mood === 'celebrate' ? 'up' : null);
+  const body = bodyRects(ch, pose);
   const sq = L.squash ? 1 : 0;
   // Nefes/kıkırdama: gövdenin üst yarısı 1 px aşağı (alt satırlar yerinde)
   const squashY = OY + 12;
@@ -772,7 +866,7 @@ export function compose(key: MascotKey, mood: Mood, outfitKey: string, L: Mascot
   }
   if (o.hold) figure.push(...itemRects(ch, o.hold.side, o.hold.item));
   if (L.coffee && !(o.hold && o.hold.side === L.coffee)) figure.push(...cup(ch, L.coffee));
-  figure.push(...pawRects(ch, L.paws ?? (mood === 'celebrate' ? 'up' : null)));
+  figure.push(...pawRects(ch, pose));
   if (L.props) figure.push(...L.props);
   const extras = moodExtras(mood);
   if (o.sparkle) extras.push([1, 6, 1, 1, GOLD], [30, 8, 1, 1, GOLD], [3, 20, 1, 1, GOLD], [28, 22, 1, 1, GOLD]);

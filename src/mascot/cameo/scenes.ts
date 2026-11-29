@@ -62,6 +62,7 @@ const TREAT: Record<MascotKey, L2> = {
   pamuk: { tr: 'havucu', en: 'the carrot' },
   // Gizli maskot misafir olarak gelmez; tablo tam kalsın diye
   karafatma: { tr: 'cipsi', en: 'the chips' },
+  dora: { tr: 'muzu', en: 'the banana' },
 };
 type L2 = Record<Lang, string>;
 

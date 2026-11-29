@@ -29,6 +29,7 @@ export function codeHash(s: string, seed = 0): string {
 /** Kod karması → açtığı maskot. */
 const CODES: Record<string, SecretMascotKey> = {
   '2fgs18nnumw': 'karafatma',
+  vynvknibwr: 'dora',
 };
 
 /** Girilen kod bir gizli maskotu açıyorsa onun anahtarı, değilse null. */

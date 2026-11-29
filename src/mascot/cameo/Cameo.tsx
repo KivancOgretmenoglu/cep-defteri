@@ -78,6 +78,7 @@ const TREAT_COLORS: Record<MascotKey, [string, string]> = {
   ceviz: ['#8A5A2B', '#5C3A17'],
   pamuk: ['#F08A3C', '#C9652A'],
   karafatma: ['#E8C25A', '#C99A2E'],
+  dora: ['#F2D94E', '#C9A82E'],
 };
 
 function Art({ id, g }: { id: SceneId; g: MascotKey[] }) {

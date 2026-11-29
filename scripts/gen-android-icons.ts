@@ -354,6 +354,7 @@ export const WIDGET_BTN: Record<MascotKey, { btn: string; ink: string }> = {
   karamel: { btn: '#E2A75A', ink: '#2A1A0E' }, // karamel köpek
   pamuk: { btn: '#F06A98', ink: '#2A1A0E' }, // pembe tavşan (kurdelenin tonu)
   karafatma: { btn: '#8C4A1C', ink: '#FFFFFF' }, // kabuk kahvesi (Hamamcan)
+  dora: { btn: '#E05AAE', ink: '#2A1A0E' }, // pembe tişört (Dora)
 };
 const WIDGET_INK = { light: '#23201B', dark: '#F1EBE0' }; // values(-night)/widget_colors.xml widget_ink
 const SOFT_BASE = { light: '#FFF9F0', dark: '#1F1C18' };
@@ -786,6 +787,68 @@ const SCENES: Record<MascotKey, (p: P, W: number, H: number, G: number) => void>
       p(tx + 6, ty - 4, 2, 1, '#F2CC6A');
     }
   },
+  // Dora: macera ormanı; açık gök, güneş, bulut, uzakta yeşil tepeler, sağda palmiye, kenarlarda iri yapraklar,
+  // çimenin üstünde kıvrılan toprak patika ve patikanın sonunda kırmızı X
+  dora(p, W, H, G) {
+    p(0, 0, W, G, '#BFE6F2');
+    p(0, Math.round(G * 0.55), W, G - Math.round(G * 0.55), '#D7F0F2');
+    const sr = Math.max(2, Math.min(4, G / 7));
+    disk(p, W - 9, sr + 2.5, sr, '#FFD84D');
+    cloud(p, Math.round(W * 0.28), 4, 12, '#FFFFFF');
+    if (W > 60) cloud(p, Math.round(W * 0.58), Math.max(3, Math.round(G * 0.25)), 9, '#FFFFFF');
+    // uzak tepeler
+    for (let x = 0; x < W; x++) {
+      const h = Math.round(4 + 3 * Math.sin(x / 6) + 2 * Math.sin(x / 2.7 + 1));
+      p(x, G - h, 1, h, '#8CC57A');
+      p(x, G - Math.max(1, h - 3), 1, Math.max(1, h - 3), '#7AB86A');
+    }
+    // palmiye (sağda)
+    const tx = W - 7, th = Math.min(G - 3, 18);
+    if (th >= 8) {
+      for (let i = 0; i < th; i++) p(tx + Math.round(Math.sin(i / 5) * 1.2), G - i, 2, 1, i % 3 ? '#9A6A3A' : '#7A4E28');
+      const top = G - th, cx = tx + Math.round(Math.sin(th / 5) * 1.2);
+      const fronds: [number, number][] = [[-6, 2], [-4, -1], [0, -2], [4, -1], [6, 2]];
+      for (const [dx, dy] of fronds) {
+        const n = Math.max(Math.abs(dx), Math.abs(dy), 1);
+        for (let k = 0; k <= n; k++) p(cx + Math.round((dx * k) / n), top + Math.round((dy * k) / n) + (k > n / 2 ? 1 : 0), 2, 1, k % 2 ? '#3E8A4A' : '#4FA65A');
+      }
+      p(cx, top + 1, 2, 2, '#7A4E28');
+    }
+    // sol kenarda iri orman yaprakları
+    const leaf = (x: number, y: number, w: number, col: string) => {
+      for (let i = 0; i < w; i++) p(x + i, y - Math.round(Math.sin((i / w) * Math.PI) * 2), 1, 3, col);
+    };
+    leaf(0, G - 2, 7, '#3E8A4A');
+    leaf(2, G - 6, 6, '#4FA65A');
+    // çimen + patika
+    p(0, G, W, H - G, '#7DBA62');
+    p(0, G, W, 1, '#5E9E4E');
+    const r = rng(11);
+    for (let y = G + 2; y < H; y += 2) for (let x = Math.floor(r() * 5); x < W; x += 5 + Math.floor(r() * 6)) p(x, y, 1, 1, '#6AA552');
+    const pw = Math.max(3, Math.round((H - G) * 0.35));
+    for (let y = G + 1; y < H; y++) {
+      const t = (y - G) / Math.max(1, H - G);
+      const cx = Math.round(W * 0.35 + Math.sin(t * 3.2) * W * 0.12 + t * W * 0.2);
+      const w = Math.round(pw * (0.5 + t * 0.8));
+      p(cx - (w >> 1), y, w, 1, '#D9B47A');
+      p(cx - (w >> 1), y, 1, 1, '#C29A60');
+      p(cx + w - (w >> 1) - 1, y, 1, 1, '#C29A60');
+    }
+    // patikanın ucunda kırmızı X, çimende çiçekler
+    const xx = Math.round(W * 0.35), xy = G + 1;
+    if (H - G >= 6) {
+      p(xx - 1, xy, 1, 1, '#D2423A');
+      p(xx + 1, xy, 1, 1, '#D2423A');
+      p(xx, xy + 1, 1, 1, '#D2423A');
+      p(xx - 1, xy + 2, 1, 1, '#D2423A');
+      p(xx + 1, xy + 2, 1, 1, '#D2423A');
+    }
+    const flowers = ['#E86A5F', '#F2DC2E', '#F06CC0'];
+    for (let i = 0; i < Math.round((W * (H - G)) / 70); i++) {
+      const x = 1 + Math.floor(r() * (W - 2)), y = G + 2 + Math.floor(r() * Math.max(1, H - G - 3));
+      p(x, y, 1, 1, flowers[i % 3]);
+    }
+  },
 };
 
 function sceneBg(key: MascotKey, size: SceneSize): Canvas {
@@ -805,7 +868,7 @@ function drawR(c: Canvas, rects: R[], ox: number, oy: number, k: number, flip = 
 
 /** Maskot + eşyaları, saydam zeminde, kare tuvalinde (SPRITE_W × SPRITE_H birim). pad: denetim için çevresine boşluk. */
 /** Ayakları diğerlerinden alçakta biten maskotlar karede bu kadar yukarı alınır (ayaklar y=26'da bitsin). */
-const BASE_DY: Partial<Record<MascotKey, number>> = { karafatma: -1 };
+const BASE_DY: Partial<Record<MascotKey, number>> = { karafatma: -1, dora: -1 };
 /** Kutu ölçümünde birim başına piksel: yarım birimlik (res 2) çizimler de tam ölçülsün. */
 const MEASURE_K = 2;
 
@@ -925,7 +988,28 @@ const ANIMS: Record<MascotKey, Live[]> = {
     { squash: true, look: [-1, 0] },
     { eyes: 'half', look: [1, 0] },
   ],
+  // Dora haritaya bakar, yolu bulur, yumruğu havada zıplar: ¡Vámonos!
+  dora: [
+    { look: [1, 1], props: doraMap(11, 20) },
+    { look: [-1, 1], props: doraMap(11, 20) },
+    { eyes: 'happy', blush: true, props: doraMap(11, 20), over: star(25, 6) },
+    { squash: true, eyes: 'happy' },
+    { dy: -1, eyes: 'happy', paws: 'wave2' },
+    { eyes: 'happy', paws: 'wave', blush: true },
+  ],
 };
+
+/** Kâşif haritası (uygulamadaki 'map' hareketiyle aynı) ve küçük yıldız. */
+function doraMap(x: number, y: number): R[] {
+  return [
+    box(x, y, 10, 6, '#F3E3B5'), box(x, y + 6, 10, 1, '#C9A86A'), box(x + 3, y, 1, 6, '#E6D29C'), box(x + 6, y, 1, 6, '#E6D29C'),
+    box(x + 6, y + 1, 3, 2, '#7DB36A'), box(x + 1, y + 4, 1, 1, '#D2423A'), box(x + 3, y + 3, 1, 1, '#D2423A'), box(x + 5, y + 3, 1, 1, '#D2423A'),
+    box(x + 7, y + 3, 1, 1, '#D2423A'), box(x + 8, y + 4, 1, 1, '#D2423A'), box(x + 7, y + 5, 1, 1, '#D2423A'),
+  ];
+}
+function star(x: number, y: number): R[] {
+  return [box(x + 1, y, 1, 1, '#E5B94A'), box(x, y + 1, 3, 1, '#E5B94A'), box(x + 1, y + 2, 1, 1, '#E5B94A')];
+}
 
 /** "Yazmaya gidiyorum": ajanda kolunun altında, yana bakıp yola koyulmuş. */
 const WRITE: Live = { look: [1, 0], dx: 2, over: [box(30, 6, 1, 1, '#8A857C'), box(32, 5, 1, 1, '#8A857C'), box(34, 4, 1, 1, '#8A857C')] };
