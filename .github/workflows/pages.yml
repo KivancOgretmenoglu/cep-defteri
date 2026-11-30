@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # Play Store yönlendirme sayfası (Instagram bio linki): yalnız sitede, APK'ya girmez.
+      - run: cp -r site/indir dist/indir
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
