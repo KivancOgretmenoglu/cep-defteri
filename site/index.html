@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cep Defteri: Maskotlu Bütçe</title>
+<meta name="description" content="Cep Defteri: Maskotlu Bütçe. Paranı 3 dokunuşta kaydet, ay sonuna kadar ne kadar harcayabileceğini bil. Android için ücretsiz.">
+<!-- Sayfanın kendi karanlık teması var: tarayıcının "otomatik karanlık" modu renkleri ters çevirmesin
+     (yoksa maskotların siyah çizgileri ve gözleri açık renge dönüp kayboluyor). -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6EEE6">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Cep Defteri: Maskotlu Bütçe">
+<meta property="og:description" content="Paranı 3 dokunuşta kaydet, ay sonuna kadar ne kadar harcayabileceğini bil. Hesap yok, reklam yok.">
+<link rel="canonical" href="https://cepdefteri.com.tr/">
+<meta property="og:url" content="https://cepdefteri.com.tr/">
+<meta property="og:image" content="https://cepdefteri.com.tr/paylas.png">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="simge.png" type="image/png">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Uygulamanın görsel dili (src/styles.css): kâğıt zemin, mürekkep metin, maskotun vurgu rengi. */
+@font-face {
+  font-family: 'Bricolage Grotesque Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(fonts/bricolage-grotesque-latin-ext-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(fonts/bricolage-grotesque-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+:root {
+  /* Maskot paleti (varsayılan Fıstık); betik seçilen maskota göre değiştirir. */
+  --accent: #AE4716;
+  --soft: #F8DCC8;
+  --accent-line: #E9AE8C;
+  --paper: #F6EEE6;
+  --accent-ink: #ffffff;
+
+  --surface: #fffdf8;
+  --surface-2: #efe8db;
+  --ink: #23201b;
+  --ink-2: #5b5448;
+  --ink-3: #7d7567;
+  --line: #e2d9c8;
+  --line-strong: #cfc4af;
+  --dot: rgba(120, 90, 60, 0.16);
+  --shadow: 0 1px 0 rgba(60, 40, 20, 0.04), 0 8px 24px -12px rgba(60, 40, 20, 0.18);
+  --ease-snappy: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --accent: #F0874F;
+    --soft: #4A2A1C;
+    --accent-line: #7E4430;
+    --paper: #1c1a17;
+    --accent-ink: #1c1a17;
+    --surface: #25221e;
+    --surface-2: #2e2a25;
+    --ink: #f1ebe0;
+    --ink-2: #c3b9a9;
+    --ink-3: #9a9183;
+    --line: #3a352f;
+    --line-strong: #4d463e;
+    --dot: rgba(241, 235, 224, 0.07);
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.2), 0 10px 26px -14px rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--dot) 1.3px, transparent 1.6px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+  transition: background-color 0.3s;
+}
+a { color: inherit; }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+
+.page {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* ── Başlık ── */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* Simge: zemin CSS, maskot PNG (düz zeminli simge görselini zorla karanlık mod ters çeviriyordu). */
+.brand__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--soft);
+  box-shadow: var(--shadow);
+  transition: background-color 0.3s;
+}
+.brand__icon img { width: 32px; height: 30px; image-rendering: pixelated; }
+.brand__name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin: 0;
+}
+.brand__name span { color: var(--accent); transition: color 0.3s; }
+.brand__by {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+/* ── Maskot + konuşma balonu (uygulamadaki .mascot-note) ── */
+.note {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  margin-top: 6px;
+}
+.note__mascot {
+  flex: none;
+  width: 112px;
+  height: 105px;
+  margin-bottom: -6px;
+}
+.note__mascot img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.note__bubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px 18px 18px 6px;
+  padding: 13px 15px;
+  box-shadow: var(--shadow);
+  font-size: 16px;
+  min-height: 74px;
+}
+.note__bubble::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  bottom: 12px;
+  width: 12px;
+  height: 12px;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  transform: rotate(45deg);
+  clip-path: polygon(0 0, 0 100%, 100% 100%);
+}
+.note__bubble b { font-weight: 700; }
+.note__bubble p { margin: 0; }
+
+/* ── Başlık metni ── */
+.lead h1 {
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-size: clamp(27px, 8vw, 33px);
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  margin: 0 0 8px;
+  text-wrap: balance;
+}
+.lead p { margin: 0; color: var(--ink-2); font-size: 16px; text-wrap: pretty; }
+
+/* ── İndir düğmesi ── */
+.get { display: flex; flex-direction: column; gap: 10px; }
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 20px;
+  border-radius: 15px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 60%, #000), 0 10px 22px -12px var(--accent);
+  transition: background-color 0.3s, transform 0.12s var(--ease-snappy), box-shadow 0.12s var(--ease-snappy);
+}
+.btn:active { transform: translateY(2px); box-shadow: 0 0 0 color-mix(in srgb, var(--accent) 60%, #000); }
+.btn svg { flex: none; }
+.facts {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.facts li { display: inline-flex; align-items: center; gap: 6px; }
+.facts li::before { content: ''; width: 5px; height: 5px; background: var(--accent-line); }
+.alt {
+  text-align: center;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.alt a { color: var(--ink-2); font-weight: 600; text-underline-offset: 3px; }
+
+/* ── "Tarayıcıda aç" ipucu ── */
+.hint {
+  display: none;
+  gap: 12px;
+  align-items: flex-start;
+  background: var(--soft);
+  border: 1px solid var(--accent-line);
+  border-radius: 16px;
+  padding: 14px 15px;
+  font-size: 15px;
+}
+.hint.on { display: flex; animation: rise 0.35s var(--ease-snappy); }
+.hint__menu {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--accent-line);
+  color: var(--ink);
+}
+.hint p { margin: 0; }
+.hint b { font-weight: 700; }
+.hint__arrow {
+  position: fixed;
+  top: max(6px, env(safe-area-inset-top));
+  right: 14px;
+  color: var(--accent);
+  display: none;
+  pointer-events: none;
+}
+.hint.on + .hint__arrow { display: block; animation: nudge 1.2s steps(2) infinite; }
+@keyframes nudge { 50% { transform: translate(2px, -3px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+
+/* ── Maskot seçici ── */
+.crew h2 {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 2px;
+}
+.crew > p { margin: 0 0 12px; font-size: 14.5px; color: var(--ink-3); }
+.crew__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.pal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px 9px;
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  background: var(--tile);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s var(--ease-snappy), border-color 0.2s;
+}
+.pal:active { transform: scale(0.96); }
+.pal[aria-pressed='true'] { border-color: var(--ink); }
+.pal img { width: 64px; height: 60px; display: block; image-rendering: pixelated; }
+.pal small { font-weight: 600; font-size: 12px; color: var(--ink-3); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .pal { background: var(--tile-dark); }
+}
+
+footer {
+  border-top: 1px dashed var(--line-strong);
+  padding-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 14px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+footer nav { display: flex; gap: 14px; }
+footer a { text-underline-offset: 3px; }
+
+.only-ios, .only-desktop { display: none; }
+html.ios .only-ios, html.desktop .only-desktop { display: block; }
+html.ios .not-ios { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="brand">
+    <span class="brand__icon"><img src="maskot/fistik-idle.png" width="32" height="30" alt=""></span>
+    <div>
+      <p class="brand__name">Cep <span>Defteri</span></p>
+      <span class="brand__by">Fıstık Stüdyo</span>
+    </div>
+  </header>
+
+  <section class="note" aria-live="polite">
+    <div class="note__mascot"><img id="hero" src="maskot/fistik-idle.png" width="112" height="105" alt="Fıstık, sokak kedisi"></div>
+    <div class="note__bubble" id="say">
+      <p class="not-ios">Selam! Ben Fıstık. Kahve paramı da ben tutarım, seninkini de.</p>
+      <p class="only-ios">Ben şimdilik yalnızca <b>Android</b>'de yaşıyorum. iPhone sürümü henüz yok, kusura bakma.</p>
+    </div>
+  </section>
+
+  <section class="lead">
+    <h1>Ay sonuna kadar ne kadar harcayabilirsin?</h1>
+    <p>Paranı 3 dokunuşta kaydet. Yaklaşan ödemeleri düşüp günde ne kadar harcayabileceğini Cep Defteri söylesin.</p>
+  </section>
+
+  <section class="get not-ios">
+    <a class="btn" id="go" href="https://play.google.com/store/apps/details?id=io.github.kivancogretmenoglu.cepdefteri&amp;hl=tr">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+      Google Play'den indir
+    </a>
+    <ul class="facts">
+      <li>Ücretsiz</li>
+      <li>Reklam yok</li>
+      <li>Hesap açmak yok</li>
+    </ul>
+    <p class="alt only-desktop">Telefonunda aç ya da Google Play'den telefonuna yükle.</p>
+    <p class="alt" id="web-alt" hidden>Olmuyorsa <a id="web" href="https://play.google.com/store/apps/details?id=io.github.kivancogretmenoglu.cepdefteri&amp;hl=tr">Play Store sayfasını tarayıcıda aç</a></p>
+  </section>
+
+  <div class="hint" id="hint" role="note">
+    <span class="hint__menu" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+    </span>
+    <p>Instagram bazen Play Store'u kendi içinden açamıyor. Sağ üstteki <b>⋮</b> menüsüne dokun, <b>Tarayıcıda aç</b>'ı seç; oradan düğmeye basınca Play Store açılır.</p>
+  </div>
+  <svg class="hint__arrow" width="34" height="34" viewBox="0 0 17 17" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M9 2h6v2h-6zM13 4h2v4h-2zM11 4h2v2h-2zM9 6h2v2h-2zM7 8h2v2h-2zM5 10h2v2h-2zM3 12h2v2h-2z"/></svg>
+
+  <section class="crew">
+    <h2>Yol arkadaşını seç</h2>
+    <p>Altı maskottan birini seçersin. Kayıtlarına göre hisseder, asla suçlamaz.</p>
+    <div class="crew__grid" id="crew"><!--CREW--></div>
+  </section>
+
+  <footer>
+    <span>© 2026 Fıstık Stüdyo</span>
+    <nav>
+      <a href="privacy.html">Gizlilik</a>
+      <a href="mailto:cep.defteri2026@gmail.com">İletişim</a>
+    </nav>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  /*MASCOTS*/var M = {"fistik":{"name":"Fıstık","kind":"Sokak kedisi","intro":"Selam! Ben Fıstık. Kahve paramı da ben tutarım, seninkini de.","pal":{"accent":"#AE4716","soft":"#F8DCC8","line":"#E9AE8C","paper":"#F6EEE6","darkAccent":"#F0874F","darkSoft":"#4A2A1C","darkLine":"#7E4430"}},"bilge":{"name":"Bilge","kind":"Baykuş","intro":"Merhaba, ben Bilge. Rakamlar konuşur, ben de onları dinlerim.","pal":{"accent":"#4351A3","soft":"#DEE2F6","line":"#AEB6E4","paper":"#F0F0F2","darkAccent":"#8E9BEA","darkSoft":"#262B4A","darkLine":"#3E4677"}},"ceviz":{"name":"Ceviz","kind":"Sincap","intro":"Ben Ceviz! Her kuruşu bir ceviz gibi saklarım. Kış gelir, biliyorsun.","pal":{"accent":"#7A5418","soft":"#F1E2C6","line":"#D8BB86","paper":"#F5EFE4","darkAccent":"#E0B060","darkSoft":"#3D2E16","darkLine":"#6A5226"}},"diken":{"name":"Diken","kind":"Kirpi","intro":"Diken ben. Gereksizse alma, gerekliyse yaz. Bu kadar.","pal":{"accent":"#56661B","soft":"#E4EBCB","line":"#BFCB8F","paper":"#F0F0E6","darkAccent":"#B5C95E","darkSoft":"#2F361A","darkLine":"#4E5A27"}},"karamel":{"name":"Karamel","kind":"Sokak köpeği","intro":"Hav! Ben Karamel. Hesabı bölüşürüz, borcu unutmayız, söz!","pal":{"accent":"#1F5F96","soft":"#D7E6F3","line":"#A5C4E2","paper":"#EEF1F3","darkAccent":"#79B4E6","darkSoft":"#1C2E40","darkLine":"#30506F"}},"pamuk":{"name":"Pamuk","kind":"Tavşan","intro":"Selam tatlım, ben Pamuk! Kendine küçük bir kahve ısmarlamak serbest, yeter ki deftere yazalım.","pal":{"accent":"#B8366A","soft":"#FADCE7","line":"#EDB3C9","paper":"#F8EFF2","darkAccent":"#F28DB4","darkSoft":"#4A2234","darkLine":"#7A3A57"}}};/*END*/
+
+  var PKG = 'io.github.kivancogretmenoglu.cepdefteri';
+  var WEB = 'https://play.google.com/store/apps/details?id=' + PKG + '&hl=tr';
+  // Play Store uygulamasını doğrudan açar; Play kurulu değilse ya da açılamazsa web sayfasına düşer.
+  var INTENT = 'intent://details?id=' + PKG + '#Intent;scheme=market;package=com.android.vending;' +
+    'S.browser_fallback_url=' + encodeURIComponent(WEB) + ';end';
+
+  var ua = navigator.userAgent || '';
+  var android = /Android/i.test(ua);
+  var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  // Uygulama içi tarayıcılar: Instagram, Threads ("Barcelona"), Facebook, TikTok…
+  var inApp = /Instagram|Barcelona|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|Bytedance|Snapchat|Line\//i.test(ua);
+
+  var root = document.documentElement;
+  root.classList.add(android ? 'android' : ios ? 'ios' : (/Mobi/i.test(ua) ? 'mobile' : 'desktop'));
+
+  var $ = function (id) { return document.getElementById(id); };
+  var say = $('say'), go = $('go'), hint = $('hint'), hero = $('hero');
+
+  if (android) go.href = INTENT;
+
+  // ── Maskot ve palet ──
+  var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+  // Balon normalde seçilen maskotun tanıtımını gösterir; Play açılamadıysa durumu anlatır.
+  var calm = false, anim = 0;
+  // Maskotlar PNG (scripts/gen-indir.ts): satır içi SVG'yi bazı tarayıcıların zorla karanlık modu bozuyordu.
+  var img = function (key, pose) { return 'maskot/' + key + '-' + pose + '.png'; };
+  function wave(key) {
+    var f = 0;
+    clearInterval(anim);
+    // El sallama karelerini önceden yükle; kare değişirken boşluk görünmesin.
+    new Image().src = img(key, 'wave2');
+    hero.src = img(key, 'wave');
+    anim = setInterval(function () {
+      f++;
+      if (f >= 6) { clearInterval(anim); hero.src = img(key, 'idle'); return; }
+      hero.src = img(key, f % 2 ? 'wave2' : 'wave');
+    }, 260);
+  }
+  function pick(key, animate) {
+    var m = M[key];
+    if (!m) return;
+    var p = m.pal, s = root.style;
+    s.setProperty('--accent', dark ? p.darkAccent : p.accent);
+    s.setProperty('--soft', dark ? p.darkSoft : p.soft);
+    s.setProperty('--accent-line', dark ? p.darkLine : p.line);
+    if (!dark) s.setProperty('--paper', p.paper);
+    var tc = document.querySelector('meta[name="theme-color"]');
+    if (tc) tc.setAttribute('content', dark ? '#1c1a17' : p.paper);
+    hero.alt = m.name + ', ' + m.kind;
+    var btns = document.querySelectorAll('.pal');
+    for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', String(btns[i].getAttribute('data-k') === key));
+    if (animate) wave(key); else hero.src = img(key, 'idle');
+    if (calm) say.innerHTML = '<p>' + m.intro + '</p>';
+  }
+
+  var crew = $('crew'), html = '';
+  for (var k in M) {
+    html += '<button type="button" class="pal" data-k="' + k + '" aria-pressed="false" style="--tile:' + M[k].pal.soft + ';--tile-dark:' + M[k].pal.darkSoft + '">' +
+      '<img src="' + img(k, 'idle') + '" width="64" height="60" alt="">' + M[k].name + '<small>' + M[k].kind + '</small></button>';
+  }
+  crew.innerHTML = html;
+  crew.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.pal');
+    if (b) pick(b.getAttribute('data-k'), true);
+  });
+
+  // Her açılışta başka bir maskot karşılasın (uygulamadaki gibi renkler maskota göre).
+  var keys = Object.keys(M);
+  pick(keys[Math.floor(Math.random() * keys.length)] || 'fistik', true);
+
+  // ── Play Store'a geçiş: yalnız düğmeye basınca ──
+  function show(state) {
+    if (state === 'manual') {
+      calm = false;
+      say.innerHTML = '<p>Play Store açılmadı galiba. Düğmeye bir daha bas ya da alttaki bağlantıyı dene.</p>';
+      $('web-alt').hidden = false;
+      if (inApp && android) hint.classList.add('on');
+    } else if (state === 'idle') {
+      calm = true;
+      var b = document.querySelector('.pal[aria-pressed="true"]');
+      say.innerHTML = '<p>' + M[b ? b.getAttribute('data-k') : 'fistik'].intro + '</p>';
+    }
+  }
+
+  if (!ios) show('idle');
+
+  var left = false;
+  document.addEventListener('visibilitychange', function () { if (document.hidden) left = true; });
+
+  // Android'de düğme Play Store uygulamasını açar (intent). 2 sn içinde sayfadan çıkılmadıysa
+  // açılamamıştır: yedek bağlantıyı ve Instagram içindeysek "Tarayıcıda aç" ipucunu göster.
+  if (android) {
+    go.addEventListener('click', function () {
+      left = false;
+      setTimeout(function () {
+        if (!left && !document.hidden) show('manual');
+      }, 2000);
+    });
+  }
+})();
+</script>
+</body>
+</html>
