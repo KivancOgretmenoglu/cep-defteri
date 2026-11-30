@@ -192,8 +192,7 @@ https://kivancogretmenoglu.github.io/cep-defteri/indir/
 ```
 
 - Kaynak: `site/indir/` (uygulamanın paleti, yazı tipleri ve piksel maskotları). Pages iş akışı bunu `dist/indir/` altına kopyalar; APK'ya girmez.
-- Android'de sayfa açılınca Play Store uygulamasını açmayı dener (`intent://…scheme=market`, olmazsa Play'in web sayfası). Açılmazsa "Google Play'den indir" düğmesi ve Instagram içindeyse "⋮ → Tarayıcıda aç" ipucu görünür. Geri dönülünce tekrar yönlendirmez.
+- Otomatik yönlendirme yok: sayfa açık kalır, Play Store'a yalnız **Google Play'den indir** düğmesiyle geçilir (Android'de `intent://…scheme=market` ile Play uygulaması, olmazsa Play'in web sayfası). Düğmeden sonra Play açılmazsa yedek bağlantı ve Instagram içindeyse "⋮ → Tarayıcıda aç" ipucu görünür.
 - iPhone'da "şimdilik yalnızca Android" der; masaüstünde yalnız düğme vardır.
-- Otomatik yönlendirme olmadan görmek için: `…/indir/?dur`
 - Maskotlar değişirse: `npx tsx scripts/gen-indir.ts`
 - Yayına girmesi için: Settings → Pages → Source: **GitHub Actions** (bkz. 0. adım) ve değişikliğin `main`'e gelmesi.

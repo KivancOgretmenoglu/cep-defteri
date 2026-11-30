@@ -190,13 +190,6 @@ a { color: inherit; }
 .note__bubble b { font-weight: 700; }
 .note__bubble p { margin: 0; }
 
-/* Piksel "yükleniyor" noktaları: uygulamadaki sprite'lar gibi steps() ile. */
-.dots { display: inline-flex; gap: 4px; margin-left: 4px; vertical-align: 2px; }
-.dots i { width: 5px; height: 5px; background: var(--accent); animation: dot 1.2s steps(1) infinite; }
-.dots i:nth-child(2) { animation-delay: 0.2s; }
-.dots i:nth-child(3) { animation-delay: 0.4s; }
-@keyframes dot { 0%, 60%, 100% { opacity: 0.25; } 20%, 40% { opacity: 1; } }
-
 /* ── Başlık metni ── */
 .lead h1 {
   font-family: var(--font-display);
@@ -362,7 +355,7 @@ html.ios .not-ios { display: none; }
   <section class="note" aria-live="polite">
     <div class="note__mascot" id="hero" role="img" aria-label="Fıstık, sokak kedisi"><!--HERO--><svg viewBox="0 0 32 30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2A1E1A" d="M9 5h1v1h-1zM22 5h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM21 6h1v1h-1zM23 6h1v1h-1zM8 7h1v1h-1zM11 7h10v1h-10zM23 7h1v1h-1zM8 8h1v1h-1zM23 8h1v1h-1zM8 9h1v1h-1zM23 9h1v1h-1zM8 10h1v1h-1zM23 10h1v1h-1zM8 11h1v1h-1zM23 11h1v1h-1zM7 12h1v1h-1zM24 12h1v1h-1zM7 13h1v1h-1zM24 13h1v1h-1zM7 14h1v1h-1zM25 14h2v1h-2zM7 15h1v1h-1zM24 15h1v1h-1zM27 15h1v1h-1zM7 16h2v1h-2zM23 16h2v1h-2zM27 16h1v1h-1zM8 17h1v1h-1zM14 17h1v1h-1zM17 17h1v1h-1zM23 17h2v1h-2zM27 17h1v1h-1zM7 18h1v1h-1zM9 18h1v1h-1zM22 18h3v1h-3zM26 18h1v1h-1zM8 19h1v1h-1zM25 19h1v1h-1zM8 20h1v1h-1zM23 20h2v1h-2zM7 21h1v1h-1zM24 21h1v1h-1zM8 22h1v1h-1zM23 22h1v1h-1zM8 23h1v1h-1zM23 23h1v1h-1zM9 24h1v1h-1zM22 24h1v1h-1zM10 25h1v1h-1zM21 25h1v1h-1zM11 26h10v1h-10zM11 14h1v1h-1zM12 13h2v1h-2zM14 14h1v1h-1zM18 14h1v1h-1zM19 13h2v1h-2zM21 14h1v1h-1z"/><path fill="#C46A26" d="M9 6h1v1h-1zM22 6h1v1h-1zM10 7h1v1h-1zM22 7h1v1h-1zM10 8h1v1h-1zM15 8h3v1h-3zM21 8h2v1h-2zM9 9h1v1h-1zM11 9h1v1h-1zM14 9h4v1h-4zM20 9h1v1h-1zM22 9h1v1h-1zM9 10h1v1h-1zM14 10h4v1h-4zM19 10h1v1h-1zM22 10h1v1h-1zM22 11h1v1h-1zM23 12h1v1h-1zM23 13h1v1h-1zM13 14h6v1h-6zM24 14h1v1h-1zM8 15h1v1h-1zM12 15h1v1h-1zM23 15h1v1h-1zM26 15h1v1h-1zM12 16h1v1h-1zM22 16h1v1h-1zM26 16h1v1h-1zM9 17h1v1h-1zM12 17h1v1h-1zM22 17h1v1h-1zM26 17h1v1h-1zM14 18h1v1h-1zM21 18h1v1h-1zM25 18h1v1h-1zM13 19h2v1h-2zM17 19h2v1h-2zM23 19h2v1h-2zM12 20h1v1h-1zM22 20h1v1h-1zM8 21h1v1h-1zM12 21h1v1h-1zM19 21h1v1h-1zM23 21h1v1h-1zM11 22h1v1h-1zM22 22h1v1h-1zM9 23h1v1h-1zM12 23h1v1h-1zM22 23h1v1h-1zM10 24h3v1h-3zM19 24h3v1h-3zM14 25h1v1h-1zM17 25h1v1h-1z"/><path fill="#E9893C" d="M9 7h1v1h-1zM21 7h1v1h-1zM9 8h1v1h-1zM11 8h4v1h-4zM18 8h3v1h-3zM12 9h2v1h-2zM18 9h2v1h-2zM12 10h2v1h-2zM18 10h1v1h-1zM9 11h13v1h-13zM8 12h15v1h-15zM8 13h15v1h-15zM8 14h5v1h-5zM19 14h5v1h-5zM9 15h3v1h-3zM19 15h4v1h-4zM25 15h1v1h-1zM9 16h3v1h-3zM19 16h3v1h-3zM25 16h1v1h-1zM10 17h2v1h-2zM19 17h3v1h-3zM25 17h1v1h-1zM10 18h4v1h-4zM17 18h4v1h-4zM9 19h4v1h-4zM19 19h4v1h-4zM9 20h3v1h-3zM19 20h3v1h-3zM9 21h3v1h-3zM20 21h3v1h-3zM9 22h2v1h-2zM20 22h2v1h-2zM10 23h2v1h-2zM19 23h3v1h-3z"/><path fill="#F2A3A3" d="M10 9h1v1h-1zM21 9h1v1h-1zM10 10h2v1h-2zM20 10h2v1h-2zM15 16h2v1h-2z"/><path fill="#FFF0DA" d="M13 15h6v1h-6zM13 16h2v1h-2zM17 16h2v1h-2zM13 17h1v1h-1zM15 17h2v1h-2zM18 17h1v1h-1zM15 18h2v1h-2zM15 19h2v1h-2zM13 20h6v1h-6zM13 21h6v1h-6zM12 22h8v1h-8zM13 23h6v1h-6zM13 24h6v1h-6zM11 25h3v1h-3zM15 25h2v1h-2zM18 25h3v1h-3z"/><path fill="#EE8C9A" d="M11 16h1v1h-1zM20 16h1v1h-1z"/></svg><!--/HERO--></div>
     <div class="note__bubble" id="say">
-      <p class="not-ios">Seni Google Play'e götürüyorum<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></p>
+      <p class="not-ios">Selam! Ben Fıstık. Kahve paramı da ben tutarım, seninkini de.</p>
       <p class="only-ios">Ben şimdilik yalnızca <b>Android</b>'de yaşıyorum. iPhone sürümü henüz yok, kusura bakma.</p>
     </div>
   </section>
@@ -425,8 +418,6 @@ html.ios .not-ios { display: none; }
   var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   // Uygulama içi tarayıcılar: Instagram, Threads ("Barcelona"), Facebook, TikTok…
   var inApp = /Instagram|Barcelona|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|Bytedance|Snapchat|Line\//i.test(ua);
-  // ?dur ile otomatik yönlendirme kapanır (sayfayı görmek/denemek için).
-  var stay = /(^|[?&#])dur\b/.test(location.search.slice(1) + '&' + location.hash.slice(1));
 
   var root = document.documentElement;
   root.classList.add(android ? 'android' : ios ? 'ios' : (/Mobi/i.test(ua) ? 'mobile' : 'desktop'));
@@ -438,7 +429,7 @@ html.ios .not-ios { display: none; }
 
   // ── Maskot ve palet ──
   var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
-  // Yönlendirme sürerken balon durumu anlatır; sonra seçilen maskot kendini tanıtır.
+  // Balon normalde seçilen maskotun tanıtımını gösterir; Play açılamadıysa durumu anlatır.
   var calm = false, anim = 0;
   var svg = function (body, cls) {
     return '<svg viewBox="0 0 32 30" shape-rendering="crispEdges" aria-hidden="true"' + (cls ? ' class="' + cls + '"' : '') + '>' + body + '</svg>';
@@ -485,15 +476,13 @@ html.ios .not-ios { display: none; }
   var keys = Object.keys(M);
   pick(keys[Math.floor(Math.random() * keys.length)] || 'fistik', true);
 
-  // ── Yönlendirme ──
+  // ── Play Store'a geçiş: yalnız düğmeye basınca ──
   function show(state) {
     if (state === 'manual') {
-      say.innerHTML = '<p>Play Store kendiliğinden açılmadı. <b>Google Play\'den indir</b> düğmesine bas, oradan devam edelim.</p>';
+      calm = false;
+      say.innerHTML = '<p>Play Store açılmadı galiba. Düğmeye bir daha bas ya da alttaki bağlantıyı dene.</p>';
       $('web-alt').hidden = false;
       if (inApp && android) hint.classList.add('on');
-    } else if (state === 'back') {
-      say.innerHTML = '<p>Play Store açılmadıysa aşağıdaki düğmeye bas. Ben buradayım.</p>';
-      $('web-alt').hidden = false;
     } else if (state === 'idle') {
       calm = true;
       var b = document.querySelector('.pal[aria-pressed="true"]');
@@ -501,30 +490,21 @@ html.ios .not-ios { display: none; }
     }
   }
 
+  if (!ios) show('idle');
+
   var left = false;
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) left = true;
-    else if (left) show('back');
-  });
-  window.addEventListener('pageshow', function (e) { if (e.persisted) show('back'); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) left = true; });
 
-  if (!android) {
-    if (!ios) show('idle');
-    return;
+  // Android'de düğme Play Store uygulamasını açar (intent). 2 sn içinde sayfadan çıkılmadıysa
+  // açılamamıştır: yedek bağlantıyı ve Instagram içindeysek "Tarayıcıda aç" ipucunu göster.
+  if (android) {
+    go.addEventListener('click', function () {
+      left = false;
+      setTimeout(function () {
+        if (!left && !document.hidden) show('manual');
+      }, 2000);
+    });
   }
-
-  // Geri tuşuyla dönülünce tekrar yönlendirip kullanıcıyı döngüye sokma.
-  var tried = false;
-  try { tried = sessionStorage.getItem('cd-play') === '1'; sessionStorage.setItem('cd-play', '1'); } catch (e) {}
-
-  if (stay || tried) { show(tried ? 'back' : 'idle'); return; }
-
-  setTimeout(function () {
-    location.href = INTENT;
-    setTimeout(function () {
-      if (!left && !document.hidden) show('manual');
-    }, 2500);
-  }, 500);
 })();
 </script>
 </body>
