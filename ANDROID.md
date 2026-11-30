@@ -101,7 +101,7 @@ cd android && ./gradlew assembleDebug   # app/build/outputs/apk/debug/app-debug.
 
 ## 2. Tarayıcıdan "uygulama olarak yükle" (Android ve iPhone)
 
-Bunun için uygulamanın bir adreste yayında olması gerekir. Depo ayarlarında **Settings → Pages → Source: GitHub Actions** seçilince `.github/workflows/pages.yml` uygulamayı <https://kivancogretmenoglu.github.io/cep-defteri/> adresinde yayınlar.
+Bunun için uygulamanın bir adreste yayında olması gerekir. Depo ayarlarında **Settings → Pages → Source: GitHub Actions** seçilince `.github/workflows/pages.yml` uygulamayı <https://cepdefteri.com.tr/uygulama/> adresinde yayınlar (alan adının kökü tanıtım sayfasıdır).
 
 - **Android (Chrome):** adresi aç, ⋮ menüsünden **Uygulamayı yükle / Ana ekrana ekle**'ye dokun.
 - **iPhone (Safari):** adresi aç, Paylaş düğmesinden **Ana Ekrana Ekle**'ye dokun. iPhone'a APK kurulamaz; bu yol iPhone için tek seçenek.

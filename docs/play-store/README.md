@@ -3,7 +3,7 @@
 Bu klasör Google Play Console'da doldurman gereken her şeyi içerir: metinler, form cevapları, görseller ve adım adım yapılacaklar.
 
 - Görseller: `graphics/` (ekran görüntüleri `tr/`, `en/`; tanıtım görseli `feature-*.png`; simge `icon-512.png`)
-- Gizlilik politikası: `public/privacy.html` → yayında `https://kivancogretmenoglu.github.io/cep-defteri/privacy.html` (GitHub Pages açılınca, aşağıya bak)
+- Gizlilik politikası: `public/privacy.html` → yayında `https://cepdefteri.com.tr/privacy.html` (eski `…github.io/cep-defteri/privacy.html` adresi de buraya yönlenir)
 - Yüklenecek dosya: Releases'taki **`CepDefteri-1.0.N.aab`** (APK değil)
 
 ---
@@ -28,7 +28,7 @@ Play Console → **Uygulama oluştur**
 
 | Bölüm | Cevap |
 |---|---|
-| Gizlilik politikası | `https://kivancogretmenoglu.github.io/cep-defteri/privacy.html` |
+| Gizlilik politikası | `https://cepdefteri.com.tr/privacy.html` |
 | Uygulama erişimi | **Tüm işlevler özel erişim gerektirmez** (hesap/giriş yok) |
 | Reklamlar | **Hayır, reklam içermiyor** |
 | İçerik derecelendirmesi | Aşağıdaki anket cevaplarına bak |
@@ -183,16 +183,35 @@ Also: monthly budget and category limits, monthly report card, reports, tags, ex
 
 ---
 
-## Instagram bio linki: `…/cep-defteri/indir/`
+## Web sitesi ve Instagram bio linki: `cepdefteri.com.tr`
 
-Instagram, Play Store linkini bio'da tıklanabilir yapmayabiliyor. Bunun yerine bio'ya şu adres konur:
+Instagram, Play Store linkini bio'da tıklanabilir yapmayabiliyor; bio'ya sitenin adresi konur:
 
 ```
-https://kivancogretmenoglu.github.io/cep-defteri/indir/
+https://cepdefteri.com.tr
 ```
 
-- Kaynak: `site/indir/` (uygulamanın paleti, yazı tipleri ve piksel maskotları). Pages iş akışı bunu `dist/indir/` altına kopyalar; APK'ya girmez.
+| Adres | İçerik | Kaynak |
+|---|---|---|
+| `/` | Tanıtım ve indirme sayfası | `site/` (APK'ya girmez) |
+| `/uygulama/` | Web uygulaması (tarayıcıdan "ana ekrana ekle") | `npm run build` → `dist/` |
+| `/privacy.html` | Gizlilik politikası | `public/privacy.html` |
+| `/indir/` | Eski bio linki; ana sayfaya yönlendirir | `site/indir/` |
+
+Pages iş akışı (`pages.yml`) bunları `_site/` altında birleştirip yayınlar. Eski `kivancogretmenoglu.github.io/cep-defteri/…` adresleri GitHub tarafından aynı yoldaki `cepdefteri.com.tr/…` adresine yönlendirilir.
+
 - Otomatik yönlendirme yok: sayfa açık kalır, Play Store'a yalnız **Google Play'den indir** düğmesiyle geçilir (Android'de `intent://…scheme=market` ile Play uygulaması, olmazsa Play'in web sayfası). Düğmeden sonra Play açılmazsa yedek bağlantı ve Instagram içindeyse "⋮ → Tarayıcıda aç" ipucu görünür.
 - iPhone'da "şimdilik yalnızca Android" der; masaüstünde yalnız düğme vardır.
-- Maskotlar değişirse: `npx tsx scripts/gen-indir.ts`
-- Yayına girmesi için: Settings → Pages → Source: **GitHub Actions** (bkz. 0. adım) ve değişikliğin `main`'e gelmesi.
+- Maskotlar PNG'dir (bazı uygulama içi tarayıcıların zorla karanlık modu satır içi SVG'yi bozuyordu). Maskotlar değişirse: `npx tsx scripts/gen-indir.ts`
+
+### Alan adı ayarları (Hostinger → DNS)
+
+| Tür | Ad | Değer |
+|---|---|---|
+| A | `@` | `185.199.108.153` |
+| A | `@` | `185.199.109.153` |
+| A | `@` | `185.199.110.153` |
+| A | `@` | `185.199.111.153` |
+| CNAME | `www` | `kivancogretmenoglu.github.io` |
+
+Hostinger'ın varsayılan `@` A kaydı ve `www` CNAME kaydı silinir. GitHub'da *Settings → Pages → Custom domain*: `cepdefteri.com.tr`, sertifika gelince **Enforce HTTPS** işaretlenir.

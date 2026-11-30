@@ -1,5 +1,5 @@
 /**
- * Play Store yönlendirme sayfasının (site/indir/) maskot görsellerini ve verisini uygulamanın kendi
+ * cepdefteri.com.tr tanıtım sayfasının (site/) maskot görsellerini ve verisini uygulamanın kendi
  * çiziminden (src/mascot) üretir; maskotlar değişirse yeniden çalıştır:
  *
  *   npx tsx scripts/gen-indir.ts
@@ -8,7 +8,7 @@
  * zorla koyulaştırırken SVG'nin siyah çizgilerini metin gibi açık renge çeviriyor, gözler kayboluyordu.
  * Renkli raster görsellere bu koyulaştırma dokunmaz.
  *
- * Üretilenler: site/indir/maskot/<anahtar>-<poz>.png (poz: idle, wave, wave2; 8× büyütülmüş, keskin),
+ * Üretilenler: site/maskot/<anahtar>-<poz>.png (poz: idle, wave, wave2; 8× büyütülmüş, keskin),
  * sayfadaki `/*MASCOTS*\/ … /*END*\/` verisi, simge.png (public/icon-192.png) ve paylas.png (Play tanıtım görseli).
  */
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,7 +19,7 @@ import { CHARACTERS, MASCOT_KEYS } from '../src/mascot/characters';
 import { CH, CW, compose, type MascotLive, type R } from '../src/mascot/render';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const DIR = join(ROOT, 'site/indir');
+const DIR = join(ROOT, 'site');
 const PAGE = join(DIR, 'index.html');
 const SCALE = 8;
 
