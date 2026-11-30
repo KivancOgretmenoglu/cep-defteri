@@ -180,3 +180,20 @@ Also: monthly budget and category limits, monthly report card, reports, tags, ex
 - **Sürüm numarası:** Her yeni AAB'nin `versionCode`'u bir öncekinden büyük olmalı. CI bunu derleme numarasından (1.0.N) otomatik veriyor; sadece en yeni dosyayı yükle.
 - **APK'yı GitHub'dan kuranlar:** Play Store sürümü farklı bir anahtarla (Google'ın imzası) gelir. GitHub'dan kurulan uygulamanın üzerine Play sürümü kurulamaz: önce *Ayarlar → Yedek indir*, eski uygulamayı kaldır, Play'den kur, *Yedekten geri yükle*.
 - **İzinler:** INTERNET, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, USE_BIOMETRIC/USE_FINGERPRINT, VIBRATE, WAKE_LOCK (eski Android'de dosya). Hiçbiri özel beyan gerektirmez. Kesin alarm (SCHEDULE_EXACT_ALARM) bilerek kaldırıldı; bildirimler birkaç dakika kayabilir. CI günlüğündeki "İzinleri listele" adımı güncel listeyi yazar.
+
+---
+
+## Instagram bio linki: `…/cep-defteri/indir/`
+
+Instagram, Play Store linkini bio'da tıklanabilir yapmayabiliyor. Bunun yerine bio'ya şu adres konur:
+
+```
+https://kivancogretmenoglu.github.io/cep-defteri/indir/
+```
+
+- Kaynak: `site/indir/` (uygulamanın paleti, yazı tipleri ve piksel maskotları). Pages iş akışı bunu `dist/indir/` altına kopyalar; APK'ya girmez.
+- Android'de sayfa açılınca Play Store uygulamasını açmayı dener (`intent://…scheme=market`, olmazsa Play'in web sayfası). Açılmazsa "Google Play'den indir" düğmesi ve Instagram içindeyse "⋮ → Tarayıcıda aç" ipucu görünür. Geri dönülünce tekrar yönlendirmez.
+- iPhone'da "şimdilik yalnızca Android" der; masaüstünde yalnız düğme vardır.
+- Otomatik yönlendirme olmadan görmek için: `…/indir/?dur`
+- Maskotlar değişirse: `npx tsx scripts/gen-indir.ts`
+- Yayına girmesi için: Settings → Pages → Source: **GitHub Actions** (bkz. 0. adım) ve değişikliğin `main`'e gelmesi.
