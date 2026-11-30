@@ -159,6 +159,17 @@ Also: monthly budget and category limits, monthly report card, reports, tags, ex
 | Öne çıkan grafik | `graphics/feature-tr.png` (EN girişine `feature-en.png`) | 1024×500 |
 | Telefon ekran görüntüleri (2–8) | `graphics/tr/*.png` (EN girişine `graphics/en/*.png`) | 1080×1920 |
 
+Görselleri yeniden üretmek (arayüz değişince):
+
+```
+npm ci
+npx vite --port 5199 --strictPort &      # uygulama
+node scripts/store-shots/capture.cjs      # ham ekranlar → graphics/raw/{tr,en}/
+node scripts/store-shots/compose.cjs      # mağaza kareleri, tanıtım görseli, overview.png
+```
+
+Veri, uygulamanın örnek veri üreticisiyle (16 Kasım 2026 tarihine sabitlenmiş saatle) kurulur; ekran listesi `capture.cjs`, başlıklar `compose.cjs` içinde.
+
 **Kategori:** Finans · **Etiketler:** Bütçe, Kişisel finans · **E-posta:** cep.defteri2026@gmail.com
 
 ## 4. Kapalı test (12 kişi × 14 gün)
