@@ -3951,12 +3951,11 @@ def cue_bildirim(t0, skip=0, o=None):
     if 'fat' in o:  # kötü sabah
         F = o['faint']
         put(AMB, lp(noise(F + 1.2), 260) * 0.25, T(0))  # oda sesi
-        for t_ in (0.0, 0.55):
+        for t_ in (0.0, 0.55, o.get('tit', 1.92)):  # kanca: yalnız titreşim (bildirimin ne olduğu "Taksit"te görünür)
             put(SFX, vib(), T(t_), 0.55, pan=0.6)
         put(SFX, notif_ding(), T(0.04), 0.35, pan=0.5)
         put(SFX, snore(0.7), T(0.95), 0.3, pan=-0.05); put(SFX, snore(0.7), T(1.95), 0.3, pan=-0.05)
-        put(SFX, tick(True, 0.22), T(o['tak']))
-        for k in ('fat', 'abo'):
+        for k in ('tak', 'fat', 'abo'):
             put(SFX, vib(), T(o[k]), 0.6, pan=0.6)
             put(SFX, notif_ding(), T(o[k] + 0.03), 0.4, pan=0.5)
         put(SFX, boing(0.4, 0.22), T(o['fat'] + 0.05))

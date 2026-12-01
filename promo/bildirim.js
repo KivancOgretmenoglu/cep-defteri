@@ -20,7 +20,7 @@ function defineBildirim() {
 
   SCENES.bildirim = (t0, o = {}) => {
     const ev = (k, d) => o[k] ?? d;
-    const TAK = ev('tak', 2.82), FAT = ev('fat', 3.55), ABO = ev('abo', 4.22), HEP = ev('hep', 5.05), UNU = ev('unu', 5.45);
+    const TIT = ev('tit', 1.92), TAK = ev('tak', 2.82), FAT = ev('fat', 3.55), ABO = ev('abo', 4.22), HEP = ev('hep', 5.05), UNU = ev('unu', 5.45);
     const FAINT = ev('faint', 5.75), RW = ev('rw', 6.85), RWE = ev('rwe', 7.75);
     const W1 = ev('w1', 10.35), W2 = ev('w2', 10.7), W3 = ev('w3', 11.05), LIST = ev('list', 11.42), HERO = ev('hero', 12.6);
     const DEG = ev('deg', 13.2), D250 = ev('d250', 14.33), SIP = ev('sip', 15.45), CTA = ev('cta', 15.85);
@@ -66,6 +66,8 @@ function defineBildirim() {
     const pscr = el('div', 'abs', phone, { left: '5px', top: '8px', right: '5px', bottom: '8px', borderRadius: '10px', background: '#CFE8FF' });
     el('div', 'abs', pscr, { left: '8px', right: '8px', top: '20px', height: '30px', borderRadius: '8px', background: '#FFFFFF' });
     const pglow = el('div', 'abs', room, { left: '850px', top: '1100px', width: '290px', height: '290px', borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(170,215,255,.75), rgba(170,215,255,0))', zIndex: 2, opacity: 0 });
+    // titreşim çizgileri: telefonun iki yanında kısa çubuklar (bildirimin ne olduğu kancada görünmez, yalnız titreşim)
+    const vib = [-1, 1].flatMap((side) => [0, 1].map((j) => el('div', 'abs', room, { left: px(side < 0 ? 900 - j * 24 : 1066 + j * 24), top: px(1236 + j * 18), width: '10px', height: px(96 - j * 36), borderRadius: '5px', background: INK, zIndex: 3, opacity: 0 })));
 
     // Fıstık (pijama) ve battaniye; uyurken z'ler, terlerken damlalar, bayılınca yıldızlar
     const FX = 540, FB = 1600, FW = 600, HEADY = 1250;  // HEADY: başın ortası
@@ -131,14 +133,15 @@ function defineBildirim() {
     // ── kötü sabah (geri sarmada aynı fonksiyon geriye oynatılır) ──
     const drawWithout = (w) => {
       // telefon: bildirim geldikçe titrer ve parlar
-      const buzzing = buzzAt(w, [0.0, 0.55, FAT, ABO]);
+      const buzzing = buzzAt(w, [0.0, 0.55, TIT, TAK, FAT, ABO]);
       phone.style.transform = `translateX(${buzzing ? shakeX(w) : 0}px) rotate(${buzzing ? Math.sin(w * 70) * 3 : 0}deg)`;
-      const lit = [0, FAT, ABO].some((t) => w >= t - 0.05 && w < t + 1.3) || w < 1.3;
+      vib.forEach((e, i) => (e.style.opacity = buzzing && Math.floor(w * 16 + i) % 2 ? 0.85 : 0));
+      const lit = [0, TIT, TAK, FAT, ABO].some((t) => w >= t - 0.05 && w < t + 1.3) || w < 1.3;
       pglow.style.opacity = lit ? 0.9 : 0;
       pscr.style.background = lit ? '#CFE8FF' : '#2A2D3E';
       // bildirimler: ilki ilk karede hazır, diğerleri "fatura" ve "abonelik"te iner
       banners.forEach(({ e }, i) => {
-        const at = [-1, FAT, ABO][i];
+        const at = [TAK, FAT, ABO][i];  // kancada bildirim yazısı yok: "Taksit"te ilki iner
         const q = E.back(prog(w, at, 0.35));
         const on = w >= at;
         e.style.display = on ? 'block' : 'none';
@@ -190,6 +193,7 @@ function defineBildirim() {
       room.style.transform = `translateY(${shift * 150}px) scale(${1 - 0.06 * shift})`;
       const buzzing = buzzAt(lt, [W1, W2, W3]);
       phone.style.transform = `translateX(${buzzing ? shakeX(lt) * 0.6 : 0}px)`;
+      vib.forEach((e) => (e.style.opacity = 0));
       const lit = [W1, W2, W3].some((t) => lt >= t - 0.05 && lt < t + 1.0);
       pglow.style.opacity = lit ? 0.7 : 0;
       pscr.style.background = lit ? '#CFE8FF' : '#2A2D3E';
