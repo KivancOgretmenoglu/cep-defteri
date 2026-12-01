@@ -3918,6 +3918,96 @@ def cue_lansman(t0, skip=0, o=None):
     takip_sfx(T, o)
 
 
+def cue_bildirim(t0, skip=0, o=None):
+    """Sabah gelen o bildirim: kötü sabah (oda sesi, telefon titreşimi ve bildirim tınısı, Fıstık'ın horlaması, uyanış zıplaması,
+    kalp atışı, yüzünü kapatınca şaplak, bayılma: kaydıraklı ıslık, gümbürtü, hüzünlü trombon, yıldız çınlamaları), VHS geri
+    sarma (tuş, hızla dönen bant, tuş), iyi sabah (kuşlar, aynı bildirimler kısık, kartın satırlarına uçuş ve ✓ çınlamaları,
+    kullanılabilir para kartı, "değişmedi", "250"de kalem, yudum), kapanış, takip kartı. Takvim bildirim.js'teki
+    SCENES.bildirim ile aynı."""
+    o = o or {}
+    T = at(t0, skip)
+
+    def vib(d=0.38, v=1.0):  # telefon titreşimi: komodinde tıkırdayan alçak vızıltı
+        t = tt(d)
+        x = np.sign(np.sin(2 * np.pi * 165 * t)) * 0.5 + np.sin(2 * np.pi * 82 * t) * 0.6
+        env = (np.sin(2 * np.pi * 11 * t) > -0.3).astype(float) * np.clip(t / 0.01, 0, 1) * np.clip((d - t) / 0.03, 0, 1)
+        return lp(x * env, 1100) * 0.5 * v
+
+    def thump(v):
+        x = np.sin(2 * np.pi * phase(glide(70, 40, 0.18))) * expd(0.18, 16)
+        h = np.sin(2 * np.pi * phase(glide(170, 95, 0.1))) * expd(0.1, 30) * 0.45
+        x[: len(h)] += h
+        return x * v
+
+    def chirp(f=3200):  # kuş: iki hızlı yükselen cıvıltı
+        out = np.zeros(int(0.32 * SR))
+        for k, ff in enumerate((f, f * 1.18)):
+            d = 0.07
+            x = np.sin(2 * np.pi * phase(glide(ff, ff * 1.35, d))) * np.sin(np.pi * tt(d) / d) ** 2
+            i = int(k * 0.11 * SR)
+            out[i : i + len(x)] += x
+        return out * 0.5
+
+    if 'fat' in o:  # kötü sabah
+        F = o['faint']
+        put(AMB, lp(noise(F + 1.2), 260) * 0.25, T(0))  # oda sesi
+        for t_ in (0.0, 0.55):
+            put(SFX, vib(), T(t_), 0.55, pan=0.6)
+        put(SFX, notif_ding(), T(0.04), 0.35, pan=0.5)
+        put(SFX, snore(0.7), T(0.95), 0.3, pan=-0.05); put(SFX, snore(0.7), T(1.95), 0.3, pan=-0.05)
+        put(SFX, tick(True, 0.22), T(o['tak']))
+        for k in ('fat', 'abo'):
+            put(SFX, vib(), T(o[k]), 0.6, pan=0.6)
+            put(SFX, notif_ding(), T(o[k] + 0.03), 0.4, pan=0.5)
+        put(SFX, boing(0.4, 0.22), T(o['fat'] + 0.05))
+        t_, k = o['abo'] + 0.12, 0
+        while t_ < F - 0.05:  # kalp atışı hızlanır
+            put(SFX, thump(0.8), T(t_)); put(SFX, thump(0.55), T(t_ + 0.15))
+            t_ += max(0.36, 0.5 - 0.04 * k); k += 1
+        put(SFX, clap(0.5), T(o['hep'] + 0.04), 0.5)
+        put(SFX, slide_whistle(1500, 300, 0.4), T(F), 0.2)
+        put(SFX, boom(0.5), T(F + 0.32), 0.45)
+        put(SFX, sad_trombone(), T(F + 0.36), 0.35)
+        for j in range(4):
+            put(SFX, pling(2093 + 300 * (j % 2), 0.05, 0.25), T(F + 0.45 + j * 0.18), pan=-0.3 + 0.2 * j)
+    if 'rw' in o:  # VHS geri sarma: tuş, hızla dönen bant, tuş
+        R, RE = o['rw'], o['rwe']
+        put(SFX, key_click(0.7), T(R))
+        d = RE - R
+        t = tt(d)
+        whir = sweep_bp(noise(d), 900 + 2600 * (t / d) + 400 * np.sin(2 * np.pi * 23 * t), q=3) * np.clip(t / 0.05, 0, 1) * np.clip((d - t) / 0.05, 0, 1)
+        whir += np.sin(2 * np.pi * phase(glide(180, 520, d))) * 0.25 * np.clip((d - t) / 0.05, 0, 1)
+        put(SFX, whir * 0.8, T(R + 0.02), 0.5)
+        put(SFX, key_click(0.7), T(RE))
+    if 'w1' in o:  # iyi sabah: kuşlar; aynı bildirimler kısık; kartın satırlarına uçuş ve ✓
+        RE = o.get('rwe', 7.75)
+        for j, (t_, f) in enumerate(((RE + 0.15, 3300), (RE + 1.4, 2900), (RE + 2.9, 3500), (RE + 5.6, 3100), (RE + 8.2, 3400))):
+            put(AMB, chirp(f), T(t_), 0.3, pan=-0.6 + 0.3 * (j % 3))
+        for k in ('w1', 'w2', 'w3'):
+            put(SFX, vib(0.3), T(o[k]), 0.3, pan=0.6)
+            put(SFX, notif_ding(), T(o[k] + 0.03), 0.25, pan=0.5)
+        L = o['list']
+        put(SFX, bloop(420, 980, 0.07, 0.2), T(L - 0.45))  # kart telefondan büyür
+        put(SFX, stereo_move(whoosh(0.3, 600, 2400, 0.4), 0.5, 0.0), T(L - 0.47), 0.15)
+        for i in range(3):
+            put(SFX, stereo_move(whoosh(0.25, 900, 2600, 0.4), -0.2, 0.2), T(L - 0.05 + i * 0.2), 0.1)
+            put(SFX, pling(1319 * (1.122 ** (2 * i)), 0.1, 0.35), T(L + 0.25 + i * 0.2), pan=0.3)
+    if 'hero' in o:  # kullanılabilir para kartı
+        put(SFX, stereo_move(whoosh(0.35, 400, 2000, 0.4), 0.0, 0.0), T(o['hero'] - 0.08), 0.16)
+        put(SFX, bloop(500, 1100, 0.07, 0.18), T(o['hero'] + 0.3))
+    if 'deg' in o:
+        put(SFX, fm_bell(1319, 0.6, 0.16), T(o['deg'] + 0.05))
+    if 'd250' in o:
+        put(SFX, chalk(0.38, 0.2), T(o['d250'] - 0.05), pan=0.1)
+        put(SFX, pling(1976, 0.09, 0.35), T(o['d250'] + 0.35), pan=0.1)
+    if 'sip' in o:  # yudum ve keyifli mırıltı
+        put(SFX, gulp(), T(o['sip'] + 0.2), 0.45, pan=0.2)
+        put(SFX, mrrp(), T(o['sip'] + 0.55), 0.4, pan=0.1)
+    if 'cta' in o:
+        put(SFX, bloop(460, 980, 0.07, 0.16), T(o['cta']))
+    takip_sfx(T, o)
+
+
 CUES = {k[4:]: v for k, v in globals().items() if k.startswith('cue_')}
 
 # ═════════ ANA MÜZİK ═════════

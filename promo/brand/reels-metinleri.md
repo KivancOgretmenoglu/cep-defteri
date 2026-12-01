@@ -837,3 +837,41 @@ Android'de ücretsiz 👉 link profilde
 ```
 
 **Yayın notu:** Kapak karesi 0,0 sn (büyük kullanılabilir para kartı, "250 TL", Fıstık + "Bugün 250 TL harcayabilirsin"). Profilde eski uzun tanıtımın (`tanitim`) yerine sabitlenmiş gönderi yapılabilir. İlk yorumu sabitle: "Hangi maskot sensin? Bizimki belli: Fıstık 🐾" Profildeki bağlantı Play Store sayfasına gitsin (`…&utm_source=instagram&utm_campaign=profil`). Öne çıkarılacaksa: hedef "Daha fazla web sitesi ziyareti", bağlantı UTM'li Play Store linki (`…&utm_source=instagram&utm_campaign=lansman`), Türkiye 18–24; açıklamadaki "Android'de ücretsiz" iPhone kullanıcılarının boşa tıklamasını azaltır. Müzik ve efektler koddan üretildi, telif sorunu yok. Instagram'da "Yapay zekâ bilgisi" etiketini aç (yapay seslendirme). Uygulamanın arayüzü değişirse ekranlar `node promo/tools/capture-lansman.mjs` ile yeniden çekilip video yeniden üretilir (uygulama `npx vite --port 5173` ile açık olmalı).
+
+---
+
+## 36 · bildirim ("Sabah gelen o bildirim": Cep Defteri'nin hikâyeli reklamı, gerçek uygulama ekranları, seslendirme: Buğra, döngülü, 21,77 sn)
+
+**Neden bu video:** Lansman reklamının (35) üçüncü sürümü; önerilen reklam bu. Kullanıcı geri bildirimi (1 Aralık 2026): "Hâlâ düz reklam gibi, insanı iten bir şey var." Beş neden ve çözümü:
+1. İlk kare uygulama ekranıydı → ilk kare sabah 7, yurt odası, pijamalı Fıstık uyuyor, telefonda banka bildirimi.
+2. Özellik listesiydi → tek hikâye, tek özellik: yaklaşan ödemeler baştan düşülür, bildirim gelince kalan para değişmez.
+3. Ses satıcı gibiydi, kutular sesi tekrarlıyordu → arkadaş tonu, ürün adı bir kez; kutu yalnız kancada ve kapanış sorusunda.
+4. Gürültü fazlaydı → çipler, damgalar, koşan maskotlar yok; her an tek odak, efektler hikâyeye ait (titreşim, horlama, kalp atışı, hüzünlü trombon, bant geri sarma, kuşlar).
+5. Fıstık süstü → Fıstık'ın derdi var: ödemeleri unutmuş, panikler, bayılır; ikinci sabah kupasıyla sakin.
+
+**Akış:** kanca: uyuyan Fıstık, "Kulaklık taksiti 3/6 −415 TL" bildirimi (0–2,7) · "fatura"da ikinci, "abonelik"te üçüncü bildirim; Fıstık zıplar, terler, kalp atışı, "Hepsini"de yüzünü kapatır, "unutmuştun"da yastığa yığılır, yıldızlar (2,7–6,85) · VHS geri sarma: sahne gerçekten geriye oynar, "◀◀ GERİ SAR", müzik bant gibi durur (6,85–7,75) · "Bir de Cep Defteri'yle bakalım": aynı sabah, kuşlar, lofi, Fıstık kupasıyla uyanık (7,85–9,9) · aynı üç bildirim gelir; uygulamanın gerçek Yaklaşan kartı telefondan büyür, bildirimler satırlarına uçar, "✓ Ödendi" (9,95–12,5) · kullanılabilir para kartı: "✓ değişmedi", "250"de kırmızı kalem ve ışıltı; Fıstık yudumlar (12,55–15,8) · kapanış sorusu (15,85–17,9) · takip kartı · kancaya dönüş.
+
+**Seslendirme satırları** (`assets/voice/bildirim/b1…b6.mp3`, ortak `assets/voice/ortak/takip.mp3`; ElevenLabs akışı "Cep Defteri · Sabah bildirimi seslendirme"):
+1. `[dramatic]` Sabahın yedisi. Telefonun titriyor... (ilk üretim 6,49 dB, yeniden üretim 5,48 dB UYGUN)
+2. `[dramatic]` Taksit, fatura, abonelik... Hepsini unutmuştun! (4,67 dB)
+3. `[playful]` Bir de Cep Defteri'yle bakalım. (ilk üretim 5,55 dB, yeniden üretim 5,04 dB UYGUN)
+4. `[playful]` Aynı sabah. Bunlar zaten listede. (4,00 dB)
+5. `[playful]` Kalan para değişmedi: günde iki yüz elli lira! (4,71 dB)
+6. `[curious]` Sen en son hangi ödemeyi unuttun? (3,20 dB, kapanış sorusu, altyazısız) + ortak takip satırı
+
+**Açıklama:**
+```
+Sabah 7'de o bildirim geldi mi hiç? 😵
+Taksit, fatura, abonelik... Hepsi aynı haftaya denk gelince ay ortasında şok yaşamak çok kolay.
+
+Cep Defteri'nde yaklaşan ödemelerin listede durur; kullanılabilir para onları baştan düşer. Bildirim gelince kalan para değişmez: "günde yaklaşık 250 TL" diyorsa, o sabah da 250 TL.
+Hesap yok, reklam yok; kayıtların telefonundan çıkmaz.
+
+Sen en son hangi ödemeyi unuttun? Yoruma yaz 👇
+Cep Defteri Android'de ücretsiz 👉 link profilde
+(Videodaki tutarlar örnek veri.)
+
+#cepdefteri #bütçe #öğrencibütçesi #harçlık #paraipuçları #abonelik #taksit
+```
+
+**Yayın notu:** Kapak karesi 0,0 sn (uyuyan Fıstık, banka bildirimi, "Sabah 7'de gelen o bildirim"). İlk yorumu sabitle: "Benimki bir abonelik zammıydı 😅 Seninki?" Profildeki bağlantı Play Store sayfasına gitsin. Öne çıkarılacaksa: hedef "Daha fazla web sitesi ziyareti", bağlantı UTM'li Play Store linki (`…&utm_source=instagram&utm_campaign=bildirim`), Türkiye 18–24. Önce `lansman` (35) ile birlikte deneme reelsi olarak paylaşıp ilk 3 sn'de geçme oranlarını karşılaştır; iyi olanı öne çıkar. Instagram'da "Yapay zekâ bilgisi" etiketini aç. Bildirimlerdeki kalemler uygulamanın Yaklaşan kartındakilerle aynı (örnek veri, 8 Aralık 2026); kartın ekran görüntüsü `node promo/tools/capture-lansman.mjs yaklasan` ile yenilenir.

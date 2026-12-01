@@ -8554,5 +8554,167 @@
         1.9
       ]
     ]
+  },
+  "bildirim": {
+    "title": "Sabah gelen o bildirim (Cep Defteri reklamı, hikâyeli): sabah 7, yurt odası, pijamalı Fıstık; taksit, fatura, abonelik bildirimleri yığılır, Fıstık bayılır; VHS geri sarma; Cep Defteri'yle aynı sabah: bildirimler Yaklaşan listesindeki satırlarına uçar, kullanılabilir para değişmez (günde 250 TL); tek soru, takip kartı. Gerçek uygulama ekranları (assets/ui-lansman).",
+    "end": 21.78,
+    "loop": true,
+    "musicGain": 0.45,
+    "noMusicVariant": true,
+    "limiter": true,
+    "musicPlan": [
+      [
+        0,
+        7.85,
+        "thriller"
+      ],
+      [
+        7.85,
+        21.48,
+        "lofi"
+      ],
+      [
+        21.48,
+        21.78,
+        "thriller"
+      ]
+    ],
+    "music": {
+      "gaps": [
+        [
+          6.85,
+          7.85
+        ]
+      ]
+    },
+    "voiceDuck": {
+      "release": 0.25,
+      "music": 0.22
+    },
+    "captionPixel": true,
+    "captionY": 590,
+    "captionMaxWords": 3,
+    "captionUntil": 15.85,
+    "captionCut": [
+      [
+        6.85,
+        7.85
+      ]
+    ],
+    "boxes": [
+      [
+        0,
+        2.7,
+        "Sabah 7'de gelen<br><b>o bildirim</b>",
+        300,
+        {
+          "size": 88,
+          "pulse": true
+        }
+      ],
+      [
+        15.85,
+        18.2,
+        "En son hangi<br><b>ödemeyi unuttun?</b>",
+        300,
+        {
+          "size": 84,
+          "pulse": true
+        }
+      ],
+      [
+        15.95,
+        18.2,
+        "Yoruma yaz",
+        600,
+        {
+          "size": 56,
+          "quiet": true
+        }
+      ],
+      [
+        21.48,
+        21.78,
+        "Sabah 7'de gelen<br><b>o bildirim</b>",
+        300,
+        {
+          "size": 88,
+          "pulse": true,
+          "quiet": true
+        }
+      ]
+    ],
+    "scenes": [
+      [
+        "bildirim",
+        0,
+        {
+          "tak": 2.75,
+          "fat": 3.49,
+          "abo": 4.15,
+          "hep": 4.99,
+          "unu": 5.39,
+          "faint": 5.7,
+          "rw": 6.85,
+          "rwe": 7.75,
+          "w1": 10.0,
+          "w2": 10.35,
+          "w3": 10.7,
+          "list": 11.33,
+          "hero": 12.55,
+          "deg": 13.2,
+          "d250": 14.33,
+          "sip": 15.3,
+          "cta": 15.85,
+          "follow": 18.3,
+          "tapf": 20.75,
+          "dim": 21.23
+        }
+      ],
+      [
+        "bildirim",
+        21.48,
+        {
+          "wdur": 0.3
+        }
+      ]
+    ],
+    "voiceTempo": 1.2,
+    "voiceFilter": "brand",
+    "voiceFiles": [
+      [
+        0.12,
+        "assets/voice/bildirim/b1.mp3",
+        "Sabahın yedisi. Telefonun titriyor..."
+      ],
+      [
+        2.75,
+        "assets/voice/bildirim/b2.mp3",
+        "Taksit, fatura, abonelik... Hepsini unutmuştun!"
+      ],
+      [
+        7.85,
+        "assets/voice/bildirim/b3.mp3",
+        "Bir de Cep Defteri'yle bakalım."
+      ],
+      [
+        9.95,
+        "assets/voice/bildirim/b4.mp3",
+        "Aynı sabah. Bunlar zaten listede."
+      ],
+      [
+        12.6,
+        "assets/voice/bildirim/b5.mp3",
+        "Kalan para değişmedi: günde 250 lira!"
+      ],
+      [
+        15.85,
+        "assets/voice/bildirim/b6.mp3"
+      ],
+      [
+        18.3,
+        "assets/voice/ortak/takip.mp3"
+      ]
+    ]
   }
 }

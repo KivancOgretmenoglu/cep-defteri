@@ -74,6 +74,20 @@ if (want('ozet') || want('kayit')) {
     await shot(p, 'gizli');
   }
 }
+if (want('yaklasan')) {  // "Sabah gelen o bildirim" reklamı: Özet'teki Yaklaşan kartı (satır konumları konsola)
+  const p = await page();
+  const card = p.locator('section', { has: p.locator('h2', { hasText: 'Yaklaşan' }) }).first();
+  await p.evaluate(() => { const t = document.querySelector('.tabbar'); if (t) t.style.display = 'none'; });  // alt çubuk kartı örtmesin
+  await card.evaluate((c) => c.scrollIntoView({ block: 'center' }));
+  await p.waitForTimeout(300);
+  await card.screenshot({ path: OUT + 'yaklasan.png' });
+  const info = await card.evaluate((c) => {
+    const r0 = c.getBoundingClientRect();
+    const rows = [...c.querySelectorAll('.due-list__open')].map((b) => { const r = (b.closest('li') || b).getBoundingClientRect(); return [b.innerText.split('\n')[0], Math.round(r.top - r0.top), Math.round(r.height)]; });
+    return { w: Math.round(r0.width), h: Math.round(r0.height), rows };
+  });
+  console.log('yaklasan:', JSON.stringify(info));
+}
 if (want('tema')) {
   for (const who of ['fistik', 'bilge', 'ceviz', 'diken', 'karamel', 'pamuk']) {
     const p = await page({ who, dpr: 2 });
