@@ -54,6 +54,37 @@ function defineNar() {
     const s = scene(t0, '#0B1026', o.wipe || [540, 960], o.wdur ?? 0.35);
     s.root.style.isolation = 'isolate';
 
+    // ════ gerçek klipler (reels.json → clips): varsa yer tutucuların yerine geçer; her karede tam o kareye sarılır ════
+    const CLIP = o.clips || null, KFPS = (CLIP && CLIP.fps) || 24;
+    const vids = {};
+    if (CLIP) ['k1', 'k2', 'k3'].forEach((k, i) => {
+      if (!CLIP[k]) return;
+      const v = el('video', '', s.root, { position: 'absolute', left: 0, top: 0, width: '1080px', height: '1920px', objectFit: 'cover', display: 'none', zIndex: [1, 2, 4][i] });
+      v.muted = true; v.preload = 'auto';
+      (window.LOADS ||= []).push(fetch(CLIP[k]).then((r) => r.arrayBuffer()).then((buf) => new Promise((res, rej) => {
+        v.onloadeddata = () => res();
+        v.onerror = () => rej(new Error('klip açılamadı: ' + CLIP[k]));
+        v.src = URL.createObjectURL(new Blob([buf], { type: 'video/webm' }));
+      })));
+      vids[k] = v;
+    });
+    const clipAt = (k, on, t) => {  // klibi t saniyesindeki karesine sar (render.mjs window.WAITS'i bekler); görünmüyorsa gizle
+      const v = vids[k];
+      if (!v) return;
+      v.style.display = on ? 'block' : 'none';
+      if (!on) return;
+      const ft = Math.min((Math.floor(Math.max(0, t) * KFPS) + 0.5) / KFPS, v.duration - 0.5 / KFPS);
+      if (Math.abs(v.currentTime - ft) < 1e-3) return;
+      window.WAITS.push(new Promise((res) => {
+        let done = false;
+        const fin = () => { if (!done) { done = true; res(); } };
+        if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(fin);
+        v.addEventListener('seeked', () => setTimeout(fin, 150), { once: true });
+        v.currentTime = ft;
+      }));
+    };
+    const redOver = el('div', 'abs', s.root, { inset: 0, background: '#7E0B1C', opacity: 0, zIndex: 3, pointerEvents: 'none', display: 'none' });  // klip 2'nin kırmızısı piksel bloklarının tonuna
+
     // ════ klip 1 yer tutucusu: kapı eşiği, gece, flu sokak ve havai fişekler; nar düşer, taşa çarpar, taneler saçılır ════
     const real1 = el('div', 'abs', s.root, { left: 0, top: 0, width: '1080px', height: '1920px', overflow: 'hidden', transformOrigin: '540px 1150px', zIndex: 1 });
     el('div', 'abs', real1, { inset: 0, background: 'linear-gradient(#060A1C 0%, #0D1533 40%, #1A1C36 60%, #241C28 100%)' });
@@ -195,6 +226,7 @@ function defineNar() {
     // ════ Fıstık, cüzdan, paralar, güve, ter (sahneler arası ortak) ════
     const fs = new Mascot(s.root, { who: 'fistik', w: 520, outfit: 'winter' });
     fs.root.style.zIndex = 6;
+    const sillShadow = el('div', 'abs', s.root, { width: '300px', height: '40px', borderRadius: '50%', background: 'rgba(20,10,4,.45)', filter: 'blur(7px)', zIndex: 5, display: 'none' });  // gerçek pervazda ayak gölgesi
     const walletC = pixEl(s.root, WALLET_C, WALLET_COL, 30, { left: 0, top: 0, display: 'none', zIndex: 7, transformOrigin: '50% 100%' });  // 270 × 210
     const walletO = pixEl(s.root, WALLET_O, WALLET_COL, 30, { left: 0, top: 0, display: 'none', zIndex: 7, transformOrigin: '50% 100%' });
     const stack = [0, 1, 2].map(() => pixEl(s.root, TLCOIN, TLCOIN_C, 12, { left: 0, top: 0, display: 'none', zIndex: 8 }));
@@ -226,8 +258,9 @@ function defineNar() {
       const inR1 = lt < C2, inR2 = lt >= C2 && lt < PX, inDoor = lt >= PX && lt < D1 + 0.3, inMonth = lt >= D1 && lt < CITY + 0.4, inCity = lt >= CITY;
 
       // ── klip 1 ──
-      show(real1, inR1);
-      if (inR1) {
+      show(real1, inR1 && !vids.k1);
+      clipAt('k1', inR1, ((CLIP && CLIP.k1off) || 0) + lt);
+      if (inR1 && !vids.k1) {
         real1.style.transform = `scale(${1 + 0.05 * (lt / C2)})`;
         fw1.forEach((f) => f.update(lt));
         const k = clamp(lt / IMP);
@@ -250,8 +283,11 @@ function defineNar() {
       }
 
       // ── klip 2 ──
-      show(real2, inR2);
-      if (inR2) {
+      show(real2, inR2 && !vids.k2);
+      if (vids.k2) clipAt('k2', inR2, CLIP.k2a + ((lt - C2) * (CLIP.k2b - CLIP.k2a)) / (PX - C2));
+      show(redOver, inR2 && !!vids.k2);
+      redOver.style.opacity = 0.85 * prog(lt, PX - 0.25, 0.22);
+      if (inR2 && !vids.k2) {
         const k = prog(lt, C2, PX - C2 - 0.08);
         seed.style.transform = `scale(${0.12 * 240 ** (k ** 2.1)}) rotate(${-14 + 30 * k}deg)`;
         redFill.style.opacity = prog(lt, PX - 0.24, 0.16);
@@ -324,8 +360,10 @@ function defineNar() {
       }
 
       // ── klip 3: şehir ──
-      show(city, inCity);
-      if (inCity) {
+      show(city, inCity && !vids.k3);
+      clipAt('k3', inCity, lt - CITY);
+      if (vids.k3) vids.k3.style.opacity = E.inOut(prog(lt, CITY, 0.35));
+      if (inCity && !vids.k3) {
         city.style.opacity = E.inOut(prog(lt, CITY, 0.35));
         fw3.forEach((f) => f.update(lt));
         const last = Math.max(...FW3.map(([, , t]) => (lt >= CITY + t ? CITY + t : -9)));
@@ -333,7 +371,7 @@ function defineNar() {
       }
 
       // ── TASLAK etiketi ──
-      const tg = inR1 ? 'TASLAK · Higgsfield klip 1: nar düşer, patlar' : inR2 ? 'TASLAK · Higgsfield klip 2: tane kameraya' : inCity ? 'TASLAK · Higgsfield klip 3: şehir, pervaz' : '';
+      const tg = inR1 && !vids.k1 ? 'TASLAK · Higgsfield klip 1: nar düşer, patlar' : inR2 && !vids.k2 ? 'TASLAK · Higgsfield klip 2: tane kameraya' : inCity && !vids.k3 ? 'TASLAK · Higgsfield klip 3: şehir, pervaz' : '';
       show(tag, !!tg && lt < FOLLOW);
       tag.textContent = tg;
 
@@ -358,12 +396,16 @@ function defineNar() {
             if (cheer) { mood = 'celebrate'; paws = Math.floor(lt / 0.18) % 2 ? 'wave' : 'wave2'; eyes = 'happy'; bottom -= hop(lt - D250, 0.7, 40).y; }
           } else {  // pencere pervazına zıplar, havai fişekleri izler
             const k = E.inOut(prog(lt, CITY, 0.5));
-            bottom = lerp(1640, 1452, k) - 150 * Math.sin(Math.PI * k); sc = lerp(1, 0.8, k);
+            const [sb, ss] = vids.k3 ? [1520, 0.75] : [1452, 0.8];  // gerçek klipte pervazın ortası daha aşağıda
+            bottom = lerp(1640, sb, k) - 150 * Math.sin(Math.PI * k); sc = lerp(1, ss, k);
             mood = 'happy'; eyes = lt < CITY + 0.6 ? 'happy' : blink(lt, 0.3);
           }
         }
         fs.set(mood, paws, eyes);
         fs.put(cx, bottom, { sx: sc, sy: sc, rot });
+        const onSill = !!vids.k3 && lt >= CITY + 0.35;
+        show(sillShadow, onSill);
+        if (onSill) { sillShadow.style.left = px(cx - 150); sillShadow.style.top = px(bottom - 26); sillShadow.style.opacity = E.inOut(prog(lt, CITY + 0.35, 0.2)); }
       }
 
       // ── cüzdan: kapıda "bereket gelsin"le dolar; ocakta incelir, 20'sinde açılır, bomboş; planla yine dolu ──

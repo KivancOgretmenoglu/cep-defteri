@@ -8719,7 +8719,7 @@
     ]
   },
   "nar": {
-    "title": "Yılbaşı \"Nar kırmak yetmez\" (TASLAK; Higgsfield klipleri gelene kadar yerlerinde çizim yer tutucular, köşede TASLAK etiketi): kapıda nar ağır çekimde düşüp patlar (klip 1), tek tane kameraya uçar (klip 2), kırmızı pikseller dağılır; piksel Fıstık kapısında narını kırar, cüzdan dolar; ocak montajı: 1 → 10 \"bu seferlik\"ler → 20, cüzdan bomboş, güve uçar; \"Narı kır, planı kur\": takvim geri sarılır, PLAN mührü, uygulamanın gerçek 1 Ocak ekranı (günde yaklaşık 250 TL · 31 gün); havai fişekli şehir (klip 3), Fıstık pervazda; tek soru, takip kartı.",
+    "title": "Yılbaşı \"Nar kırmak yetmez\" (Higgsfield klipleri: assets/klip/nar, şimdilik WhatsApp'tan gelen 480×854 kopyalar; tools/klipler.py ile out/klip/nar/*.webm; clips verilmezse çizim yer tutucular): kapıda nar ağır çekimde düşüp patlar (klip 1), tek tane kameraya uçar (klip 2), kırmızı pikseller dağılır; piksel Fıstık kapısında narını kırar, cüzdan dolar; ocak montajı: 1 → 10 \"bu seferlik\"ler → 20, cüzdan bomboş, güve uçar; \"Narı kır, planı kur\": takvim geri sarılır, PLAN mührü, uygulamanın gerçek 1 Ocak ekranı (günde yaklaşık 250 TL · 31 gün); havai fişekli şehir (klip 3), Fıstık pervazda; tek soru, takip kartı.",
     "end": 23.13,
     "loop": true,
     "musicGain": 0.45,
@@ -8844,7 +8844,7 @@
         0,
         {
           "imp": 2.55,
-          "c2": 4.9,
+          "c2": 4.4,
           "px": 5.9,
           "smash": 6.85,
           "ber": 7.4,
@@ -8859,14 +8859,26 @@
           "city": 17.0,
           "follow": 19.65,
           "tapf": 22.1,
-          "dim": 22.58
+          "dim": 22.58,
+          "clips": {
+            "k1": "out/klip/nar/klip-1-nar.webm",
+            "k1off": 0.6,
+            "k2": "out/klip/nar/klip-2-tane.webm",
+            "k2a": 2.6,
+            "k2b": 5.0,
+            "k3": "out/klip/nar/klip-3-sehir.webm"
+          }
         }
       ],
       [
         "nar",
         22.83,
         {
-          "wdur": 0.3
+          "wdur": 0.3,
+          "clips": {
+            "k1": "out/klip/nar/klip-1-nar.webm",
+            "k1off": 0.6
+          }
         }
       ]
     ],

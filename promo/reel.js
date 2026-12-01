@@ -624,6 +624,7 @@ function defineScenes() {
 /* ───────── Zaman çizelgesi ───────── */
 let flash;
 window.renderAt = (t) => {
+  window.WAITS = [];  // sahneler video karesini sararken buraya söz bırakır (nar.js); render.mjs kareyi çekmeden önce bekler
   if (!flash) flash = el('div', 'abs', stage, { inset: 0, background: '#fff', zIndex: 50, pointerEvents: 'none' });
   flash.style.opacity = Math.max(0, ...scenes.filter((s) => s.flash).map((s) => (t >= s.t0 ? Math.max(0, 1 - (t - s.t0) / 0.18) : 0))) * 0.9;
   scenes.forEach((s, i) => {
@@ -638,6 +639,7 @@ window.renderAt = (t) => {
   });
   if (typeof updateOverlays === 'function') updateOverlays(t);
   if (window.REEL_HANDHELD) handheld(t);
+  return Promise.all(window.WAITS);
 };
 
 window.ready = (async () => {
@@ -674,7 +676,8 @@ window.ready = (async () => {
   await document.fonts.load('800 100px Bricolage');
   await document.fonts.load('100px Pixel');
   await document.fonts.ready;
-  window.renderAt(0);
+  await Promise.all(window.LOADS || []);  // video klipler (nar.js) belleğe yüklensin
+  await window.renderAt(0);
   await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
   return true;
 })();
