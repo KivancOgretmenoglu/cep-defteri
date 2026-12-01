@@ -1,0 +1,85 @@
+/* Lansman reklamı için uygulamanın gerçek ekranlarını örnek veriyle çeker → promo/assets/ui-lansman/
+ * Önce uygulamayı çalıştır: npx vite --port 5173   Sonra: node promo/tools/capture-lansman.mjs [ad,ad…]
+ * Tarih 8 Aralık 2026 sabit. Örnek verinin banka açılış bakiyesi 1.965 TL düşürülür (harcama temposu değişmesin,
+ * maskot "Bütçe yolunda" desin): kullanılabilir para tam 6.000 TL, ay sonuna 24 gün → "günde yaklaşık 250 TL"
+ * (reklamın kancası). Sonra 85 TL'lik Yemek & kafe kaydı girilir. */
+import { chromium } from 'playwright-core';
+import path from 'node:path';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'ui-lansman') + '/';
+fs.mkdirSync(OUT, { recursive: true });
+const URL = 'http://127.0.0.1:5173/';
+const WHEN = '2026-12-08T15:00:00+03:00';
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
+
+async function page({ who = 'fistik', dpr = 3 } = {}) {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: dpr, locale: 'tr-TR', timezoneId: 'Europe/Istanbul', reducedMotion: 'reduce' });
+  await ctx.clock.install({ time: new Date(WHEN) });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => console.log('ERR', e.message));
+  await p.goto(URL);
+  await p.evaluate(async ({ who }) => {
+    const { buildDemo } = await import('/src/domain/demo.ts');
+    const iso = '2026-12-08';
+    let demo = buildDemo(iso, 'tr');
+    const bank = demo.accounts.find((a) => a.kind === 'bank');
+    demo.accounts = demo.accounts.map((a) => (a.id === bank.id ? { ...a, openingBalance: a.openingBalance - 196500 } : a));
+    demo.settings = { ...demo.settings, lang: 'tr', mascot: { ...demo.settings.mascot, key: who }, cameos: false, quips: false, hintsSeen: Array.from({ length: 60 }, (_, i) => 'h' + i), reportCardSeen: iso.slice(0, 7) };
+    const { serializeBackup } = await import('/src/domain/backup.ts');
+    localStorage.setItem('cep-defteri:v1:demo', serializeBackup(demo));
+    localStorage.setItem('cep-defteri:v1:mode', 'demo');
+  }, { who });
+  await p.reload();
+  await p.waitForTimeout(1600);
+  await p.addStyleTag({ content: '.banner--demo,.hint-region,.tour,.guide{display:none!important}' });
+  await p.waitForTimeout(200);
+  return p;
+}
+const shot = (p, name) => p.screenshot({ path: OUT + name + '.png' });
+const text = (p) => p.evaluate(() => document.body.innerText.slice(0, 400).replace(/\n+/g, ' | '));
+
+const only = process.argv[2];
+const want = (k) => !only || only.split(',').includes(k);
+
+if (want('ozet') || want('kayit')) {
+  const p = await page();
+  await shot(p, 'ozet');
+  console.log('ozet:', await text(p));
+  if (want('kayit')) {
+    await p.click('.tabbar__add');
+    await p.waitForTimeout(800);
+    await shot(p, 'add-0');
+    const amount = p.locator('[role=dialog] input').first();
+    await amount.click();
+    await p.keyboard.type('8');
+    await p.waitForTimeout(250);
+    await shot(p, 'add-8');
+    await p.keyboard.type('5');
+    await p.waitForTimeout(250);
+    await shot(p, 'add-85');
+    await p.locator('.cat-btn', { hasText: 'Yemek & kafe' }).first().click();
+    await p.waitForTimeout(350);
+    await shot(p, 'add-cat');
+    await p.locator('[role=dialog] .btn--primary').last().click();
+    await p.waitForTimeout(700);
+    await shot(p, 'ozet-kayit');
+    console.log('kayit:', await text(p));
+  }
+}
+if (want('tema')) {
+  for (const who of ['fistik', 'bilge', 'ceviz', 'diken', 'karamel', 'pamuk']) {
+    const p = await page({ who, dpr: 2 });
+    await shot(p, 'tema-' + who);
+    await p.context().close();
+  }
+}
+if (want('gizli')) {
+  const p = await page();
+  await p.locator('button[aria-label="Bakiyeleri gizle"]').first().click();
+  await p.waitForTimeout(900);
+  await shot(p, 'gizli');
+}
+await b.close();
+console.log('bitti →', OUT);

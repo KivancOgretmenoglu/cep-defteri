@@ -8340,5 +8340,257 @@
         "assets/voice/ortak/takip.mp3"
       ]
     ]
+  },
+  "lansman": {
+    "title": "Lansman reklamı (Cep Defteri Play Store'da): 'Bugün 250 TL harcayabilirsin' → bunu kedin söylüyor; kullanılabilir para satırları, 3 dokunuşta kayıt, araştırma (Soman 2001), altı maskot ve gerçek 3 sn karar anı (Hangisi sensin?), altı tema, kapanış sorusu, takip kartı. Gerçek uygulama ekranları (assets/ui-lansman).",
+    "end": 24.78,
+    "loop": true,
+    "musicGain": 0.45,
+    "noMusicVariant": true,
+    "limiter": true,
+    "musicPlan": [
+      [
+        0,
+        4.17,
+        "chip"
+      ],
+      [
+        4.17,
+        13.85,
+        "pop",
+        {
+          "bpm": 112
+        }
+      ],
+      [
+        13.85,
+        19.05,
+        "quiz"
+      ],
+      [
+        19.05,
+        24.48,
+        "pop",
+        {
+          "bpm": 112
+        }
+      ],
+      [
+        24.48,
+        24.78,
+        "chip"
+      ]
+    ],
+    "music": {
+      "gaps": [
+        [
+          16.05,
+          19.05
+        ]
+      ]
+    },
+    "voiceDuck": {
+      "release": 0.25,
+      "music": 0.22
+    },
+    "captionPixel": true,
+    "captionY": 590,
+    "captionMaxWords": 3,
+    "captionUntil": 19.2,
+    "captionCut": [
+      [
+        16.05,
+        19.05
+      ]
+    ],
+    "boxes": [
+      [
+        0,
+        2.35,
+        "Bugün <b>250 TL</b><br>harcayabilirsin",
+        300,
+        {
+          "size": 88,
+          "pulse": true
+        }
+      ],
+      [
+        2.38,
+        4.12,
+        "Bunu sana<br><b>kedin söylüyor</b>",
+        300,
+        {
+          "size": 84,
+          "pulse": true,
+          "quiet": true
+        }
+      ],
+      [
+        4.17,
+        8.06,
+        "Ödemeler düşülür,<br><b>kalan güne bölünür</b>",
+        300,
+        {
+          "size": 76,
+          "pulse": true,
+          "quiet": true
+        }
+      ],
+      [
+        8.11,
+        10.25,
+        "<b>3 dokunuş:</b><br>tutar, kategori, kaydet",
+        290,
+        {
+          "size": 76,
+          "pulse": true,
+          "quiet": true
+        }
+      ],
+      [
+        10.3,
+        13.8,
+        "Yazınca<br><b>harcama isteği düşüyor</b>",
+        300,
+        {
+          "size": 76,
+          "pulse": true,
+          "quiet": true
+        }
+      ],
+      [
+        13.85,
+        19.0,
+        "6 maskot:<br><b>sen hangisisin?</b>",
+        300,
+        {
+          "size": 84,
+          "pulse": true,
+          "quiet": true,
+          "dim": [
+            16.05,
+            19.05
+          ],
+          "dimTo": 0.75
+        }
+      ],
+      [
+        19.2,
+        21.25,
+        "Peki sen<br><b>ilk neyi yazardın?</b>",
+        300,
+        {
+          "size": 84,
+          "pulse": true
+        }
+      ],
+      [
+        19.3,
+        21.25,
+        "Yoruma yaz",
+        600,
+        {
+          "size": 56,
+          "quiet": true
+        }
+      ],
+      [
+        24.48,
+        24.78,
+        "Bugün <b>250 TL</b><br>harcayabilirsin",
+        300,
+        {
+          "size": 88,
+          "pulse": true,
+          "quiet": true
+        }
+      ]
+    ],
+    "scenes": [
+      [
+        "lansman",
+        0,
+        {
+          "d250": 0.63,
+          "rev": 2.38,
+          "kedin": 3.03,
+          "exp": 4.17,
+          "pay": 4.66,
+          "sav": 5.4,
+          "debt": 6.07,
+          "kal": 7.0,
+          "gun": 7.3,
+          "rec": 8.11,
+          "fab": 8.3,
+          "t1": 9.02,
+          "t2": 9.4,
+          "t3": 9.69,
+          "sci": 10.3,
+          "r1": 11.3,
+          "az": 12.6,
+          "r2": 12.85,
+          "les": 13.25,
+          "mas": 13.85,
+          "alti": 13.85,
+          "sen": 14.98,
+          "count": 16.05,
+          "zero": 19.05,
+          "cta": 19.2,
+          "follow": 21.3,
+          "tapf": 23.75,
+          "dim": 24.23
+        }
+      ],
+      [
+        "lansman",
+        24.48,
+        {
+          "wdur": 0.3
+        }
+      ]
+    ],
+    "voiceTempo": 1.2,
+    "voiceFilter": "brand",
+    "voiceFiles": [
+      [
+        0.12,
+        "assets/voice/lansman/l1.mp3",
+        "Bugün 250 lira harcayabilirsin!"
+      ],
+      [
+        2.38,
+        "assets/voice/lansman/l2.mp3",
+        "Bunu sana kedin söylüyor."
+      ],
+      [
+        4.17,
+        "assets/voice/lansman/l3.mp3",
+        "Yaklaşan ödemeleri, birikimi, borcu düşer; kalanı güne böler.",
+        1.3
+      ],
+      [
+        8.11,
+        "assets/voice/lansman/l4.mp3",
+        "Harcadın mı? Üç dokunuşta yaz!"
+      ],
+      [
+        10.3,
+        "assets/voice/lansman/l5.mp3",
+        "Bir deneyde, ödediğini yazanlar daha az harcamak istedi!"
+      ],
+      [
+        13.85,
+        "assets/voice/lansman/l6.mp3",
+        "Altı maskot var. Sen hangisisin?"
+      ],
+      [
+        19.2,
+        "assets/voice/lansman/l8.mp3"
+      ],
+      [
+        21.3,
+        "assets/voice/ortak/takip.mp3"
+      ]
+    ]
   }
 }

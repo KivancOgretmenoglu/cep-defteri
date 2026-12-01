@@ -800,3 +800,39 @@ Hep biftek söyleyen arkadaşına gönder 😄
 
 **Yayın notu:** Kapak karesi 0,0 sn (mahkeme salonu, hakim Bilge, Ceviz ve Diken, "CEVİZ · ÇORBA 200 TL" / "DİKEN · BİFTEK+TATLI 1.000 TL" + "Jüri sensin: hesap nasıl bölünür?"). İlk yorumu sabitle: "Jüri kararını ver: EŞİT mi, AYRI mı? Bir sonraki davada sonucu okuyacağız ⚖️" Öne çıkarılacaksa: hedef "Daha fazla web sitesi ziyareti", bağlantı UTM'li Play Store linki (`…&utm_source=instagram&utm_campaign=para-mahkemesi`). Instagram'da "Yapay zekâ bilgisi" etiketini aç.
 
+---
+
+## 35 · lansman (Cep Defteri Play Store'da: uygulamanın reklamı, gerçek uygulama ekranları, seslendirme: Buğra, döngülü, 24,77 sn)
+
+**Neden bu video:** Uygulama Play Store'a çıktı; serideki para tuzağı reelslerinden farklı olarak doğrudan uygulamayı tanıtan, kaliteli bir reklam. Yine de reklam gibi açılmıyor: kanca somut bir rakam ("Bugün 250 TL harcayabilirsin"), cevap "bunu sana kedin söylüyor". Ekranlar mockup değil, uygulamanın kendisinden örnek veriyle çekildi (`tools/capture-lansman.mjs`); markanın piksel maskotları, kutu ve altyazı dili, gerçek 3 sn karar anı, kaynaklı araştırma kartı, kapanış sorusu ve ortak takip kartı (altında "Uygulama: link profilde · Android · ücretsiz") korunuyor. Karar anı izleyicinin gerçekten cevaplayabileceği bir soru: ekrandaki altı maskottan hangisi o?
+
+**Akış:** kanca kartı ve "250 TL" halkası (0–2,4) · kart telefona iner, uygulamadaki Fıstık zıplar, YENİ ÇIKTI (2,4–4,2) · kullanılabilir para satırları sırayla işaretlenir (4,2–8,1) · 3 dokunuşta kayıt: 85 TL, Yemek & kafe, Kaydet; bildirim ve −85 TL (8,1–10,8) · araştırma kartı ve Bilge (10,8–13,9) · altı maskot (13,9–16,05) · karar anı 3·2·1, ışık maskotlar arasında gezer (16,05–19,05) · altı tema art arda · kapanış sorusu (19,2–21,25) · takip kartı (21,3–24,5) · kancaya dönüş.
+
+**Seslendirme satırları** (`assets/voice/lansman/l1…l6.mp3`, `l8.mp3`, ortak `assets/voice/ortak/takip.mp3`; ElevenLabs akışı "Cep Defteri · Lansman reklamı seslendirme"; hepsi ilk üretimde voice_check'te UYGUN, 3,18–5,15 dB):
+1. `[energetic]` Bugün iki yüz elli lira harcayabilirsin!
+2. `[playful]` Bunu sana kedin söylüyor.
+3. `[curious]` Yaklaşan ödemeleri, birikimi, borcu düşer; kalanı güne böler. (videoda 1,3 hızla: süre sınırı ve satırın enerjisi için; diğerleri 1,2)
+4. `[excited]` Harcadın mı? Üç dokunuşta yaz!
+5. `[dramatic]` Bir deneyde, ödediğini yazanlar daha az harcamak istedi!
+6. `[curious]` Altı maskot var. Sen hangisisin?
+7. `[playful]` Peki sen ilk neyi yazardın? (altyazısız) + ortak takip satırı
+
+Üretilip kullanılmayan: `[excited]` "Hesap yok, reklam yok; her şey telefonunda!" (`l7`, UYGUN; 25 sn sınırına sığmadı, açıklamaya taşındı).
+
+**Açıklama:**
+```
+Cep Defteri artık Play Store'da! 🐾
+Bugün kaç TL harcayabileceğini kedin söylesin.
+
+Kullanılabilir para; yaklaşan ödemeleri, birikim payını ve arkadaşlara borcunu düşer, kalanı ay sonuna kadar güne böler: "günde yaklaşık 250 TL". Harcayınca 3 dokunuşta yaz: tutar, kategori, kaydet. Maskotun hemen tepki verir, nedenini de söyler.
+Araştırma: ödediği tutarı yazmak zorunda olanlarda geçmiş ödeme, sonraki alışveriş isteğini daha çok düşürüyor (Soman, 2001, Journal of Consumer Research).
+Hesap yok, reklam yok; kayıtların telefonundan çıkmaz. 6 maskot, 6 tema: Fıstık, Bilge, Ceviz, Diken, Karamel, Pamuk.
+
+Sen hangisisin? Yoruma yaz 👇
+Android'de ücretsiz 👉 link profilde
+(Videodaki tutarlar örnek veri.)
+
+#cepdefteri #bütçe #öğrencibütçesi #harçlık #paraipuçları #bütçeuygulaması #android
+```
+
+**Yayın notu:** Kapak karesi 0,0 sn (büyük kullanılabilir para kartı, "250 TL", Fıstık + "Bugün 250 TL harcayabilirsin"). Profilde eski uzun tanıtımın (`tanitim`) yerine sabitlenmiş gönderi yapılabilir. İlk yorumu sabitle: "Hangi maskot sensin? Bizimki belli: Fıstık 🐾" Profildeki bağlantı Play Store sayfasına gitsin (`…&utm_source=instagram&utm_campaign=profil`). Öne çıkarılacaksa: hedef "Daha fazla web sitesi ziyareti", bağlantı UTM'li Play Store linki (`…&utm_source=instagram&utm_campaign=lansman`), Türkiye 18–24; açıklamadaki "Android'de ücretsiz" iPhone kullanıcılarının boşa tıklamasını azaltır. Müzik ve efektler koddan üretildi, telif sorunu yok. Instagram'da "Yapay zekâ bilgisi" etiketini aç (yapay seslendirme). Uygulamanın arayüzü değişirse ekranlar `node promo/tools/capture-lansman.mjs` ile yeniden çekilip video yeniden üretilir. Yayından önce doğrula: Soman (2001) için ekranda yalnız yön var ("daha az istek / daha çok istek"); makalenin tam metnine bu ortamdan erişilemedi, deney ayrıntıları özetten (Effects of Payment Mechanism on Spending Behavior: The Role of Rehearsal and Immediacy of Payments, *Journal of Consumer Research* 27(4): 460–474).

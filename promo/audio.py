@@ -3824,6 +3824,103 @@ def cue_mahkeme(t0, skip=0, o=None):
     if 'dim' in o:
         put(SFX, key_click(0.4), T(o['dim'])); put(SFX, sub(0.8), T(o['dim'] + 0.02), 0.3)
 
+def cue_lansman(t0, skip=0, o=None):
+    """Lansman reklamı: kanca kartı ve "250 TL" kalem çizgisi, kartın telefona inişi ve YENİ ÇIKTI etiketi, uygulamadaki
+    kedinin mırlaması, satır işaretleri, 3 dokunuşta kayıt (artı, tuşlar, kategori, Kaydet, bildirim), araştırma kartı ve
+    Bilge'nin hu-hu'su, altı maskotun sesleri, gerçek 3 sn sayım ve maskotlar arasında gezen ışık, sıfırda kutlama ve altı
+    tema, kapanış, takip kartı. Takvim lansman.js'teki SCENES.lansman ile aynı (görsel araştırma geçişi sci + 0,5)."""
+    o = o or {}
+    T = at(t0, skip)
+    swish = lambda v=0.18: stereo_move(whoosh(0.16, 1800, 5200, 0.5), -0.2, 0.3) * v
+    if 'd250' in o:  # kanca: kart belirir, "250"de kırmızı kalem halkası
+        put(SFX, bloop(420, 980, 0.07, 0.18), T(0.03))
+        put(SFX, chalk(0.42, 0.22), T(o['d250'] - 0.05), pan=0.1)
+        put(SFX, pling(1568, 0.09, 0.4), T(o['d250'] + 0.38), pan=0.1)
+    if 'rev' in o:  # kart telefona iner, telefon yükselir; YENİ ÇIKTI etiketi yapışır
+        R = o['rev']
+        put(SFX, stereo_move(whoosh(0.5, 300, 2600, 0.5), 0.2, -0.1), T(R - 0.05), 0.3)
+        put(SFX, ui_tap(0.45), T(R + 0.47))
+        put(SFX, stamp(), T(R + 0.42), 0.28, pan=0.4)
+    if 'kedin' in o:  # uygulamadaki kedi zıplar
+        put(SFX, mrrp(), T(o['kedin'] + 0.02), 0.75, pan=-0.2)
+        put(SFX, pling(1760, 0.08, 0.3), T(o['kedin'] + 0.1), pan=-0.2)
+    if 'exp' in o:  # kamera satırlara yaklaşır
+        put(SFX, stereo_move(whoosh(0.4, 500, 2200, 0.5), -0.1, 0.1), T(o['exp'] - 0.02), 0.16)
+    for k, extra in (('pay', ()), ('sav', (0.12,)), ('debt', ())):  # fosforlu kalem
+        if k in o:
+            for d in (0.0,) + extra:
+                put(SFX, swish(), T(o[k] + d))
+                put(SFX, tick(True, 0.18), T(o[k] + d + 0.12))
+    if 'kal' in o:  # kalan: yeşil işaret
+        put(SFX, swish(0.15), T(o['kal']))
+        put(SFX, fm_bell(1319, 0.6, 0.16), T(o['kal'] + 0.1))
+    if 'gun' in o:  # "güne böler": günlük pay yeniden çizilir
+        put(SFX, chalk(0.3, 0.2), T(o['gun'] + 0.05), pan=0.1)
+        put(SFX, pling(1976, 0.09, 0.35), T(o['gun'] + 0.38), pan=0.1)
+    if 'fab' in o:  # artı → Yeni işlem sayfası kayar
+        F = o['fab']
+        put(SFX, ui_tap(0.6), T(F))
+        put(SFX, stereo_move(whoosh(0.3, 400, 1800, 0.4), 0.0, 0.0), T(F + 0.05), 0.2)
+    if 't1' in o:  # 1: tutar (8, 5)
+        put(SFX, ui_tap(0.5), T(o['t1']))
+        put(SFX, key_click(0.5), T(o['t1'] + 0.05)); put(SFX, key_click(0.45), T(o['t1'] + 0.17))
+        put(SFX, bloop(520, 1100, 0.06, 0.16), T(o['t1'] + 0.05), pan=0.3)
+    if 't2' in o:  # 2: kategori
+        put(SFX, ui_tap(0.5), T(o['t2']))
+        put(SFX, bloop(620, 1300, 0.06, 0.16), T(o['t2'] + 0.05), pan=-0.3)
+    if 't3' in o:  # 3: Kaydet → sayfa iner, bildirim, tutar düşer
+        K = o['t3']
+        put(SFX, ui_tap(0.6), T(K))
+        put(SFX, bloop(720, 1500, 0.06, 0.16), T(K + 0.05), pan=0.3)
+        put(SFX, stereo_move(whoosh(0.3, 1800, 400, 0.4), 0.0, 0.0), T(K + 0.12), 0.18)
+        put(SFX, notif_ding(), T(K + 0.32), 0.5)
+        put(SFX, tick(False, 0.2), T(K + 0.45)); put(SFX, tick(False, 0.16), T(K + 0.52))
+    if 'sci' in o:  # araştırma kartı, Bilge, satırlar ve çipler
+        V = o['sci'] + 0.5
+        put(SFX, stereo_move(whoosh(0.45, 1500, 300, 0.4), 0.0, 0.0), T(V), 0.2)  # telefon iner
+        put(SFX, stereo_move(whoosh(0.35, 400, 3000, 0.5), 0.4, -0.2), T(V + 0.05), 0.2)
+        put(SFX, hoot(), T(V + 0.45), 0.4, pan=-0.4)
+    for k, f0 in (('r1', 500), ('r2', 560)):
+        if k in o:
+            put(SFX, bloop(f0, f0 * 2, 0.06, 0.15), T(o[k]), pan=-0.1)
+    if 'az' in o:
+        put(SFX, bloop(700, 1500, 0.06, 0.2), T(o['az'])); put(SFX, pling(1568, 0.08, 0.3), T(o['az'] + 0.06))
+    if 'r2' in o:
+        put(SFX, bloop(420, 820, 0.06, 0.2), T(o['r2'] + 0.15))
+    if 'les' in o:
+        put(SFX, fm_bell(1047, 0.7, 0.14), T(o['les']))
+    if 'mas' in o:  # kart ve Bilge çıkar; altı maskot sırayla çıkar, her biri kendi sesiyle (kısık)
+        put(SFX, stereo_move(whoosh(0.35, 2400, 500, 0.4), 0.1, -0.6), T(o['mas']), 0.18)
+        A = o.get('alti', o['mas'])
+        voices = (mrrp(), hoot(), chitter(), sniff(), woof(), squeak())
+        for i, vx in enumerate(voices):
+            put(SFX, bloop(360 + 60 * i, 900 + 110 * i, 0.06, 0.18), T(A + i * 0.09), pan=-0.5 + 0.5 * (i % 3))
+            put(SFX, vx, T(A + 0.05 + i * 0.09), 0.22, pan=-0.5 + 0.5 * (i % 3))
+    if 'count' in o:  # gerçek 3 saniye: her saniyede bip, aralarda saat tıkı; ışık her 0,5 sn'de bir maskota geçer
+        C, Z = o['count'], o['zero']
+        for j in range(3):
+            put(SFX, pluck(81 if j < 2 else 86, 0.14, 'square', 0.5, cut=4000, v=0.28), T(C + j))
+            put(SFX, tick(j % 2 == 0, 0.2), T(C + j + 0.5), pan=0.2)
+        for i in range(6):
+            put(SFX, pluck(72 + (0, 2, 4, 7, 9, 12)[i], 0.12, 'tri', 0.5, cut=3000, v=0.1), T(C + i * 0.5 + 0.02), pan=-0.5 + 0.5 * (i % 3))
+        put(SFX, inhale(0.3), T(Z - 0.32), 0.5)
+    if 'zero' in o:  # sıfır: kutlama, maskotlar iki yana uçar, altı tema art arda
+        Z = o['zero']
+        put(SFX, popper(), T(Z), 0.7)
+        put(SFX, boom(0.5), T(Z), 0.35)
+        fanfare(T(Z + 0.05))
+        put(SFX, stereo_move(whoosh(0.4, 800, 3000, 0.5), -0.6, 0.6), T(Z + 0.22), 0.18)
+        for i in range(6):
+            put(SFX, swish(0.12), T(Z + 0.12 + i * 0.13))
+            put(SFX, pluck(76 + (0, 4, 7, 12, 16, 19)[i], 0.08, 'tri', 0.5, cut=4000, v=0.07), T(Z + 0.12 + i * 0.13))
+    if 'cta' in o:  # kapanış: defterli Fıstık, boş Yeni işlem sayfası
+        C = o['cta']
+        put(SFX, boing(0.35, 0.18), T(C + 0.55), pan=-0.4)
+        put(SFX, stereo_move(whoosh(0.3, 400, 1800, 0.4), 0.0, 0.0), T(C + 0.75), 0.18)
+        put(SFX, key_click(0.3), T(C + 1.15))
+    takip_sfx(T, o)
+
+
 CUES = {k[4:]: v for k, v in globals().items() if k.startswith('cue_')}
 
 # ═════════ ANA MÜZİK ═════════
