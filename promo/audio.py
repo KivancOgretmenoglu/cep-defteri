@@ -4011,9 +4011,10 @@ def cue_nar(t0, skip=0, o=None):
     """Yılbaşı "Nar" (taslak): klip 1 yer tutucusu (gece ortamı, uzak havai fişekler, ağır çekim düşüş uğultusu, taşa çarpma,
     kabuk çatlaması, tanelerin taşa saçılıp sekmesi), klip 2 (kameraya uçan tane: yükselen vınlama, kırmızıya dolunca boğuk
     "puf"), piksel geçişi (bloklar dağılırken yükselen 8 bit tıkırtılar), kapı önünde narın atılıp kırılması, "bereket gelsin"
-    (bozuk paralar cüzdana), ocak montajı (sahne kayar, takvim yaprakları, "bu seferlik" notları yapışır, para uçar; 20'si:
-    cüzdan açılır, güve kanat çırpar, hüzünlü trombon), "Narı kır, planı kur" (geri sarma, paralar döner, mühür), uygulama
-    kartı, "250"de kalem, kapanışta şehir üstünde havai fişekler, takip kartı. Takvim nar.js'teki SCENES.nar ile aynı."""
+    (bozuk paralar cüzdana), kapı açılır; merdiven (adımlar, "bu seferlik"ler başa zıplar ve para uçar, komşu Karamel kapıyı açıp
+    havlar; 20 Ocak'ta nefes nefese, otomatik "tık" diye söner, cüzdan açılır, güve, hüzünlü trombon), "Narı kır, planı kur"
+    (ışık yanar ve vızıldar, geri sarma, paralar döner), telefon, kart, "250"de kalem, hızlı tırmanış, kendi kapısı;
+    kapanışta şehir üstünde havai fişekler, takip kartı. Takvim nar.js'teki SCENES.nar ile aynı."""
     o = o or {}
     T = at(t0, skip)
     if 'imp' not in o:  # döngü sahnesi: yalnız müzik ve geçiş sesi
@@ -4040,8 +4041,15 @@ def cue_nar(t0, skip=0, o=None):
         return out
 
     IMP, C2, PX, SMASH, BER = o['imp'], o['c2'], o['px'], o['smash'], o['ber']
-    D1, D10, D20, BOS = o['d1'], o['d10'], o['d20'], o['bos']
-    PLAN, STAMP, HERO, D250, CITY = o['plan'], o['stamp'], o['hero'], o['d250'], o['city']
+    IN, D1, TF1, TL2, TF2, D20, BOS = o['in'], o['d1'], o['f1'], o['l2'], o['f2'], o['d20'], o['bos']
+    PLAN, TEL, HERO, D250, RUN, HOME, CITY = o['plan'], o['tel'], o['hero'], o['d250'], o['run'], o['home'], o['city']
+    I1, I2, I3 = TF1 + 0.5 * (TL2 - TF1), TL2 + 0.1, TF2 + 0.5 * (D20 - TF2)  # "bu seferlik"ler (nar.js ile aynı)
+
+    def step_snd(v=1.0):  # mozaik basamakta pati: kısa, kuru tık
+        x = bp(noise(0.04), 900, 4500) * expd(0.04, 90) * 0.8
+        n = int(0.02 * SR)
+        x[:n] += np.sin(2 * np.pi * 180 * tt(0.02)) * expd(0.02, 120) * 0.5
+        return x * v
 
     # klip 1: gece ortamı, uzak havai fişekler, ağır çekim düşüş, çarpma, kabuk, taneler
     put(AMB, lp(noise(C2 + 0.2), 300) * 0.18, T(0))
@@ -4072,36 +4080,53 @@ def cue_nar(t0, skip=0, o=None):
     for i in range(6):
         put(SFX, clink(), T(BER + i * 0.07 + 0.4), 0.45, pan=0.2 + 0.05 * i)
     put(SFX, cash_register(), T(BER + 0.6), 0.25, pan=0.3)
-    # ocak montajı: sahne kayar, takvim yaprakları, "bu seferlik" notları (her birinde para uçar)
-    put(SFX, stereo_move(whoosh(0.32, 300, 2600, 0.6), 0.6, -0.6), T(D1 - 0.03), 0.35)
-    for t_ in (D1 + 0.15, D10 + 0.02, D20 + 0.02):
-        put(SFX, paper_tear(0.24), T(t_), 0.5, pan=0.05)
-    put(SFX, pling(1568, 0.12, 0.4), T(D1 + 0.2), pan=0.1)
-    for i, pn in enumerate((-0.5, 0.5, -0.4)):
-        t_ = D10 + 0.12 + 0.33 * i
-        put(SFX, stamp(), T(t_), 0.35, pan=pn)
-        put(SFX, bloop(1300, 420, 0.1, 0.18), T(t_ + 0.06), pan=pn)
-    # 20'si: cüzdan açılır, bomboş, güve uçar
-    put(SFX, key_click(0.6), T(BOS - 0.02))
-    put(SFX, flutter(0.9), T(BOS + 0.05), 0.55, pan=0.3)
-    put(SFX, sad_trombone(), T(BOS + 0.12), 0.32)
-    # "Narı kır, planı kur": geri sarma, paralar döner, mühür
-    d = 0.45
+    # kapı açılır, içeri: merdiven boşluğu
+    put(SFX, creak(0.42), T(IN), 0.35, pan=-0.4)
+    put(SFX, stereo_move(whoosh(0.3, 300, 2000, 0.5), -0.5, 0.2), T(D1 - 0.05), 0.25)
+    # basamaklar: iki basamakta bir adım (16 basamaklık kollar)
+    for a, b in ((TF1, TL2), (TF2, D20)):
+        for k in range(8):
+            put(SFX, step_snd(0.9 if k % 2 else 0.7), T(a + (b - a) * (k + 0.5) / 8), 0.5, pan=-0.2 if k % 2 else 0.2)
+    # "bu seferlik"ler başa zıplar, cüzdandan para uçar
+    for t_ in (I1, I2, I3):
+        put(SFX, bloop(380, 1250, 0.08, 0.3), T(t_))
+        put(SFX, clink(), T(t_ + 0.05), 0.35, pan=0.2)
+        put(SFX, bloop(1300, 500, 0.12, 0.16), T(t_ + 0.08), pan=0.3)
+    # komşu Karamel kapıyı açar, kargoyu uzatır
+    put(SFX, creak(0.35), T(TL2 - 0.3), 0.25, pan=0.5)
+    put(SFX, woof(), T(TL2 - 0.1), 0.35, pan=0.5)
+    # 20 Ocak: nefes nefese; otomatik söner (tık), cüzdan açılır, güve, hüzünlü trombon (müzik de durur)
+    put(SFX, inhale(0.3), T(D20 + 0.15), 0.4)
+    put(SFX, inhale(0.3), T(D20 + 0.6), 0.3)
+    put(SFX, key_click(0.8), T(BOS - 0.02), pan=-0.3)
+    put(SFX, flutter(0.9), T(BOS + 0.08), 0.55, pan=0.3)
+    put(SFX, sad_trombone(), T(BOS + 0.15), 0.3)
+    # "Narı kır": ışık tık diye yanar (floresan vızıltısı), her şey geri sarılır, paralar cüzdana döner
+    put(SFX, key_click(0.8), T(PLAN - 0.01), pan=-0.3)
+    put(SFX, np.sin(2 * np.pi * 100 * tt(0.25)) * expd(0.25, 9) * 0.25, T(PLAN + 0.02), 0.5)
+    d = 0.5
     t = tt(d)
     whir = sweep_bp(noise(d), 3500 - 2600 * (t / d), q=3) * np.clip(t / 0.04, 0, 1) * np.clip((d - t) / 0.05, 0, 1)
-    put(SFX, whir, T(PLAN), 0.35)
-    for k in range(6):
-        put(SFX, tick(True, 0.25), T(PLAN + k * 0.075))
-    for i in range(3):
-        put(SFX, clink(), T(PLAN + 0.4 + i * 0.06), 0.3, pan=-0.2 + 0.2 * i)
-    put(SFX, stamp(), T(STAMP), 0.6)
-    put(SFX, pling(1319, 0.1, 0.45), T(STAMP + 0.08))
-    # uygulama kartı, "250"de kalem, Fıstık'ın keyifli mırıltısı
+    put(SFX, whir, T(PLAN + 0.05), 0.35)
+    for k in range(10):
+        put(SFX, step_snd(0.6), T(PLAN + 0.08 + k * 0.045), 0.4, pan=0.2 - 0.04 * k)
+    for t_ in (0.25, 0.32, 0.4):
+        put(SFX, clink(), T(PLAN + t_), 0.3, pan=0.1)
+    # telefon, kart telefondan büyür, "250"de kalem, Fıstık'ın keyifli mırıltısı
+    put(SFX, pling(1568, 0.1, 0.45), T(TEL + 0.02))
+    put(SFX, bloop(500, 1100, 0.07, 0.16), T(TEL + 0.1))
     put(SFX, stereo_move(whoosh(0.35, 400, 2000, 0.4), 0.0, 0.0), T(HERO - 0.08), 0.16)
     put(SFX, bloop(500, 1100, 0.07, 0.18), T(HERO + 0.3))
     put(SFX, chalk(0.38, 0.2), T(D250 - 0.05), pan=0.1)
     put(SFX, pling(1976, 0.09, 0.35), T(D250 + 0.35), pan=0.1)
     put(SFX, mrrp(), T(D250 + 0.25), 0.35, pan=0.05)
+    # kart telefona döner; planla hızla yukarı; kendi kapısı açılır, içerisi sıcak
+    put(SFX, bloop(1100, 500, 0.07, 0.14), T(RUN - 0.15))
+    put(SFX, stereo_move(whoosh(HOME - RUN, 300, 2600, 0.6), 0.3, -0.3), T(RUN + 0.02), 0.25)
+    for k in range(14):
+        put(SFX, step_snd(0.6), T(RUN + 0.06 + k * (HOME - RUN - 0.12) / 14), 0.4, pan=-0.2 if k % 2 else 0.2)
+    put(SFX, creak(0.42), T(HOME), 0.3, pan=-0.4)
+    put(SFX, fm_bell(1046.5, 0.9, 0.12), T(HOME + 0.08))
     # klip 3: şehir üstünde havai fişekler (seslendirme altında kısık)
     put(SFX, stereo_move(whoosh(0.4, 250, 1800, 0.5), -0.2, 0.2), T(CITY - 0.05), 0.25)
     put(AMB, lp(noise(6.3), 380) * 0.15, T(CITY))
