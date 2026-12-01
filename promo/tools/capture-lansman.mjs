@@ -2,7 +2,8 @@
  * Önce uygulamayı çalıştır: npx vite --port 5173   Sonra: node promo/tools/capture-lansman.mjs [ad,ad…]
  * Tarih 8 Aralık 2026 sabit. Örnek verinin banka açılış bakiyesi 1.965 TL düşürülür (harcama temposu değişmesin,
  * maskot "Bütçe yolunda" desin): kullanılabilir para tam 6.000 TL, ay sonuna 24 gün → "günde yaklaşık 250 TL"
- * (reklamın kancası). Sonra 85 TL'lik Yemek & kafe kaydı girilir. */
+ * (reklamın kancası). Sonra 85 TL'lik Yemek & kafe kaydı girilir. "ocak" modu (Nar reelsi): 1 Ocak 2027, açılış bakiyesi
+ * kullanılabilir para tam 31 × 250 = 7.750 TL olacak şekilde kaydırılır. */
 import { chromium } from 'playwright-core';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -14,23 +15,27 @@ const URL = 'http://127.0.0.1:5173/';
 const WHEN = '2026-12-08T15:00:00+03:00';
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
 
-async function page({ who = 'fistik', dpr = 3 } = {}) {
+async function page({ who = 'fistik', dpr = 3, when = WHEN, adj = -196500, perDay = 0 } = {}) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: dpr, locale: 'tr-TR', timezoneId: 'Europe/Istanbul', reducedMotion: 'reduce' });
-  await ctx.clock.install({ time: new Date(WHEN) });
+  await ctx.clock.install({ time: new Date(when) });
   const p = await ctx.newPage();
   p.on('pageerror', (e) => console.log('ERR', e.message));
   await p.goto(URL);
-  await p.evaluate(async ({ who }) => {
+  await p.evaluate(async ({ who, iso, adj, perDay }) => {
     const { buildDemo } = await import('/src/domain/demo.ts');
-    const iso = '2026-12-08';
     let demo = buildDemo(iso, 'tr');
     const bank = demo.accounts.find((a) => a.kind === 'bank');
-    demo.accounts = demo.accounts.map((a) => (a.id === bank.id ? { ...a, openingBalance: a.openingBalance - 196500 } : a));
+    if (perDay) {  // banka açılışını kaydır: kullanılabilir para tam perDay × kalan gün olsun ("günde yaklaşık perDay TL")
+      const { availability } = await import('/src/domain/ledger.ts');
+      const av = availability(demo, iso);
+      adj = perDay * 100 * av.daysLeft - av.available;
+    }
+    demo.accounts = demo.accounts.map((a) => (a.id === bank.id ? { ...a, openingBalance: a.openingBalance + adj } : a));
     demo.settings = { ...demo.settings, lang: 'tr', mascot: { ...demo.settings.mascot, key: who }, cameos: false, quips: false, hintsSeen: Array.from({ length: 60 }, (_, i) => 'h' + i), reportCardSeen: iso.slice(0, 7) };
     const { serializeBackup } = await import('/src/domain/backup.ts');
     localStorage.setItem('cep-defteri:v1:demo', serializeBackup(demo));
     localStorage.setItem('cep-defteri:v1:mode', 'demo');
-  }, { who });
+  }, { who, iso: when.slice(0, 10), adj, perDay });
   await p.reload();
   await p.waitForTimeout(1600);
   await p.addStyleTag({ content: '.banner--demo,.hint-region,.tour,.guide{display:none!important}' });
@@ -87,6 +92,19 @@ if (want('yaklasan')) {  // "Sabah gelen o bildirim" reklamı: Özet'teki Yakla�
     return { w: Math.round(r0.width), h: Math.round(r0.height), rows };
   });
   console.log('yaklasan:', JSON.stringify(info));
+}
+if (want('ocak')) {  // Nar (yılbaşı) reelsi: 1 Ocak 2027 öğlen, kullanılabilir para 7.750 TL → "günde yaklaşık 250 TL · 31 gün"
+  const p = await page({ when: '2027-01-01T12:00:00+03:00', perDay: 250 });
+  await shot(p, 'ocak');
+  console.log('ocak:', await text(p));
+  const box = await p.evaluate(() => {
+    const r = (e) => { const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; };
+    const h = document.getElementById('avail-h');
+    const card = h && (h.closest('section') || h.parentElement);
+    const pd = document.querySelector('.receipt__perday b');
+    return { card: card && r(card), perDay: pd && r(pd) };
+  });
+  console.log('ocak kutular (css px, [x, y, w, h]):', JSON.stringify(box));
 }
 if (want('tema')) {
   for (const who of ['fistik', 'bilge', 'ceviz', 'diken', 'karamel', 'pamuk']) {

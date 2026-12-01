@@ -1,15 +1,20 @@
 # Cep Defteri · Yılbaşı "Nar" reelsi: Higgsfield klip brief'i
 
-> **Bu dosyayı okuyan yapay zekâya (Claude):** Aşağıdakiler, bir Instagram reelsinin içinde kullanılacak **tek bir video klibin** bağlamı ve şartnamesi. Görevin, kullanıcının bu klibi Higgsfield'da **ilk denemede doğru** üretmesine yardım etmek: model ve ayar seçimi, prompt'un son hali, sonucun kontrolü ve teslim. Reelsin geri kalanını (yazılar, seslendirme, müzik, piksel sahneler, uygulama ekranı) Cep Defteri tarafı kendi üretim hattında yapacak. Klibe hiçbir şey ekleme, klibi kurgulama.
+> **Bu dosyayı okuyan yapay zekâya (Claude):** Aşağıdakiler, tek bir Instagram reelsinin içinde kullanılacak **üç kısa video klibin** bağlamı ve şartnamesi. Görevin, kullanıcının bu klipleri Higgsfield'da **ilk denemede doğru** üretmesine yardım etmek: model ve ayar seçimi, prompt'ların son hali, sonuçların kontrolü ve teslim. Reelsin geri kalanını (yazılar, seslendirme, müzik, piksel sahneler, uygulama ekranı, kurgu) Cep Defteri tarafı kendi üretim hattında yapacak. Kliplere hiçbir şey ekleme, klipleri kurgulama.
 
 ---
 
 ## 0. Kısaca
 
-- **Ne:** 8–10 saniyelik, tek ve kesintisiz, fotogerçekçi bir çekim. Yılbaşı gecesi, kapı eşiği. Havada düşen bir nar ağır çekimde taş basamağa çarpıyor, kabuğu yarılıyor, taneleri havai fişek gibi saçılıyor. Arkada flu havai fişekler.
-- **Format:** 9:16 dikey, platformun verdiği en yüksek çözünürlük. İnsan, el, yazı, rakam, logo ve filigran yok. Ses gerekmez.
-- **Hak:** Tek video üretimi. Plan bu yüzden "ilk denemede temiz çıksın" üzerine kurulu (Bölüm 5).
-- **Teslim:** Orijinal MP4, sıkıştırılmadan; yanında kullanılan model, ayarlar ve prompt (Bölüm 8).
+| # | Klip | Süre | Öncelik |
+|---|---|---|---|
+| 1 | **Nar:** yılbaşı gecesi, kapı eşiği. Havada düşen nar ağır çekimde taş basamağa çarpıyor, kabuğu yarılıyor, taneleri havai fişek gibi saçılıyor. Arkada flu havai fişekler. | 8–10 sn | Şart |
+| 2 | **Tek tane kameraya:** tek bir nar tanesi ağır çekimde kameraya doğru uçuyor, sonunda ekranı kırmızıyla dolduruyor. Gerçek görüntüden piksel dünyaya geçiş. | 5 sn | Önerilen |
+| 3 | **Havai fişekli şehir:** gece yarısı yüksek bir pencereden şehir ve havai fişekler; önde pencere pervazı. Kapanış sahnesinin arka planı. | 8–10 sn | Önerilen |
+
+- **Format (üçü de):** 9:16 dikey, platformun verdiği en yüksek çözünürlük. İnsan, el, yazı, rakam, logo ve filigran yok. Ses gerekmez.
+- **Hak:** Tek bir reels için üretim. Hak azsa sıra 1 → 2 → 3; yalnız 1 üretilirse reels yine yapılır.
+- **Teslim:** Orijinal MP4'ler, sıkıştırılmadan; yanında kullanılan model, ayarlar ve prompt'lar (Bölüm 8).
 - **Son tarih:** En geç 20 Aralık 2026. Reels 31 Aralık'ta yayınlanacak.
 
 ---
@@ -17,116 +22,116 @@
 ## 1. Proje
 
 - **Cep Defteri:** Türkiye'deki üniversite öğrencileri için ücretsiz bir Android bütçe uygulaması, Play Store'da yeni yayında. Maskotları piksel sanat: kedi Fıstık, sincap Ceviz, kirpi Diken ve diğerleri.
-- **Instagram (@cep_defteri):** "Her hafta bir para tuzağı" serisi. Davranışsal ekonomiden bir para tuzağını 20–25 saniyede anlatan, piksel sanat sahneli, Türkçe seslendirmeli reelsler. Her reelste aynı kalıp var:
-  - ilk karede en çok 5 kelimelik bir kanca,
-  - izleyicinin gerçekten 3 saniye düşündüğü bir karar anı,
-  - kaynağı ekranda yazan bir araştırma kartı,
-  - uygulamanın çözüm olarak göründüğü sahne,
-  - kapanış sorusu, takip kartı ve başa dönen döngü.
-- **Bu reels:** Yılbaşı özel ve serinin ilk gerçek görüntülü parçası. Gerçek görüntü yalnızca bu klip, gerisi her zamanki piksel dünya. 31 Aralık'ta paylaşılıp 1–5 Ocak arası reklamla öne çıkarılacak; hedef Türkiye'de 18–24 yaş, amaç uygulama indirmesi.
-- **Kalite çıtası:** Ekip "yapay zekâ çöpü" gibi görünen bir şey istemiyor. Klip, yüksek hızlı kamerayla (Phantom gibi) gerçekten çekilmiş bir reklam filmi planı gibi durmalı. Parlak, plastik, aşırı doygun "yapay zekâ havası" istenmiyor.
+- **Instagram (@cep_defteri):** "Her hafta bir para tuzağı" serisi. Piksel sanat sahneli, Türkçe seslendirmeli, 20–25 saniyelik reelsler; sonda kapanış sorusu, takip kartı ve başa dönen döngü.
+- **Bu reels:** Yılbaşı özel ve serinin ilk gerçek görüntülü parçası. Gerçek görüntü yalnız bu üç klip: açılış (nar), geçiş (tane) ve kapanış (şehir). Ortası her zamanki piksel dünya ve uygulamanın gerçek ekranı. 31 Aralık'ta paylaşılıp 1–5 Ocak arası reklamla öne çıkarılacak; hedef Türkiye'de 18–24 yaş, amaç uygulama indirmesi.
+- **Kalite çıtası:** Ekip "yapay zekâ çöpü" gibi görünen bir şey istemiyor. Klipler, yüksek hızlı kamerayla (Phantom gibi) ya da sinema kamerasıyla gerçekten çekilmiş bir reklam filmi planı gibi durmalı. Parlak, plastik, aşırı doygun "yapay zekâ havası" istenmiyor. Üç klip aynı gecenin parçası gibi görünmeli: aynı sıcak altın ışık, altın ve kırmızı havai fişekler.
 
 ---
 
 ## 2. Fikir
 
 - **Gelenek:** Türkiye'de yılbaşı gecesi saat 12'de kapının önünde nar kırılır. Taneler ne kadar çok saçılırsa yeni yılın o kadar bereketli geçeceğine inanılır. Yani çok sayıda tanenin geniş bir alana saçılması fikrin özü.
-- **Reelsin fikri:** Yılbaşı geri sayımı, serinin "3 saniyelik karar anı" olur: nar havada donar, ekranda 3·2·1 sayılır. Sıfırda nar taşa çarpıp patlar, yeni yıl gelir.
-- **Mesaj:** Sonra piksel dünyada araştırma kartı gelir: yeni yıl, ay başı, hatta pazartesi gibi "yeni başlangıç" anları insanları hedeflerine yöneltiyor (Dai, Milkman ve Riis 2014, *Management Science*). Ders: **"Narı kır, planı kur."** Ardından uygulamada ocak bütçesi kurulur.
+- **Hikâye:** Gerçek nar patlar, tek bir tane kameraya uçar ve piksel dünyaya düşer. Fıstık da kapısında narını kırmıştır ama ocak ayının 20'sinde cüzdanı bomboştur: bereket nardan gelmiyor. Ders: **"Narı kır, planı kur."** Uygulamada ocak bütçesi kurulur, "günde yaklaşık 250 TL". Sonda Fıstık, gerçek havai fişekli şehrin önünde pencere pervazında oturur; tek soru sorulur.
+- **Kurallar (ekibin son kararı):** Ortada bekleme ya da geri sayım yok; videoda tek soru var ve sonda.
 
 ---
 
-## 3. Klip reelste nasıl kullanılacak (taslak)
+## 3. Klipler reelste nasıl kullanılacak
 
-Seslendirme ve yazılar taslak, Cep Defteri tarafında kesinleşecek. Bu tablo yalnızca klibin neden Bölüm 4'teki gibi olması gerektiğini gösteriyor.
+Reelsin taslağı hazır: kullanıcı bu dosyayla birlikte taslak videoyu (`nar.mp4`, 23 sn) da gönderebilir. Taslakta köşesinde "TASLAK" yazan çizim sahneler bu üç klibin yerini tutuyor. Onları kadraj ve zamanlama için referans al; çizimlerin görünüşünü değil, Bölüm 4'teki gerçekçi çekimi hedefle.
 
 | Zaman (sn) | Görüntü | Yazı / ses |
 |---|---|---|
-| 0–2,5 | **Klibin ilk kısmı:** nar havada, ağır çekimde düşüyor | Kutu: "Yılbaşında nar kırar mısın?" · Ses: "Yılbaşında kapıda nar kırılır: bereket gelsin diye!" |
-| 2,5–4,5 | Klip yavaşlar | Kutu ve ses: "Peki bütçeye ne zaman başlarsın?" |
-| 4,5–7,5 | **Karar anı:** klipten tek kare dondurulur, nar havada asılı kalır. Üstte 3·2·1 halkası (yılbaşı geri sayımı). Müzik ve altyazı susar | "KARAR VER · 1 OCAK'TA mı, HEMEN mi? Yoruma yaz" |
-| 7,5–9,5 | **Klibin ikinci kısmı:** nar taşa çarpar, ağır çekimde patlar, havai fişekler | Çatırtı, patlama ve havai fişek sesleri (Cep Defteri tarafı ekler) |
-| 9,5–12,5 | Piksel dünya: Fıstık ve arkadaşları yılbaşı sofrasında, Fıstık da piksel bir nar kırar | Ses: "1 Ocak diyenler haklı!" |
-| 12,5–15,5 | Araştırma kartı: yeni başlangıç etkisi, altında kaynak satırı | Ses: "Yeni yılda, ay başında, hatta pazartesi hedeflere daha çok sarılıyoruz." |
-| 15,5–18,5 | Cep Defteri: ocak bütçesi, kategori limitleri, "günde yaklaşık … TL" | Ses: "Narı kır, planı kur: ocak bütçeni Cep Defteri'nde kur!" |
-| 18,5–20,5 | Kapanış sorusu | "Bu yıl paranla ilgili tek kararın ne? Yoruma yaz!" |
-| 20,5–23,5 | Serinin ortak takip kartı (altında "Uygulama: link profilde") | "Her hafta bir para tuzağı. Kaçırmamak için takip et!" |
-| 23,5–24 | Döngü: başa, havadaki nara dönüş | |
+| 0–2,5 | **Klip 1, ilk kısım:** nar ağır çekimde düşüyor | Kutu: "Nar kırmak yetmez" · Ses: "Yılbaşı gecesi kapıda nar kırılır…" |
+| 2,5–4,9 | **Klip 1, ikinci kısım:** nar taşa çarpar, patlar, taneler saçılır; arkada havai fişekler | Ses: "Taneler ne kadar saçılırsa, o kadar bereket!" |
+| 4,9–5,9 | **Klip 2:** tek tane kameraya uçar, ekranı kırmızıyla doldurur; kırmızı pikseller dağılarak piksel dünyaya geçilir | Geçiş sesi |
+| 5,9–7,75 | Piksel dünya: Fıstık kapısında piksel narını kırar, cüzdanı dolar | Ses: "Fıstık da narını kırdı: bereket gelsin!" |
+| 7,75–12,35 | Ocak montajı: takvim 1 → 10 ("bu seferlik" notları, cüzdandan para uçar) → 20: cüzdan bomboş, içinden güve uçar | Ses: "Ama ocağın 20'sinde cüzdan bomboş!" |
+| 12,35–17 | Takvim geri sarılır, "PLAN ✓" mührü; Cep Defteri'nin gerçek ekranı: kullanılabilir para 7.750 TL, "günde yaklaşık 250 TL · 31 gün" | Ses: "Narı kır, planı kur! Cep Defteri paranı güne böler: günde 250 lira!" |
+| 17–19,6 | **Klip 3** arka plan: havai fişekli şehir; piksel Fıstık pencere pervazında | Kapanış sorusu: "Bu yıl paranla ilgili tek kararın ne?" (altında "Yoruma yaz") |
+| 19,6–22,8 | Klip 3 sürer; serinin ortak takip kartı (altında "Uygulama: link profilde") | "Her hafta bir para tuzağı. Kaçırmamak için takip et!" |
+| 22,8–23,1 | Döngü: başa, düşen nara dönüş | |
 
 **Bundan çıkan şartlar:**
-1. **İlk karede nar görünmeli.** İlk kare aynı zamanda kanca karesi; boş bir basamakla başlayan klip kullanılamaz.
-2. **Düşen nar en az bir karede net olmalı.** O kare 3 saniye dondurulacak, o yüzden aşırı hareket bulanıklığı olmamalı.
-3. **Üst üçte bir sakin olmalı.** Yazı kutuları orada duracak. Karanlık gece gökyüzü ve flu havai fişekler ideal arka plan.
+1. **Klip 1'in ilk karesinde nar görünmeli.** İlk kare aynı zamanda kanca ve kapak karesi; boş bir basamakla başlayan klip kullanılamaz.
+2. **Klip 1'de düşen nar en az bir karede net olmalı.** Kapak karesi olarak kullanılabilir.
+3. **Klip 1 ve 3'te üst üçte bir sakin olmalı.** Yazı kutuları orada duracak; karanlık gökyüzü ve havai fişekler ideal arka plan.
 4. **Alt beşte bir ve sağ alt köşede önemli bir şey olmamalı.** Instagram'ın yazıları ve düğmeleri oraya biniyor.
-5. **Çarpma ve tanelerin saçılması klibin içinde, ağır çekimde ve en az 2–3 saniye sürmeli.**
-6. **Tek plan olmalı, kesme olmamalı.** Kurguyu Cep Defteri tarafı yapacak.
+5. **Klip 2'nin son anında ekran neredeyse tamamen kırmızı olmalı.** Piksel dünyaya geçiş o kırmızıdan yapılacak.
+6. **Klip 3'te kamera tamamen sabit olmalı.** Üstüne piksel Fıstık, yazılar ve takip kartı oturacak; kamera kayarsa üstündekiler kayar gibi görünür.
+7. **Her klip tek plan olmalı, kesme olmamalı.** Kurguyu Cep Defteri tarafı yapacak.
 
 ---
 
-## 4. Klip şartnamesi
+## 4. Klip şartnameleri
 
-### 4.1 Teknik
+### 4.0 Üç klip için ortak
 - **En-boy:** 9:16 dikey.
 - **Çözünürlük:** platformun verdiği en yüksek. İdeali 1080×1920, en az 720×1280.
-- **Süre:** 8–10 sn. Yalnızca 5 sn seçeneği varsa 5 sn de olur; o durumda çarpma yaklaşık 1,5. saniyede olmalı.
 - **Kare hızı:** modelin varsayılanı (24 ya da 30).
 - **Ses:** gerekmez. Model ses üretiyorsa sorun değil, değiştirilecek.
 - **Filigran:** olmayacak; ücretli planda filigransız indirilir.
+- **Renk:** doğal ve sinematik; derin kırmızılar, sıcak altın ışık, lacivert gece. Aşırı doygunluk ve "HDR/plastik" görünüm yok. Hafif film greni olabilir. Markanın renkleri sıcak (turuncu, krem, koyu kahve); altın ışık ve kırmızı nar bunlarla uyumlu.
+- **Kesinlikle olmayacaklar:** insan, el, parmak, ayak, yüz; yazı, harf, rakam (kapı numarası, paspas yazısı, tabela dahil); logo, marka, filigran, altyazı; çizgi film ya da CGI görünümü; kesme, kamera sallantısı.
 
-### 4.2 Zamanlama (10 sn'lik klip için; 8 sn'de orantılı)
+**Neden bu kadar kısıt var?** Video modelleri en çok el, yüz, yazı ve birden fazla nesnenin etkileşiminde bozuluyor. Bu sahneler bilerek bunların hiçbirini içermiyor.
+
+### 4.1 Klip 1: Nar (8–10 sn)
+
+**Zamanlama (10 sn'lik klip için; 8 sn'de orantılı):**
 - **0–2,5 sn:** nar, kadrajın ortasının biraz üstünde, ağır çekimde düşüyor. İlk karede görünür.
 - **2,5–3,5 sn:** nar taş basamağa çarpar, kabuğu çatlar ve yarılır.
 - **3,5–8 sn:** çok ağır çekimde patlama. Yüzlerce parlak, yakut renkli tane ve minik meyve suyu damlaları dışa doğru saçılır, taşın üstünde seker.
 - **8–10 sn:** taşa saçılmış parlak taneler ve yarılmış nar görünür. Arkada havai fişekler sürer.
 
-### 4.3 Kadraj ve kamera
-- **Kamera konumu:** yere yakın, kapı eşiğinden dışarıya bakıyor.
-  - Önde gri taş giriş basamağı, basamağın üst yüzü kadrajın ortasının biraz altında.
-  - Arkada flu bir sokak, apartmanlar ve havai fişekli gece gökyüzü.
-- **Nar:** kadrajın ortasında. Çarpma noktası dikeyde orta ile alt-orta arasında, 1920 piksellik karede yaklaşık 900–1300. piksel.
-- **Hareket:** kamera sabit ya da çok yavaş ileri kayıyor (push-in). Kesme, sallantı, hızlı hareket ve dönme yok. Higgsfield'ın özel kamera hareketlerine gerek yok.
-- **Alan derinliği:** sığ; nar ve basamak net, arka plan flu.
+Yalnızca 5 sn seçeneği varsa 5 sn de olur; o durumda çarpma yaklaşık 1,5. saniyede olmalı.
 
-### 4.4 Işık ve renk
-- **Işık:** gece. Yukarıdan sıcak, altın sarısı bir kapı lambası; ortamda soğuk lacivert gece ışığı.
-- **Havai fişekler:** altın ve kırmızı, arka planda flu (bokeh). Patladıkça sahneye hafif renkli ışık düşebilir.
-- **Renk:** doğal ve sinematik, derin kırmızılar. Aşırı doygunluk ve "HDR/plastik" görünüm yok. Hafif film greni olabilir.
-- **Marka uyumu:** markanın renkleri sıcak (turuncu, krem, koyu kahve); altın ışık ve kırmızı nar bunlarla uyumlu.
+**Kadraj ve kamera:**
+- Kamera yere yakın, kapı eşiğinden dışarıya bakıyor. Önde gri taş giriş basamağı, basamağın üst yüzü kadrajın ortasının biraz altında. Arkada flu bir sokak, apartmanlar ve havai fişekli gece gökyüzü.
+- Nar kadrajın ortasında. Çarpma noktası dikeyde orta ile alt-orta arasında, 1920 piksellik karede yaklaşık 900–1300. piksel.
+- Kamera sabit ya da çok yavaş ileri kayıyor (push-in). Higgsfield'ın özel kamera hareketlerine gerek yok.
+- Sığ alan derinliği; nar ve basamak net, arka plan flu.
 
-### 4.5 Nesne ve fizik
-- **Nar gerçek bir nar gibi görünmeli:** kırmızı-bordo, deri gibi kalın kabuk, tepesinde taç biçimli çıkıntı (nar tacı). İçinde açık sarı-beyaz zarlarla ayrılmış, yarı saydam, yakut renkli taneler.
-- **Fizik doğal olmalı:** kabuk çatlayıp parçalara ayrılır, taneler saçılır ve seker. Su balonu gibi sıvı patlaması, kıvılcım, sim ya da sihir efekti yok.
-- **Tek nar:** çoğalan, şekil değiştiren ya da başka bir meyveye (elma, domates) dönen nar olmamalı.
+**Işık:** gece. Yukarıdan sıcak, altın sarısı bir kapı lambası; ortamda soğuk lacivert gece ışığı. Havai fişekler altın ve kırmızı, arka planda flu (bokeh); patladıkça sahneye hafif renkli ışık düşebilir.
 
-### 4.6 Kesinlikle olmayacaklar
-- İnsan, el, parmak, ayak, yüz.
-- Yazı, harf, rakam; kapı numarası, paspas yazısı ve tabela dahil.
-- Logo, marka, filigran, altyazı.
-- Çizgi film ya da CGI görünümü.
-- Kesme, kamera sallantısı.
-- Birden fazla nar.
+**Nesne ve fizik:**
+- Nar gerçek bir nar gibi görünmeli: kırmızı-bordo, deri gibi kalın kabuk, tepesinde taç biçimli çıkıntı (nar tacı). İçinde açık sarı-beyaz zarlarla ayrılmış, yarı saydam, yakut renkli taneler.
+- Fizik doğal olmalı: kabuk çatlayıp parçalara ayrılır, taneler saçılır ve seker. Su balonu gibi sıvı patlaması, kıvılcım, sim ya da sihir efekti yok.
+- Tek nar: çoğalan, şekil değiştiren ya da başka bir meyveye (elma, domates) dönen nar olmamalı.
 
-**Neden bu kadar kısıt var?** Video modelleri en çok el, yüz, yazı ve birden fazla nesnenin etkileşiminde bozuluyor. Bu sahne bilerek bunların hiçbirini içermiyor.
+### 4.2 Klip 2: Tek tane kameraya (5 sn)
+
+- **Ne:** makro çekim. Tek bir parlak, yarı saydam, yakut renkli nar tanesi ağır çekimde, hafifçe dönerek tam kameraya doğru uçuyor. Arka plan karanlık; altın ve kırmızı havai fişeklerin flu ışıkları (bokeh).
+- **Zamanlama:** 0–3,5 sn tane küçükten büyüğe yaklaşır, net ve parlak; 3,5–5 sn tane kadrajı doldurur, **son anda ekran neredeyse tamamen koyu kırmızı**.
+- **Kamera:** sabit; hareket eden yalnız tane.
+- **Klip 1'le uyum:** aynı gece, aynı havai fişek renkleri, aynı sıcak ışık. Tane, Klip 1'deki tanelerle aynı görünmeli (yuvarlak-köşeli, yarı saydam, içinde açık renkli çekirdek).
+- **Olmayacaklar:** birden fazla tane (arkada birkaç flu tane olabilir ama odak tek tanede), sıvı sıçraması, kıvılcım.
+
+### 4.3 Klip 3: Havai fişekli şehir (8–10 sn)
+
+- **Ne:** gece yarısı, yüksek bir pencereden şehre bakış. Apartmanlar, ışıklı pencereler, çatıların üstünde altın, kırmızı ve mavi havai fişekler patlıyor; hafif duman sürükleniyor.
+- **Kadraj:** üst yarı açık gece gökyüzü ve havai fişekler, alt yarı şehir. **Önde, kadrajın en altında, ahşap bir pencere pervazı ve pencere çerçevesinin kenarları** (hafif flu): piksel Fıstık bu pervaza oturtulacak. Pervazın üst yüzü kadrajın alttan yaklaşık %25'i yüksekliğinde olsun.
+- **Kamera:** **tamamen sabit**, tek plan. Yakınlaşma ya da kayma yok.
+- **Işık:** havai fişekler patladıkça şehre ve pervaza renkli ışık vurur; içeriden pervaza hafif sıcak bir oda ışığı.
+- **Olmayacaklar:** insan, tanınan bir yapı ya da simge (kule, köprü gibi; genel bir şehir olsun), tabela ve yazı, gökyüzünde drone ışık gösterisi.
 
 ---
 
 ## 5. Higgsfield'da üretim planı
 
-- **Model:** Plandaki modeller (ör. Veo, Kling, Sora, Seedance) arasından 9:16 ve 8–10 sn destekleyen, fotogerçekçilikte ve ağır çekim fiziğinde en iyi olanı seç. Model listesi ve süre seçenekleri sık değişiyor, arayüzden kontrol et. Hazır efekt şablonlarını (patlama, eritme vb.) kullanma; tanınırlar ve ucuz dururlar.
-- **Yol A, yalnızca metinle (basit):** Bölüm 6.1'deki prompt ve 6.2'deki negatif prompt ile doğrudan video üret.
-- **Yol B, başlangıç karesiyle (önerilen; görsel üretimi video hakkını tüketmiyorsa):**
-  1. Önce bir görsel modeliyle (ör. Higgsfield Soul) başlangıç karesini birkaç kez üret (Bölüm 6.3).
-  2. En iyisini seç: nar net ve ortada, üst üçte birde sakin gökyüzü, hiç yazı yok.
-  3. Bu kareyi "start frame" olarak kullanıp hareket prompt'uyla (Bölüm 6.4) videoya çevir.
-
-  Görünüm ve kadraj baştan kilitlendiği için tek video hakkı daha güvenli harcanır. Bitiş karesine gerek yok.
-- **Ayarlar:** 9:16, en uzun süre, en yüksek kalite.
+- **Sıra:** Önce Klip 1 (en önemlisi). İyi çıkarsa aynı model ve ayarlarla 2 ve 3. Hak azsa 3'ü atla; Cep Defteri tarafı kapanışı piksel olarak da yapabilir.
+- **Model:** Plandaki modeller (ör. Veo, Kling, Sora, Seedance) arasından 9:16 ve istenen süreyi destekleyen, fotogerçekçilikte ve ağır çekim fiziğinde en iyi olanı seç. Üç klipte aynı modeli kullanmak renk ve dokuyu tutarlı yapar. Model listesi ve süre seçenekleri sık değişiyor, arayüzden kontrol et. Hazır efekt şablonlarını (patlama, eritme vb.) kullanma; tanınırlar ve ucuz dururlar.
+- **Klip 1 için iki yol:**
+  - **Yol A, yalnızca metinle (basit):** Bölüm 6.1'deki prompt ve 6.2'deki negatif prompt ile doğrudan video üret.
+  - **Yol B, başlangıç karesiyle (önerilen; görsel üretimi video hakkını tüketmiyorsa):** önce bir görsel modeliyle (ör. Higgsfield Soul) başlangıç karesini birkaç kez üret (6.3), en iyisini seç (nar net ve ortada, üst üçte birde sakin gökyüzü, hiç yazı yok), sonra bu kareyi "start frame" olarak kullanıp hareket prompt'uyla (6.4) videoya çevir. Görünüm ve kadraj baştan kilitlendiği için video hakkı daha güvenli harcanır.
+- **Klip 2 ve 3:** metinden video yeterli (6.6, 6.7). Klip 3 için de istersen önce görsel üretip başlangıç karesi yapabilirsin; kadraj (önde pervaz, üstte gökyüzü) böylece kilitlenir.
+- **Ayarlar:** 9:16, istenen süre, en yüksek kalite.
   - Platform prompt'u otomatik "geliştirme/iyileştirme" seçeneği sunuyorsa kapat, ya da değişen prompt'u kontrol et; istenmeyen öğe ekleyebilir.
   - Seed gösteriliyorsa not al.
-- **Tek hak taktikleri:**
+- **Az hakla iyi sonuç için:**
   - Prompt'ta tek sahne ve tek olay olsun.
   - Seçilen modelin bir prompt rehberi varsa prompt'u ona göre uyarlayabilirsin, ama Bölüm 4'teki şartları bozma.
-  - Üretmeden önce Bölüm 7'deki listeye göre beklentileri gözden geçir.
+  - Her üretimden önce Bölüm 7'deki listeye göre beklentileri gözden geçir.
 
 ---
 
@@ -134,60 +139,82 @@ Seslendirme ve yazılar taslak, Cep Defteri tarafında kesinleşecek. Bu tablo y
 
 Modeller İngilizce prompt'larda daha iyi sonuç veriyor, bu yüzden prompt'lar İngilizce.
 
-### 6.1 Ana prompt (Yol A, metinden videoya)
+### 6.1 Klip 1, ana prompt (Yol A, metinden videoya)
 ```
 Vertical 9:16, photorealistic cinematic shot, filmed with a high-speed camera. New Year's Eve, just after midnight. Low camera at ground level in a doorway, looking out: in the foreground a grey stone entrance step under a warm golden porch light, the top of the step just below the center of the frame; behind it, out of focus, a quiet residential street, apartment buildings and a dark night sky where gold and red fireworks bloom softly. The upper third of the frame is calm dark sky with soft fireworks bokeh. From the very first frame, a single ripe red pomegranate with a crown-shaped calyx is visible just above the center of the frame, falling in extreme slow motion toward the step. It hits the stone, its thick leathery skin cracks and splits into pieces, and hundreds of glossy, translucent ruby pomegranate seeds and tiny juice droplets burst outward, scattering widely and bouncing across the stone. The shot ends on the seeds glistening on the step while fireworks continue in the background. Static camera with a very slow push-in, one continuous shot, shallow depth of field, natural physics, natural film colors, subtle film grain. No people, no hands, no text, no numbers, no logos, no watermark.
 ```
 
-### 6.2 Negatif prompt (alan varsa)
+### 6.2 Negatif prompt (üç klip için, alan varsa)
 ```
 people, person, hands, fingers, feet, legs, face, text, letters, numbers, house number, sign, doormat text, logo, brand, watermark, subtitles, caption, apple, tomato, multiple pomegranates, cartoon, illustration, CGI, 3D render, plastic look, oversaturated, HDR look, water balloon splash, liquid explosion, sparks, glitter, magic particles, camera shake, handheld, cuts, morphing, warping, blurry
 ```
+Klip 3 için `multiple pomegranates`, `apple`, `tomato` gereksiz; yerine `landmark, tower, bridge, drone light show` ekle.
 
-### 6.3 Başlangıç karesi (Yol B, görsel üretimi)
+### 6.3 Klip 1, başlangıç karesi (Yol B, görsel üretimi)
 ```
 Vertical 9:16 photorealistic photograph, New Year's Eve just after midnight. Low camera at ground level in a doorway, looking out. Foreground: a grey stone entrance step under a warm golden porch light; the top of the step sits just below the center of the frame. Background, out of focus: a quiet residential street, apartment buildings and a dark night sky with soft gold and red fireworks bokeh; the upper third of the frame is calm dark sky. A single ripe red pomegranate with a crown-shaped calyx hangs in mid-air just above the center of the frame, captured sharply while falling toward the step. Shallow depth of field, natural film colors, subtle grain, high-speed camera still. No people, no hands, no text, no numbers, no logos, no watermark.
 ```
 
-### 6.4 Hareket prompt'u (Yol B, başlangıç karesinden videoya)
+### 6.4 Klip 1, hareket prompt'u (Yol B, başlangıç karesinden videoya)
 ```
 The pomegranate keeps falling in extreme slow motion, hits the stone step, its thick leathery skin cracks and splits into pieces, and hundreds of glossy, translucent ruby pomegranate seeds and tiny juice droplets burst outward, scattering widely and bouncing across the stone. Gold and red fireworks keep blooming softly out of focus in the night sky. The shot ends on the seeds glistening on the step. Static camera with a very slow push-in, one continuous shot, natural physics, high-speed camera look. No people, no hands, no text, no logos.
 ```
 
-### 6.5 Yedek, daha sade sürüm
+### 6.5 Klip 1, yedek, daha sade sürüm
 Seçilen model karmaşık sahnelerde zayıfsa bu kullanılabilir. Sokak ve apartmanlar çıkarıldı, yalnızca karanlık arka plan ve havai fişek kaldı.
 ```
 Vertical 9:16, photorealistic, extreme slow motion, filmed with a high-speed camera. At night, a single ripe red pomegranate, visible from the first frame just above the center, falls onto a grey stone step and bursts open; its leathery skin splits and hundreds of glossy ruby seeds scatter and bounce across the stone. Dark background with soft out-of-focus gold and red fireworks; calm dark sky in the upper third. Warm golden light from above, static camera, one continuous shot. No people, no hands, no text, no logos, no watermark.
+```
+
+### 6.6 Klip 2, tek tane kameraya
+```
+Vertical 9:16, photorealistic macro shot, filmed with a high-speed camera. New Year's Eve night. A single glossy, translucent ruby pomegranate seed flies in extreme slow motion straight toward the camera, spinning slightly, sharp and glistening, against a dark background with soft out-of-focus gold and red fireworks bokeh. It grows larger and larger until, at the very end, it fills the whole frame with deep red. Static camera, one continuous shot, shallow depth of field, natural physics, natural film colors. No people, no hands, no text, no logos, no watermark.
+```
+
+### 6.7 Klip 3, havai fişekli şehir
+```
+Vertical 9:16, photorealistic cinematic night shot, New Year's Eve at midnight. View from a high window over a city of apartment buildings with warm lit windows; gold, red and blue fireworks burst in the sky above the rooftops, gently lighting the scene, with light smoke drifting. The upper half of the frame is open night sky with fireworks, the lower half shows the city. In the foreground at the very bottom of the frame, a wooden windowsill and the edges of a window frame, slightly out of focus, softly lit by warm room light; the top of the windowsill is about a quarter of the frame height from the bottom. Completely static camera, one continuous shot, natural colors, subtle film grain. No people, no text, no signs, no logos, no watermark, no recognizable landmarks.
 ```
 
 ---
 
 ## 7. Kalite kontrol
 
-**Olmazsa olmazlar.** Biri bile eksikse klip kullanılamaz:
+**Klip 1, olmazsa olmazlar** (biri eksikse kullanılamaz):
 - [ ] Meyve açıkça nar: taç, kabuk ve taneler görünüyor.
 - [ ] İlk karede nar görünüyor.
 - [ ] Çarpma ve tanelerin saçılması klipte var ve ağır çekimde.
+
+**Klip 2, olmazsa olmazlar:**
+- [ ] Odakta tek bir nar tanesi var ve gerçek bir nar tanesine benziyor.
+- [ ] Son anda ekran neredeyse tamamen kırmızı.
+
+**Klip 3, olmazsa olmazlar:**
+- [ ] Kamera tamamen sabit.
+- [ ] Önde, altta pencere pervazı var; üstte açık gökyüzü ve havai fişekler.
+- [ ] Tanınan bir yapı ya da simge yok.
+
+**Üçü için:**
 - [ ] Yazı, rakam, logo, filigran yok.
 - [ ] İnsan, el, ayak yok.
-- [ ] Klip 9:16 dikey ve net.
+- [ ] 9:16 dikey ve net.
 
 **İyi olur:**
-- [ ] Düşen nar en az bir karede keskin.
-- [ ] Üst üçte birde sakin gece gökyüzü ve flu havai fişekler var.
+- [ ] Klip 1'de düşen nar en az bir karede keskin.
+- [ ] Üç klip aynı gecenin parçası gibi: aynı sıcak ışık, aynı havai fişek renkleri.
 - [ ] Fizik inandırıcı. Tek tük garip davranan tane sorun değil; o anlar kurguda kullanılmayabilir.
 - [ ] Renkler doğal, aşırı doygun değil.
 
-Olmazsa olmazlardan biri eksikse yeni bir üretime girişmeden önce Cep Defteri tarafına haber ver.
+Bir klipte olmazsa olmazlardan biri eksikse yeni bir üretime girişmeden önce Cep Defteri tarafına haber ver.
 
 ---
 
 ## 8. Teslim
 
 - **Dosyalar:**
-  - `nar-klip.mp4`: platformdan indirilen orijinal dosya. Yeniden kodlama, kırpma, hızlandırma, yazı ya da müzik ekleme yok.
-  - `nar-baslangic.png`: Yol B kullanıldıysa başlangıç karesi.
-  - `nar-ayarlar.txt`: model adı, süre, en-boy, çözünürlük, seed ve kullanılan prompt'lar.
+  - `klip-1-nar.mp4`, `klip-2-tane.mp4`, `klip-3-sehir.mp4`: platformdan indirilen orijinal dosyalar. Yeniden kodlama, kırpma, hızlandırma, yazı ya da müzik ekleme yok.
+  - Başlangıç karesi kullanıldıysa: `klip-1-baslangic.png` (ve varsa `klip-3-baslangic.png`).
+  - `ayarlar.txt`: her klip için model adı, süre, en-boy, çözünürlük, seed ve kullanılan prompt'lar.
 - **Gönderme:** Google Drive ya da WeTransfer linkiyle, veya WhatsApp'ta "Belge" olarak. WhatsApp'ta normal video olarak gönderme, kaliteyi düşürür.
 - **Büyütme (upscale):** Platformun büyütme seçeneği içeriği değiştirmiyorsa kullanılabilir. Emin değilsen orijinali gönder; gerekirse Cep Defteri tarafı büyütür.
 
@@ -195,7 +222,7 @@ Olmazsa olmazlardan biri eksikse yeni bir üretime girişmeden önce Cep Defteri
 
 ## 9. Kullanım hakkı ve etiket
 
-- Klip ücretli Instagram reklamında kullanılacak. Higgsfield planının ticari kullanıma izin verdiğini kontrol et (ücretli planlarda genelde izin var).
+- Klipler ücretli Instagram reklamında kullanılacak. Higgsfield planının ticari kullanıma izin verdiğini kontrol et (ücretli planlarda genelde izin var).
 - Paylaşırken Instagram'da "Yapay zekâ bilgisi" etiketi açılacak.
 
 ---
@@ -203,7 +230,8 @@ Olmazsa olmazlardan biri eksikse yeni bir üretime girişmeden önce Cep Defteri
 ## 10. Claude için görev listesi
 
 1. Bu dosyayı oku. Belirsiz bir nokta varsa kullanıcıya sor.
-2. Kullanıcının Higgsfield planındaki modelleri öğren; 9:16 ve 8–10 sn destekleyen en iyi modeli seç.
-3. Görsel üretiminin video hakkını tüketip tüketmediğine göre Yol A ya da Yol B'ye karar ver.
-4. Prompt'u seçilen modele göre son haline getir, Bölüm 4'teki şartları bozmadan.
-5. Üretimden sonra Bölüm 7'deki kontrolü yap; teslimi Bölüm 8'e göre hazırla.
+2. Kullanıcının Higgsfield planındaki modelleri ve kaç üretim hakkı olduğunu öğren; 9:16 ve istenen süreleri destekleyen en iyi modeli seç.
+3. Klip 1 için, görsel üretiminin video hakkını tüketip tüketmediğine göre Yol A ya da Yol B'ye karar ver.
+4. Prompt'ları seçilen modele göre son haline getir, Bölüm 4'teki şartları bozmadan.
+5. Sırayla üret (1 → 2 → 3); her üretimden sonra Bölüm 7'deki kontrolü yap. Hak biterse 3'ü atla.
+6. Teslimi Bölüm 8'e göre hazırla.

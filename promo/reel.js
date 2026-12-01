@@ -659,6 +659,7 @@ window.ready = (async () => {
   if (typeof defineMahkeme === 'function') defineMahkeme();
   if (typeof defineLansman === 'function') defineLansman();
   if (typeof defineBildirim === 'function') defineBildirim();
+  if (typeof defineNar === 'function') defineNar();
   for (const [type, t0, opts = {}] of reel.scenes) {
     OPTS = opts;
     SCENES[type](t0, opts);

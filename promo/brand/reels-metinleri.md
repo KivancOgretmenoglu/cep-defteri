@@ -875,3 +875,37 @@ Cep Defteri Android'de ücretsiz 👉 link profilde
 ```
 
 **Yayın notu:** Kapak karesi 0,0 sn (uyuyan Fıstık, parlayan telefon, "Sabah 7'de gelen o bildirim"; bildirimin ne olduğu kapakta bilerek yok). İlk yorumu sabitle: "Benimki bir abonelik zammıydı 😅 Seninki?" Profildeki bağlantı Play Store sayfasına gitsin. Öne çıkarılacaksa: hedef "Daha fazla web sitesi ziyareti", bağlantı UTM'li Play Store linki (`…&utm_source=instagram&utm_campaign=bildirim`), Türkiye 18–24. Önce `lansman` (35) ile birlikte deneme reelsi olarak paylaşıp ilk 3 sn'de geçme oranlarını karşılaştır; iyi olanı öne çıkar. Instagram'da "Yapay zekâ bilgisi" etiketini aç. Bildirimlerdeki kalemler uygulamanın Yaklaşan kartındakilerle aynı (örnek veri, 8 Aralık 2026); kartın ekran görüntüsü `node promo/tools/capture-lansman.mjs yaklasan` ile yenilenir.
+
+---
+
+## 37 · nar ("Nar kırmak yetmez": yılbaşı reklamı, TASLAK; Higgsfield klipleri bekleniyor, seslendirme: Buğra, döngülü, 23,13 sn)
+
+**Durum:** Taslak. Üç gerçek görüntülü klip (Higgsfield, `brief/nar-videosu-brief.md`) gelene kadar yerlerinde çizim yer tutucular var, köşede "TASLAK" etiketiyle: klip 1 nar (0–4,9), klip 2 tane (4,9–5,9), klip 3 şehir (17,0–sona). Klipler gelince `nar.js`'teki `real1`, `real2` ve `city` katmanlarının yerine video kareleri konacak; gerisi (piksel sahneler, takvim, uygulama ekranı, ses) son hali. Yayın 31 Aralık, öne çıkarma 1–5 Ocak.
+
+**Akış:** kanca: kapı eşiğinde ağır çekimde düşen nar, "Nar kırmak yetmez" (0–2,55) · taşa çarpar, taneler saçılır, havai fişekler (2,55–4,9) · tek tane kameraya uçar, ekran kırmızı (4,9–5,9) · kırmızı pikseller dağılır: piksel kapı önü, ışık zinciri, kışlık Fıstık (`fistik@winter`) narını başının üstünden basamağa atar, "bereket gelsin"de paralar cüzdana (5,9–7,75) · sahne kayar, ocak: takvim 1 (cüzdan dolu) → 10 (üç "bu seferlik" notu yapışır, her birinde cüzdandan para uçar) → 20; "bomboş"ta cüzdan açılır, güve uçar, hüzünlü trombon, müzik durur (7,75–12,35) · "Narı kır, planı kur": takvim 20'den 1'e geri sarılır, paralar döner, "PLAN ✓" mührü (12,35–13,55) · uygulamanın gerçek 1 Ocak ekranı: kullanılabilir para 7.750 TL, "günde yaklaşık 250 TL · 31 gün", "250"de kalem halkası, Fıstık sevinir (13,55–17,0) · havai fişekli şehir, Fıstık pencere pervazında, kapanış sorusu (17,0–19,65) · takip kartı · kancaya dönüş.
+
+**Seslendirme satırları** (`assets/voice/nar/n1…n7.mp3`, ortak `assets/voice/ortak/takip.mp3`; ElevenLabs akışı "Cep Defteri · Nar (yılbaşı) taslak seslendirme"):
+1. `[energetic]` Yılbaşı gecesi kapıda nar kırılır... (4,02 dB)
+2. `[excited]` Taneler ne kadar saçılırsa, o kadar bereket! (3,72 dB)
+3. `[playful]` Fıstık da narını kırdı: bereket gelsin! (4,85 dB; ilk cümle "Fıstık da narını kırdı!" üç denemede 6,06–6,75 dB'de kaldı: iki kez `eleven_v4`, bir kez `eleven_multilingual_v2`)
+4. `[dramatic]` Ama ocağın yirmisinde cüzdan bomboş! (3,90 dB)
+5. `[energetic]` Narı kır, planı kur! (5,01 dB)
+6. `[excited]` Cep Defteri paranı güne böler: günde iki yüz elli lira! (4,78 dB)
+7. `[curious]` Bu yıl paranla ilgili tek kararın ne? (3,70 dB, kapanış sorusu, altyazısız) + ortak takip satırı
+
+**Açıklama (taslak):**
+```
+Yılbaşında kapıda nar kırdın mı? 🎆
+Taneler ne kadar saçılırsa o kadar bereket derler. Ama ocağın 20'sinde cüzdan bomboşsa bereket nerede?
+
+Narı kır, planı kur: Cep Defteri kullanılabilir paranı ay sonuna kadar güne böler. "Günde yaklaşık 250 TL" diyorsa, ayın 20'sinde de cüzdanın boş kalmaz.
+Hesap yok, reklam yok; kayıtların telefonundan çıkmaz.
+
+Bu yıl paranla ilgili tek kararın ne? Yoruma yaz 👇
+Cep Defteri Android'de ücretsiz 👉 link profilde
+(Videodaki tutarlar örnek veri.)
+
+#cepdefteri #yılbaşı #nar #bütçe #öğrencibütçesi #paraipuçları #yeniyıl
+```
+
+**Yayın notu:** Kapak karesi 0,0 sn (düşen nar ve "Nar kırmak yetmez"). Kanca kutusu bilerek soru değil: videoda tek soru sonda. Paylaşırken Instagram'da "Yapay zekâ bilgisi" etiketi açılacak (gerçek görüntülü klipler yapay zekâ üretimi). Uygulama ekranı `node promo/tools/capture-lansman.mjs ocak` ile yenilenir (1 Ocak 2027; banka açılışı kullanılabilir para tam 31 × 250 = 7.750 TL olacak şekilde kaydırılır).

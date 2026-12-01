@@ -4007,6 +4007,109 @@ def cue_bildirim(t0, skip=0, o=None):
     takip_sfx(T, o)
 
 
+def cue_nar(t0, skip=0, o=None):
+    """Yılbaşı "Nar" (taslak): klip 1 yer tutucusu (gece ortamı, uzak havai fişekler, ağır çekim düşüş uğultusu, taşa çarpma,
+    kabuk çatlaması, tanelerin taşa saçılıp sekmesi), klip 2 (kameraya uçan tane: yükselen vınlama, kırmızıya dolunca boğuk
+    "puf"), piksel geçişi (bloklar dağılırken yükselen 8 bit tıkırtılar), kapı önünde narın atılıp kırılması, "bereket gelsin"
+    (bozuk paralar cüzdana), ocak montajı (sahne kayar, takvim yaprakları, "bu seferlik" notları yapışır, para uçar; 20'si:
+    cüzdan açılır, güve kanat çırpar, hüzünlü trombon), "Narı kır, planı kur" (geri sarma, paralar döner, mühür), uygulama
+    kartı, "250"de kalem, kapanışta şehir üstünde havai fişekler, takip kartı. Takvim nar.js'teki SCENES.nar ile aynı."""
+    o = o or {}
+    T = at(t0, skip)
+    if 'imp' not in o:  # döngü sahnesi: yalnız müzik ve geçiş sesi
+        return
+
+    def fw_pop(v=1.0):  # uzak havai fişek: boğuk gümleme ve seyrelen çıtırtı
+        d = 1.3
+        out = np.zeros(int(d * SR))
+        thump = lp(np.sin(2 * np.pi * phase(glide(90, 45, 0.5))) * expd(0.5, 6), 400)
+        out[: len(thump)] += thump * 0.8
+        cr = np.zeros(len(out))
+        idx = (np.sort(rng.uniform(0.08, 1.0, 90) ** 1.6) * (len(out) - 1)).astype(int)
+        cr[idx] = rng.uniform(0.2, 1, 90)
+        cr = np.convolve(cr, np.exp(-np.arange(90) / 10), 'same')
+        out += bp(noise(d), 1800, 7000) * cr * 0.9
+        return out * v
+
+    def patter(n=36, d=1.6):  # taneler taşa düşer, seker: seyrelen minik tıkırtılar
+        out = np.zeros(int(d * SR))
+        for k in range(n):
+            c = bp(noise(0.03), 2500, 8000) * expd(0.03, 120) * rng.uniform(0.3, 1.0)
+            i = int((k / n) ** 1.7 * d * 0.95 * SR)
+            out[i : i + len(c)] += c[: len(out) - i]
+        return out
+
+    IMP, C2, PX, SMASH, BER = o['imp'], o['c2'], o['px'], o['smash'], o['ber']
+    D1, D10, D20, BOS = o['d1'], o['d10'], o['d20'], o['bos']
+    PLAN, STAMP, HERO, D250, CITY = o['plan'], o['stamp'], o['hero'], o['d250'], o['city']
+
+    # klip 1: gece ortamı, uzak havai fişekler, ağır çekim düşüş, çarpma, kabuk, taneler
+    put(AMB, lp(noise(C2 + 0.2), 300) * 0.18, T(0))
+    for t_, pn in ((0.05, -0.4), (1.15, 0.5), (2.7, -0.1), (3.55, 0.4), (4.25, -0.5)):
+        put(SFX, fw_pop(0.5), T(t_), 0.35, pan=pn)
+    put(SFX, whoosh(IMP, 90, 420, 0.5), T(0.05), 0.35)
+    put(SFX, lp(kick(1.0), 220), T(IMP), 0.9)
+    put(SFX, crunch(), T(IMP + 0.01), 0.7)
+    put(SFX, lp(bp(noise(0.35), 250, 2600) * expd(0.35, 9), 3000), T(IMP + 0.02), 0.5)
+    put(SFX, patter(), T(IMP + 0.12), 0.35, pan=0.1)
+    put(SFX, boom(0.35), T(IMP + 0.05), 0.25)
+    # klip 2: tane kameraya uçar, ekran kırmızı
+    put(SFX, whoosh(PX - C2, 200, 3200, 0.6), T(C2), 0.35)
+    put(SFX, riser(PX - C2 - 0.1), T(C2 + 0.05), 0.18)
+    put(SFX, lp(noise(0.18), 500) * expd(0.18, 14), T(PX - 0.12), 0.6)
+    # piksel geçişi ve piksel havai fişekler
+    for k in range(8):
+        put(SFX, bloop(500 + 120 * k, 900 + 160 * k, 0.05, 0.12), T(PX + 0.04 + k * 0.07), pan=-0.5 + k * 0.14)
+    for t_, pn in ((PX + 0.25, -0.4), (PX + 0.85, 0.5), (SMASH + 0.15, 0.0)):
+        put(SFX, pew(), T(t_ - 0.12), 0.12, pan=pn)
+        put(SFX, popper(), T(t_), 0.25, pan=pn)
+    # Fıstık narı atar, taşta kırılır; "bereket gelsin": bozuk paralar cüzdana
+    put(SFX, stereo_move(whoosh(0.25, 600, 2200, 0.5), 0.4, -0.3), T(SMASH - 0.25), 0.3)
+    put(SFX, crunch(), T(SMASH), 0.8, pan=-0.3)
+    put(SFX, slam_hit(1.4), T(SMASH), 0.35, pan=-0.3)
+    put(SFX, popper(), T(SMASH + 0.03), 0.35, pan=-0.2)
+    put(SFX, bloop(300, 700, 0.08, 0.25), T(BER - 0.1), pan=0.3)
+    for i in range(6):
+        put(SFX, clink(), T(BER + i * 0.07 + 0.4), 0.45, pan=0.2 + 0.05 * i)
+    put(SFX, cash_register(), T(BER + 0.6), 0.25, pan=0.3)
+    # ocak montajı: sahne kayar, takvim yaprakları, "bu seferlik" notları (her birinde para uçar)
+    put(SFX, stereo_move(whoosh(0.32, 300, 2600, 0.6), 0.6, -0.6), T(D1 - 0.03), 0.35)
+    for t_ in (D1 + 0.15, D10 + 0.02, D20 + 0.02):
+        put(SFX, paper_tear(0.24), T(t_), 0.5, pan=0.05)
+    put(SFX, pling(1568, 0.12, 0.4), T(D1 + 0.2), pan=0.1)
+    for i, pn in enumerate((-0.5, 0.5, -0.4)):
+        t_ = D10 + 0.12 + 0.33 * i
+        put(SFX, stamp(), T(t_), 0.35, pan=pn)
+        put(SFX, bloop(1300, 420, 0.1, 0.18), T(t_ + 0.06), pan=pn)
+    # 20'si: cüzdan açılır, bomboş, güve uçar
+    put(SFX, key_click(0.6), T(BOS - 0.02))
+    put(SFX, flutter(0.9), T(BOS + 0.05), 0.55, pan=0.3)
+    put(SFX, sad_trombone(), T(BOS + 0.12), 0.32)
+    # "Narı kır, planı kur": geri sarma, paralar döner, mühür
+    d = 0.45
+    t = tt(d)
+    whir = sweep_bp(noise(d), 3500 - 2600 * (t / d), q=3) * np.clip(t / 0.04, 0, 1) * np.clip((d - t) / 0.05, 0, 1)
+    put(SFX, whir, T(PLAN), 0.35)
+    for k in range(6):
+        put(SFX, tick(True, 0.25), T(PLAN + k * 0.075))
+    for i in range(3):
+        put(SFX, clink(), T(PLAN + 0.4 + i * 0.06), 0.3, pan=-0.2 + 0.2 * i)
+    put(SFX, stamp(), T(STAMP), 0.6)
+    put(SFX, pling(1319, 0.1, 0.45), T(STAMP + 0.08))
+    # uygulama kartı, "250"de kalem, Fıstık'ın keyifli mırıltısı
+    put(SFX, stereo_move(whoosh(0.35, 400, 2000, 0.4), 0.0, 0.0), T(HERO - 0.08), 0.16)
+    put(SFX, bloop(500, 1100, 0.07, 0.18), T(HERO + 0.3))
+    put(SFX, chalk(0.38, 0.2), T(D250 - 0.05), pan=0.1)
+    put(SFX, pling(1976, 0.09, 0.35), T(D250 + 0.35), pan=0.1)
+    put(SFX, mrrp(), T(D250 + 0.25), 0.35, pan=0.05)
+    # klip 3: şehir üstünde havai fişekler (seslendirme altında kısık)
+    put(SFX, stereo_move(whoosh(0.4, 250, 1800, 0.5), -0.2, 0.2), T(CITY - 0.05), 0.25)
+    put(AMB, lp(noise(6.3), 380) * 0.15, T(CITY))
+    for j, t_ in enumerate((0.1, 0.75, 1.45, 2.2, 2.95, 3.7, 4.45, 5.2, 5.9)):
+        put(SFX, fw_pop(0.55), T(CITY + t_), 0.3 if t_ < 2.6 else 0.22, pan=(-0.4, 0.4, 0.0, -0.6, 0.6, -0.2, 0.3, -0.4, 0.4)[j])
+    takip_sfx(T, o)
+
+
 CUES = {k[4:]: v for k, v in globals().items() if k.startswith('cue_')}
 
 # ═════════ ANA MÜZİK ═════════

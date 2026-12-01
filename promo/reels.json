@@ -8717,5 +8717,200 @@
         "assets/voice/ortak/takip.mp3"
       ]
     ]
+  },
+  "nar": {
+    "title": "Yılbaşı \"Nar kırmak yetmez\" (TASLAK; Higgsfield klipleri gelene kadar yerlerinde çizim yer tutucular, köşede TASLAK etiketi): kapıda nar ağır çekimde düşüp patlar (klip 1), tek tane kameraya uçar (klip 2), kırmızı pikseller dağılır; piksel Fıstık kapısında narını kırar, cüzdan dolar; ocak montajı: 1 → 10 \"bu seferlik\"ler → 20, cüzdan bomboş, güve uçar; \"Narı kır, planı kur\": takvim geri sarılır, PLAN mührü, uygulamanın gerçek 1 Ocak ekranı (günde yaklaşık 250 TL · 31 gün); havai fişekli şehir (klip 3), Fıstık pervazda; tek soru, takip kartı.",
+    "end": 23.13,
+    "loop": true,
+    "musicGain": 0.45,
+    "noMusicVariant": true,
+    "limiter": true,
+    "musicPlan": [
+      [
+        0,
+        5.9,
+        "masal",
+        {
+          "mode": "minor",
+          "bpm": 132,
+          "gain": 0.7,
+          "bells": false
+        }
+      ],
+      [
+        5.9,
+        12.35,
+        "masal",
+        {
+          "mode": "festive",
+          "bpm": 138
+        }
+      ],
+      [
+        12.35,
+        22.83,
+        "masal",
+        {
+          "mode": "major",
+          "bpm": 144
+        }
+      ],
+      [
+        22.83,
+        23.13,
+        "masal",
+        {
+          "mode": "minor",
+          "bpm": 132,
+          "gain": 0.7,
+          "bells": false
+        }
+      ]
+    ],
+    "music": {
+      "gaps": [
+        [
+          11.42,
+          12.35
+        ]
+      ]
+    },
+    "voiceDuck": {
+      "release": 0.25,
+      "music": 0.22
+    },
+    "captionPixel": true,
+    "captionY": 520,
+    "captionYPlan": [
+      [
+        0,
+        5.9,
+        1330
+      ],
+      [
+        5.9,
+        99,
+        520
+      ]
+    ],
+    "captionMaxWords": 3,
+    "captionUntil": 17.1,
+    "boxes": [
+      [
+        0,
+        2.7,
+        "Nar kırmak<br><b>yetmez</b>",
+        300,
+        {
+          "size": 88,
+          "pulse": true
+        }
+      ],
+      [
+        17.1,
+        19.55,
+        "Bu yıl paranla ilgili<br><b>tek kararın ne?</b>",
+        300,
+        {
+          "size": 80,
+          "pulse": true
+        }
+      ],
+      [
+        17.2,
+        19.55,
+        "Yoruma yaz",
+        600,
+        {
+          "size": 56,
+          "quiet": true
+        }
+      ],
+      [
+        22.83,
+        23.13,
+        "Nar kırmak<br><b>yetmez</b>",
+        300,
+        {
+          "size": 88,
+          "pulse": true,
+          "quiet": true
+        }
+      ]
+    ],
+    "scenes": [
+      [
+        "nar",
+        0,
+        {
+          "imp": 2.55,
+          "c2": 4.9,
+          "px": 5.9,
+          "smash": 6.85,
+          "ber": 7.4,
+          "d1": 7.75,
+          "d10": 8.95,
+          "d20": 10.4,
+          "bos": 11.42,
+          "plan": 12.35,
+          "stamp": 13.3,
+          "hero": 13.55,
+          "d250": 15.95,
+          "city": 17.0,
+          "follow": 19.65,
+          "tapf": 22.1,
+          "dim": 22.58
+        }
+      ],
+      [
+        "nar",
+        22.83,
+        {
+          "wdur": 0.3
+        }
+      ]
+    ],
+    "voiceTempo": 1.2,
+    "voiceFilter": "brand",
+    "voiceFiles": [
+      [
+        0.15,
+        "assets/voice/nar/n1.mp3",
+        "Yılbaşı gecesi kapıda nar kırılır..."
+      ],
+      [
+        2.62,
+        "assets/voice/nar/n2.mp3",
+        "Taneler ne kadar saçılırsa, o kadar bereket!"
+      ],
+      [
+        6.0,
+        "assets/voice/nar/n3.mp3",
+        "Fıstık da narını kırdı: bereket gelsin!"
+      ],
+      [
+        9.75,
+        "assets/voice/nar/n4.mp3",
+        "Ama ocağın 20'sinde cüzdan bomboş!"
+      ],
+      [
+        12.35,
+        "assets/voice/nar/n5.mp3",
+        "Narı kır, planı kur!"
+      ],
+      [
+        13.95,
+        "assets/voice/nar/n6.mp3",
+        "Cep Defteri paranı güne böler: günde 250 lira!"
+      ],
+      [
+        17.15,
+        "assets/voice/nar/n7.mp3"
+      ],
+      [
+        19.65,
+        "assets/voice/ortak/takip.mp3"
+      ]
+    ]
   }
 }
