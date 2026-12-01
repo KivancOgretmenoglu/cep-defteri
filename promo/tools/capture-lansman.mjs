@@ -66,6 +66,12 @@ if (want('ozet') || want('kayit')) {
     await p.waitForTimeout(700);
     await shot(p, 'ozet-kayit');
     console.log('kayit:', await text(p));
+    // kayıttan sonra bildirim kapanır, bakiyeler gizlenir: maskot gizli ajan kılığında
+    await p.locator('.toast button').last().click().catch(() => {});  // × (ilki "Geri al")
+    await p.waitForTimeout(500);
+    await p.locator('button[aria-label="Bakiyeleri gizle"]').first().click();
+    await p.waitForTimeout(900);
+    await shot(p, 'gizli');
   }
 }
 if (want('tema')) {
@@ -74,12 +80,6 @@ if (want('tema')) {
     await shot(p, 'tema-' + who);
     await p.context().close();
   }
-}
-if (want('gizli')) {
-  const p = await page();
-  await p.locator('button[aria-label="Bakiyeleri gizle"]').first().click();
-  await p.waitForTimeout(900);
-  await shot(p, 'gizli');
 }
 await b.close();
 console.log('bitti →', OUT);

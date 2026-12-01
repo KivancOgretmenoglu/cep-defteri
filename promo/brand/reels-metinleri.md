@@ -802,22 +802,23 @@ Hep biftek söyleyen arkadaşına gönder 😄
 
 ---
 
-## 35 · lansman (Cep Defteri Play Store'da: uygulamanın reklamı, gerçek uygulama ekranları, seslendirme: Buğra, döngülü, 24,77 sn)
+## 35 · lansman (Cep Defteri Play Store'da: uygulamanın reklamı, gerçek uygulama ekranları, seslendirme: Buğra, döngülü, 20,23 sn)
 
-**Neden bu video:** Uygulama Play Store'a çıktı; serideki para tuzağı reelslerinden farklı olarak doğrudan uygulamayı tanıtan, kaliteli bir reklam. Yine de reklam gibi açılmıyor: kanca somut bir rakam ("Bugün 250 TL harcayabilirsin"), cevap "bunu sana kedin söylüyor". Ekranlar mockup değil, uygulamanın kendisinden örnek veriyle çekildi (`tools/capture-lansman.mjs`); markanın piksel maskotları, kutu ve altyazı dili, gerçek 3 sn karar anı, kaynaklı araştırma kartı, kapanış sorusu ve ortak takip kartı (altında "Uygulama: link profilde · Android · ücretsiz") korunuyor. Karar anı izleyicinin gerçekten cevaplayabileceği bir soru: ekrandaki altı maskottan hangisi o?
+**Neden bu video:** Uygulama Play Store'a çıktı; serideki para tuzağı reelslerinden farklı olarak doğrudan uygulamayı tanıtan, kaliteli ve eğlenceli bir reklam. Kanca somut bir rakam ("Bugün 250 TL harcayabilirsin"), cevap "bunu sana kedin söylüyor". Ekranlar mockup değil, uygulamanın kendisinden örnek veriyle çekildi (`tools/capture-lansman.mjs`). Markanın piksel maskotları her sahnede bir şey yapar; kutu ve altyazı dili, kapanış sorusu ve ortak takip kartı (altında "Uygulama: link profilde · Android · ücretsiz") korunur.
 
-**Akış:** kanca kartı ve "250 TL" halkası (0–2,4) · kart telefona iner, uygulamadaki Fıstık zıplar, YENİ ÇIKTI (2,4–4,2) · kullanılabilir para satırları sırayla işaretlenir (4,2–8,1) · 3 dokunuşta kayıt: 85 TL, Yemek & kafe, Kaydet; bildirim ve −85 TL (8,1–10,8) · araştırma kartı ve Bilge (10,8–13,9) · altı maskot (13,9–16,05) · karar anı 3·2·1, ışık maskotlar arasında gezer (16,05–19,05) · altı tema art arda · kapanış sorusu (19,2–21,25) · takip kartı (21,3–24,5) · kancaya dönüş.
+**İkinci sürüm (kullanıcı geri bildirimi, 1 Aralık 2026):** "Daha akıcı, daha eğlenceli ve hareketli; bir videoda iki kez soru sormaya ve ortada 3 sn bekletmeye gerek yok." Karar anı ve ikinci soru çıkarıldı, tek soru sonda ("Sen hangisisin?"); araştırma kartının yerine "Hesap yok, reklam yok" ve gizli ajan şakası geldi; müzik kesintisiz (pop, 120 BPM), sessiz geçitte müzik öne çıkar (`musicBoost`); süre 24,77'den 20,23 sn'ye indi. İlk sürüm commit a6077ae'de.
 
-**Seslendirme satırları** (`assets/voice/lansman/l1…l6.mp3`, `l8.mp3`, ortak `assets/voice/ortak/takip.mp3`; ElevenLabs akışı "Cep Defteri · Lansman reklamı seslendirme"; hepsi ilk üretimde voice_check'te UYGUN, 3,18–5,15 dB):
-1. `[energetic]` Bugün iki yüz elli lira harcayabilirsin!
-2. `[playful]` Bunu sana kedin söylüyor.
-3. `[curious]` Yaklaşan ödemeleri, birikimi, borcu düşer; kalanı güne böler. (videoda 1,3 hızla: süre sınırı ve satırın enerjisi için; diğerleri 1,2)
-4. `[excited]` Harcadın mı? Üç dokunuşta yaz!
-5. `[dramatic]` Bir deneyde, ödediğini yazanlar daha az harcamak istedi!
-6. `[curious]` Altı maskot var. Sen hangisisin?
-7. `[playful]` Peki sen ilk neyi yazardın? (altyazısız) + ortak takip satırı
+**Akış:** kanca kartı, Fıstık ritimle zıplar, "250 TL" kırmızı kalemle çizilir (0–2,25) · kart telefona iner, Fıstık dönerek telefona atlayıp uygulamadaki maskotun yerine oturur, YENİ ÇIKTI (2,25–3,95) · satırlar işaretlenir, düşülen tutarlar çip olup kenardan uzanan Bilge (ödemeler), Ceviz (yatırım, birikim) ve Karamel'e (borç) uçar; kalan yeşil, günlük pay yeniden çizilir (3,95–7,7) · 3 dokunuşta kayıt, bildirim ve −85 TL (7,7–9,85) · "HESAP YOK", "REKLAM YOK" damgaları; göz simgesi: bakiyeler gizlenir, gece olur, gizli ajan Fıstık dumanlar içinde telefondan fırlar (9,85–12,7) · altı maskot koşarak geçer, arka plan ve telefon sırayla onların rengine boyanır (12,7–14,5) · kapanış sorusu, altı maskot sırayla zıplar (14,5–16,7) · takip kartı (16,75–19,9) · kancaya dönüş.
 
-Üretilip kullanılmayan: `[excited]` "Hesap yok, reklam yok; her şey telefonunda!" (`l7`, UYGUN; 25 sn sınırına sığmadı, açıklamaya taşındı).
+**Seslendirme satırları** (`assets/voice/lansman/`, ortak `assets/voice/ortak/takip.mp3`; ElevenLabs akışı "Cep Defteri · Lansman reklamı seslendirme"; hepsi ilk üretimde voice_check'te UYGUN, 3,18–5,15 dB):
+1. `[energetic]` Bugün iki yüz elli lira harcayabilirsin! (`l1`)
+2. `[playful]` Bunu sana kedin söylüyor. (`l2`)
+3. `[curious]` Yaklaşan ödemeleri, birikimi, borcu düşer; kalanı güne böler. (`l3`, videoda 1,3 hızla: süre ve satırın enerjisi için; diğerleri 1,2)
+4. `[excited]` Harcadın mı? Üç dokunuşta yaz! (`l4`)
+5. `[excited]` Hesap yok, reklam yok; her şey telefonunda! (`l7`)
+6. `[curious]` Altı maskot var. Sen hangisisin? (`l6`, kapanış sorusu, altyazısız) + ortak takip satırı
+
+Üretilip ikinci sürümde kullanılmayan: `[dramatic]` "Bir deneyde, ödediğini yazanlar daha az harcamak istedi!" (`l5`, araştırma kartıyla birlikte çıktı) ve `[playful]` "Peki sen ilk neyi yazardın?" (`l8`, ikinci soru olduğu için çıktı).
 
 **Açıklama:**
 ```
@@ -825,8 +826,8 @@ Cep Defteri artık Play Store'da! 🐾
 Bugün kaç TL harcayabileceğini kedin söylesin.
 
 Kullanılabilir para; yaklaşan ödemeleri, birikim payını ve arkadaşlara borcunu düşer, kalanı ay sonuna kadar güne böler: "günde yaklaşık 250 TL". Harcayınca 3 dokunuşta yaz: tutar, kategori, kaydet. Maskotun hemen tepki verir, nedenini de söyler.
-Araştırma: ödediği tutarı yazmak zorunda olanlarda geçmiş ödeme, sonraki alışveriş isteğini daha çok düşürüyor (Soman, 2001, Journal of Consumer Research).
-Hesap yok, reklam yok; kayıtların telefonundan çıkmaz. 6 maskot, 6 tema: Fıstık, Bilge, Ceviz, Diken, Karamel, Pamuk.
+Hesap yok, reklam yok; kayıtların telefonundan çıkmaz. Bakiyeni gizlersen maskotun gizli ajana dönüşür 🕶️
+6 maskot, 6 tema: Fıstık, Bilge, Ceviz, Diken, Karamel, Pamuk.
 
 Sen hangisisin? Yoruma yaz 👇
 Android'de ücretsiz 👉 link profilde
@@ -835,4 +836,4 @@ Android'de ücretsiz 👉 link profilde
 #cepdefteri #bütçe #öğrencibütçesi #harçlık #paraipuçları #bütçeuygulaması #android
 ```
 
-**Yayın notu:** Kapak karesi 0,0 sn (büyük kullanılabilir para kartı, "250 TL", Fıstık + "Bugün 250 TL harcayabilirsin"). Profilde eski uzun tanıtımın (`tanitim`) yerine sabitlenmiş gönderi yapılabilir. İlk yorumu sabitle: "Hangi maskot sensin? Bizimki belli: Fıstık 🐾" Profildeki bağlantı Play Store sayfasına gitsin (`…&utm_source=instagram&utm_campaign=profil`). Öne çıkarılacaksa: hedef "Daha fazla web sitesi ziyareti", bağlantı UTM'li Play Store linki (`…&utm_source=instagram&utm_campaign=lansman`), Türkiye 18–24; açıklamadaki "Android'de ücretsiz" iPhone kullanıcılarının boşa tıklamasını azaltır. Müzik ve efektler koddan üretildi, telif sorunu yok. Instagram'da "Yapay zekâ bilgisi" etiketini aç (yapay seslendirme). Uygulamanın arayüzü değişirse ekranlar `node promo/tools/capture-lansman.mjs` ile yeniden çekilip video yeniden üretilir. Yayından önce doğrula: Soman (2001) için ekranda yalnız yön var ("daha az istek / daha çok istek"); makalenin tam metnine bu ortamdan erişilemedi, deney ayrıntıları özetten (Effects of Payment Mechanism on Spending Behavior: The Role of Rehearsal and Immediacy of Payments, *Journal of Consumer Research* 27(4): 460–474).
+**Yayın notu:** Kapak karesi 0,0 sn (büyük kullanılabilir para kartı, "250 TL", Fıstık + "Bugün 250 TL harcayabilirsin"). Profilde eski uzun tanıtımın (`tanitim`) yerine sabitlenmiş gönderi yapılabilir. İlk yorumu sabitle: "Hangi maskot sensin? Bizimki belli: Fıstık 🐾" Profildeki bağlantı Play Store sayfasına gitsin (`…&utm_source=instagram&utm_campaign=profil`). Öne çıkarılacaksa: hedef "Daha fazla web sitesi ziyareti", bağlantı UTM'li Play Store linki (`…&utm_source=instagram&utm_campaign=lansman`), Türkiye 18–24; açıklamadaki "Android'de ücretsiz" iPhone kullanıcılarının boşa tıklamasını azaltır. Müzik ve efektler koddan üretildi, telif sorunu yok. Instagram'da "Yapay zekâ bilgisi" etiketini aç (yapay seslendirme). Uygulamanın arayüzü değişirse ekranlar `node promo/tools/capture-lansman.mjs` ile yeniden çekilip video yeniden üretilir (uygulama `npx vite --port 5173` ile açık olmalı).

@@ -3825,38 +3825,49 @@ def cue_mahkeme(t0, skip=0, o=None):
         put(SFX, key_click(0.4), T(o['dim'])); put(SFX, sub(0.8), T(o['dim'] + 0.02), 0.3)
 
 def cue_lansman(t0, skip=0, o=None):
-    """Lansman reklamı: kanca kartı ve "250 TL" kalem çizgisi, kartın telefona inişi ve YENİ ÇIKTI etiketi, uygulamadaki
-    kedinin mırlaması, satır işaretleri, 3 dokunuşta kayıt (artı, tuşlar, kategori, Kaydet, bildirim), araştırma kartı ve
-    Bilge'nin hu-hu'su, altı maskotun sesleri, gerçek 3 sn sayım ve maskotlar arasında gezen ışık, sıfırda kutlama ve altı
-    tema, kapanış, takip kartı. Takvim lansman.js'teki SCENES.lansman ile aynı (görsel araştırma geçişi sci + 0,5)."""
+    """Lansman reklamı (ikinci sürüm): kanca kartı, "250"de kalem halkası ve ışıltı, Fıstık'ın telefona dönerek atlayışı
+    (kaydıraklı ıslık, mırlama, YENİ ÇIKTI damgası), satır işaretleri ve uçan çiplerin yakalanması (Bilge hu-hu, Ceviz
+    cıvıltı, Karamel hav), 3 dokunuşta kayıt (artı, tuşlar, kategori, Kaydet, bildirim), "HESAP YOK" / "REKLAM YOK"
+    damgaları, göz simgesi ve casus riffi, duman ve ajan Fıstık, altı maskotun koşu geçidi, kapanışta konfeti ve maskot
+    sesleri, takip kartı. Müzik kesintisiz (pop, 120 BPM). Takvim lansman.js'teki SCENES.lansman ile aynı."""
     o = o or {}
     T = at(t0, skip)
     swish = lambda v=0.18: stereo_move(whoosh(0.16, 1800, 5200, 0.5), -0.2, 0.3) * v
-    if 'd250' in o:  # kanca: kart belirir, "250"de kırmızı kalem halkası
+    puff = lambda: lp(noise(0.4), 900) * expd(0.4, 7) * 0.7
+    if 'd250' in o:  # kanca: kart belirir; "250"de kırmızı kalem, Fıstık sıçrar, ışıltı
+        D = o['d250']
         put(SFX, bloop(420, 980, 0.07, 0.18), T(0.03))
-        put(SFX, chalk(0.42, 0.22), T(o['d250'] - 0.05), pan=0.1)
-        put(SFX, pling(1568, 0.09, 0.4), T(o['d250'] + 0.38), pan=0.1)
-    if 'rev' in o:  # kart telefona iner, telefon yükselir; YENİ ÇIKTI etiketi yapışır
-        R = o['rev']
-        put(SFX, stereo_move(whoosh(0.5, 300, 2600, 0.5), 0.2, -0.1), T(R - 0.05), 0.3)
-        put(SFX, ui_tap(0.45), T(R + 0.47))
-        put(SFX, stamp(), T(R + 0.42), 0.28, pan=0.4)
-    if 'kedin' in o:  # uygulamadaki kedi zıplar
-        put(SFX, mrrp(), T(o['kedin'] + 0.02), 0.75, pan=-0.2)
-        put(SFX, pling(1760, 0.08, 0.3), T(o['kedin'] + 0.1), pan=-0.2)
+        put(SFX, chalk(0.42, 0.22), T(D - 0.05), pan=0.1)
+        put(SFX, boing(0.4, 0.2), T(D + 0.25))
+        put(SFX, popper(), T(D + 0.3), 0.32)
+    if 'rev' in o:  # kart telefona iner, telefon yükselir
+        put(SFX, stereo_move(whoosh(0.5, 300, 2600, 0.5), 0.2, -0.1), T(o['rev'] - 0.05), 0.3)
+    if 'kedin' in o:  # Fıstık dönerek telefona atlar, maskotun yerine oturur; YENİ ÇIKTI
+        K = o['kedin']
+        put(SFX, slide_whistle(500, 1700, 0.36), T(K - 0.05), 0.22)
+        put(SFX, mrrp(), T(K + 0.32), 0.75, pan=-0.2)
+        put(SFX, pling(1760, 0.08, 0.3), T(K + 0.36), pan=-0.2)
+        put(SFX, stamp(), T(K + 0.42), 0.22, pan=0.4)
     if 'exp' in o:  # kamera satırlara yaklaşır
-        put(SFX, stereo_move(whoosh(0.4, 500, 2200, 0.5), -0.1, 0.1), T(o['exp'] - 0.02), 0.16)
-    for k, extra in (('pay', ()), ('sav', (0.12,)), ('debt', ())):  # fosforlu kalem
-        if k in o:
-            for d in (0.0,) + extra:
-                put(SFX, swish(), T(o[k] + d))
-                put(SFX, tick(True, 0.18), T(o[k] + d + 0.12))
-    if 'kal' in o:  # kalan: yeşil işaret
-        put(SFX, swish(0.15), T(o['kal']))
-        put(SFX, fm_bell(1319, 0.6, 0.16), T(o['kal'] + 0.1))
+        put(SFX, stereo_move(whoosh(0.4, 500, 2200, 0.5), -0.1, 0.1), T(o['exp'] - 0.05), 0.16)
+    for key, voice_fn, n, pan in (('pay', hoot, 1, 0.5), ('sav', chitter, 2, -0.5), ('debt', woof, 1, 0.5)):
+        if key in o:  # satır işaretlenir, tutar çip olup fırlar, kenardaki maskot yakalar
+            K = o[key]
+            for j in range(n):
+                put(SFX, swish(), T(K + j * 0.15))
+                put(SFX, bloop(760, 420, 0.08, 0.16), T(K + j * 0.15 + 0.02))
+                put(SFX, stereo_move(whoosh(0.4, 900, 2600, 0.4), 0.0, pan), T(K + j * 0.15 + 0.03), 0.12)
+            C = K + 0.42 + (n - 1) * 0.15
+            put(SFX, voice_fn(), T(C), 0.35, pan=pan)
+            put(SFX, pling(1568, 0.08, 0.3), T(C + 0.03), pan=pan)
+    if 'dus' in o:  # kalan: yeşil işaret
+        put(SFX, swish(0.15), T(o['dus']))
+        put(SFX, fm_bell(1319, 0.6, 0.16), T(o['dus'] + 0.1))
     if 'gun' in o:  # "güne böler": günlük pay yeniden çizilir
         put(SFX, chalk(0.3, 0.2), T(o['gun'] + 0.05), pan=0.1)
         put(SFX, pling(1976, 0.09, 0.35), T(o['gun'] + 0.38), pan=0.1)
+    if 'rec' in o:
+        put(SFX, stereo_move(whoosh(0.35, 2200, 500, 0.4), 0.1, -0.1), T(o['rec'] - 0.1), 0.15)
     if 'fab' in o:  # artı → Yeni işlem sayfası kayar
         F = o['fab']
         put(SFX, ui_tap(0.6), T(F))
@@ -3868,56 +3879,42 @@ def cue_lansman(t0, skip=0, o=None):
     if 't2' in o:  # 2: kategori
         put(SFX, ui_tap(0.5), T(o['t2']))
         put(SFX, bloop(620, 1300, 0.06, 0.16), T(o['t2'] + 0.05), pan=-0.3)
-    if 't3' in o:  # 3: Kaydet → sayfa iner, bildirim, tutar düşer
+    if 't3' in o:  # 3: Kaydet → sayfa iner, bildirim, uygulamadaki Fıstık sevinir, tutar düşer
         K = o['t3']
         put(SFX, ui_tap(0.6), T(K))
         put(SFX, bloop(720, 1500, 0.06, 0.16), T(K + 0.05), pan=0.3)
         put(SFX, stereo_move(whoosh(0.3, 1800, 400, 0.4), 0.0, 0.0), T(K + 0.12), 0.18)
         put(SFX, notif_ding(), T(K + 0.32), 0.5)
+        put(SFX, mrrp(), T(K + 0.4), 0.45, pan=-0.3)
         put(SFX, tick(False, 0.2), T(K + 0.45)); put(SFX, tick(False, 0.16), T(K + 0.52))
-    if 'sci' in o:  # araştırma kartı, Bilge, satırlar ve çipler
-        V = o['sci'] + 0.5
-        put(SFX, stereo_move(whoosh(0.45, 1500, 300, 0.4), 0.0, 0.0), T(V), 0.2)  # telefon iner
-        put(SFX, stereo_move(whoosh(0.35, 400, 3000, 0.5), 0.4, -0.2), T(V + 0.05), 0.2)
-        put(SFX, hoot(), T(V + 0.45), 0.4, pan=-0.4)
-    for k, f0 in (('r1', 500), ('r2', 560)):
-        if k in o:
-            put(SFX, bloop(f0, f0 * 2, 0.06, 0.15), T(o[k]), pan=-0.1)
-    if 'az' in o:
-        put(SFX, bloop(700, 1500, 0.06, 0.2), T(o['az'])); put(SFX, pling(1568, 0.08, 0.3), T(o['az'] + 0.06))
-    if 'r2' in o:
-        put(SFX, bloop(420, 820, 0.06, 0.2), T(o['r2'] + 0.15))
-    if 'les' in o:
-        put(SFX, fm_bell(1047, 0.7, 0.14), T(o['les']))
-    if 'mas' in o:  # kart ve Bilge çıkar; altı maskot sırayla çıkar, her biri kendi sesiyle (kısık)
-        put(SFX, stereo_move(whoosh(0.35, 2400, 500, 0.4), 0.1, -0.6), T(o['mas']), 0.18)
-        A = o.get('alti', o['mas'])
-        voices = (mrrp(), hoot(), chitter(), sniff(), woof(), squeak())
-        for i, vx in enumerate(voices):
-            put(SFX, bloop(360 + 60 * i, 900 + 110 * i, 0.06, 0.18), T(A + i * 0.09), pan=-0.5 + 0.5 * (i % 3))
-            put(SFX, vx, T(A + 0.05 + i * 0.09), 0.22, pan=-0.5 + 0.5 * (i % 3))
-    if 'count' in o:  # gerçek 3 saniye: her saniyede bip, aralarda saat tıkı; ışık her 0,5 sn'de bir maskota geçer
-        C, Z = o['count'], o['zero']
-        for j in range(3):
-            put(SFX, pluck(81 if j < 2 else 86, 0.14, 'square', 0.5, cut=4000, v=0.28), T(C + j))
-            put(SFX, tick(j % 2 == 0, 0.2), T(C + j + 0.5), pan=0.2)
+    if 'priv' in o:
+        put(SFX, stereo_move(whoosh(0.35, 500, 2000, 0.4), -0.1, 0.1), T(o['priv'] - 0.05), 0.14)
+    for key, pan in (('st1', -0.15), ('st2', 0.15)):  # damgalar
+        if key in o:
+            put(SFX, stamp(), T(o[key]), 0.7, pan=pan)
+            put(SFX, boom(0.35), T(o[key]), 0.3)
+    if 'eye' in o:  # göz: bakiyeler gizlenir, gece olur, casus riffi
+        E_ = o['eye']
+        put(SFX, ui_tap(0.55), T(E_))
+        put(SFX, stereo_move(whoosh(0.4, 2400, 300, 0.4), 0.3, -0.3), T(E_ - 0.06), 0.18)
+        spy_riff(T(E_ + 0.1), SFX)
+    if 'tel' in o:  # ajan Fıstık dumanlar içinde telefondan fırlar
+        K = o['tel']
+        put(SFX, puff(), T(K), 0.8)
+        put(SFX, popper(), T(K + 0.02), 0.25)
+        put(SFX, slide_whistle(1500, 600, 0.35), T(K + 0.04), 0.18)
+        put(SFX, boing(0.35, 0.2), T(K + 0.4), pan=-0.4)
+    if 'par' in o:  # geçit: altı maskot soldan sağa koşar, her biri bir nota
+        P = o['par']
         for i in range(6):
-            put(SFX, pluck(72 + (0, 2, 4, 7, 9, 12)[i], 0.12, 'tri', 0.5, cut=3000, v=0.1), T(C + i * 0.5 + 0.02), pan=-0.5 + 0.5 * (i % 3))
-        put(SFX, inhale(0.3), T(Z - 0.32), 0.5)
-    if 'zero' in o:  # sıfır: kutlama, maskotlar iki yana uçar, altı tema art arda
-        Z = o['zero']
-        put(SFX, popper(), T(Z), 0.7)
-        put(SFX, boom(0.5), T(Z), 0.35)
-        fanfare(T(Z + 0.05))
-        put(SFX, stereo_move(whoosh(0.4, 800, 3000, 0.5), -0.6, 0.6), T(Z + 0.22), 0.18)
-        for i in range(6):
-            put(SFX, swish(0.12), T(Z + 0.12 + i * 0.13))
-            put(SFX, pluck(76 + (0, 4, 7, 12, 16, 19)[i], 0.08, 'tri', 0.5, cut=4000, v=0.07), T(Z + 0.12 + i * 0.13))
-    if 'cta' in o:  # kapanış: defterli Fıstık, boş Yeni işlem sayfası
-        C = o['cta']
-        put(SFX, boing(0.35, 0.18), T(C + 0.55), pan=-0.4)
-        put(SFX, stereo_move(whoosh(0.3, 400, 1800, 0.4), 0.0, 0.0), T(C + 0.75), 0.18)
-        put(SFX, key_click(0.3), T(C + 1.15))
+            put(SFX, stereo_move(whoosh(0.5, 600, 2800, 0.5), -0.8, 0.8), T(P + i * 0.25 + 0.05), 0.1)
+            put(SFX, pluck(72 + (0, 2, 4, 7, 9, 12)[i], 0.12, 'tri', 0.5, cut=3200, v=0.1), T(P + i * 0.25 + 0.27))
+    if 'clo' in o:  # kapanış: konfeti, altı maskot sırayla çıkar (sesleri kısık; soru seslendirmesi üstte)
+        C = o['clo']
+        put(SFX, popper(), T(C + 0.05), 0.4)
+        for i, vx in enumerate((mrrp(), hoot(), chitter(), sniff(), woof(), squeak())):
+            put(SFX, bloop(360 + 60 * i, 900 + 110 * i, 0.06, 0.14), T(C + i * 0.07), pan=-0.5 + 0.5 * (i % 3))
+            put(SFX, vx, T(C + 0.05 + i * 0.07), 0.14, pan=-0.5 + 0.5 * (i % 3))
     takip_sfx(T, o)
 
 
@@ -4514,6 +4511,13 @@ env = np.abs(sfx).max(1)
 env = lp(env, 8, 1).clip(0, None)
 gain = 1 - 0.45 * np.clip(env / 0.35, 0, 1)  # efekt geldiğinde müzik kısılır
 mus = MUS * gain[:, None] * REEL.get('musicGain', 1.0)
+for _a, _b, _g in REEL.get('musicBoost', []):  # reels.json "musicBoost": [[başla, bitir, kat], ...]: seslendirmesiz bölümde müzik öne çıksın
+    _env = np.ones(N)
+    _i, _j, _r = int(_a * SR), min(int(_b * SR), N), int(0.12 * SR)
+    _env[_i:_j] = _g
+    _env[_i : _i + _r] = np.linspace(1, _g, len(_env[_i : _i + _r]))
+    _env[max(_j - _r, 0) : _j] = np.linspace(_g, 1, len(_env[max(_j - _r, 0) : _j]))
+    mus = mus * _env[:, None]
 mus_wet = np.stack([fftconvolve(mus[:, c], ir[:, c] * 0.5)[:N] for c in range(2)], 1)
 
 

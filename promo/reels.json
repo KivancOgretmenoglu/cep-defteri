@@ -8342,8 +8342,8 @@
     ]
   },
   "lansman": {
-    "title": "Lansman reklamı (Cep Defteri Play Store'da): 'Bugün 250 TL harcayabilirsin' → bunu kedin söylüyor; kullanılabilir para satırları, 3 dokunuşta kayıt, araştırma (Soman 2001), altı maskot ve gerçek 3 sn karar anı (Hangisi sensin?), altı tema, kapanış sorusu, takip kartı. Gerçek uygulama ekranları (assets/ui-lansman).",
-    "end": 24.78,
+    "title": "Lansman reklamı (Cep Defteri Play Store'da), ikinci sürüm: 'Bugün 250 TL harcayabilirsin' → Fıstık telefona atlar; düşülen tutarları Bilge, Ceviz ve Karamel yakalar; 3 dokunuşta kayıt; 'Hesap yok, reklam yok' damgaları ve gizli ajan Fıstık; altı maskotun renk geçidi; tek soru: 'Sen hangisisin?'; takip kartı. Gerçek uygulama ekranları (assets/ui-lansman).",
+    "end": 20.23,
     "loop": true,
     "musicGain": 0.45,
     "noMusicVariant": true,
@@ -8351,44 +8351,18 @@
     "musicPlan": [
       [
         0,
-        4.17,
-        "chip"
-      ],
-      [
-        4.17,
-        13.85,
+        19.93,
         "pop",
         {
-          "bpm": 112
+          "bpm": 120
         }
       ],
       [
-        13.85,
-        19.05,
-        "quiz"
-      ],
-      [
-        19.05,
-        24.48,
-        "pop",
-        {
-          "bpm": 112
-        }
-      ],
-      [
-        24.48,
-        24.78,
+        19.93,
+        20.23,
         "chip"
       ]
     ],
-    "music": {
-      "gaps": [
-        [
-          16.05,
-          19.05
-        ]
-      ]
-    },
     "voiceDuck": {
       "release": 0.25,
       "music": 0.22
@@ -8396,17 +8370,11 @@
     "captionPixel": true,
     "captionY": 590,
     "captionMaxWords": 3,
-    "captionUntil": 19.2,
-    "captionCut": [
-      [
-        16.05,
-        19.05
-      ]
-    ],
+    "captionUntil": 14.5,
     "boxes": [
       [
         0,
-        2.35,
+        2.22,
         "Bugün <b>250 TL</b><br>harcayabilirsin",
         300,
         {
@@ -8415,8 +8383,8 @@
         }
       ],
       [
-        2.38,
-        4.12,
+        2.25,
+        3.92,
         "Bunu sana<br><b>kedin söylüyor</b>",
         300,
         {
@@ -8426,8 +8394,8 @@
         }
       ],
       [
-        4.17,
-        8.06,
+        3.95,
+        7.68,
         "Ödemeler düşülür,<br><b>kalan güne bölünür</b>",
         300,
         {
@@ -8437,8 +8405,8 @@
         }
       ],
       [
-        8.11,
-        10.25,
+        7.72,
+        9.8,
         "<b>3 dokunuş:</b><br>tutar, kategori, kaydet",
         290,
         {
@@ -8448,36 +8416,31 @@
         }
       ],
       [
-        10.3,
-        13.8,
-        "Yazınca<br><b>harcama isteği düşüyor</b>",
+        9.85,
+        12.65,
+        "Hesap yok, reklam yok:<br><b>veriler telefonunda</b>",
         300,
         {
-          "size": 76,
+          "size": 74,
           "pulse": true,
           "quiet": true
         }
       ],
       [
-        13.85,
-        19.0,
-        "6 maskot:<br><b>sen hangisisin?</b>",
+        12.7,
+        14.45,
+        "Her maskotun<br><b>kendi rengi var</b>",
         300,
         {
-          "size": 84,
+          "size": 80,
           "pulse": true,
-          "quiet": true,
-          "dim": [
-            16.05,
-            19.05
-          ],
-          "dimTo": 0.75
+          "quiet": true
         }
       ],
       [
-        19.2,
-        21.25,
-        "Peki sen<br><b>ilk neyi yazardın?</b>",
+        14.5,
+        16.7,
+        "6 maskot:<br><b>sen hangisisin?</b>",
         300,
         {
           "size": 84,
@@ -8485,8 +8448,8 @@
         }
       ],
       [
-        19.3,
-        21.25,
+        14.6,
+        16.7,
         "Yoruma yaz",
         600,
         {
@@ -8495,8 +8458,8 @@
         }
       ],
       [
-        24.48,
-        24.78,
+        19.93,
+        20.23,
         "Bugün <b>250 TL</b><br>harcayabilirsin",
         300,
         {
@@ -8512,38 +8475,35 @@
         0,
         {
           "d250": 0.63,
-          "rev": 2.38,
-          "kedin": 3.03,
-          "exp": 4.17,
-          "pay": 4.66,
-          "sav": 5.4,
-          "debt": 6.07,
-          "kal": 7.0,
-          "gun": 7.3,
-          "rec": 8.11,
-          "fab": 8.3,
-          "t1": 9.02,
-          "t2": 9.4,
-          "t3": 9.69,
-          "sci": 10.3,
-          "r1": 11.3,
-          "az": 12.6,
-          "r2": 12.85,
-          "les": 13.25,
-          "mas": 13.85,
-          "alti": 13.85,
-          "sen": 14.98,
-          "count": 16.05,
-          "zero": 19.05,
-          "cta": 19.2,
-          "follow": 21.3,
-          "tapf": 23.75,
-          "dim": 24.23
+          "rev": 2.25,
+          "kedin": 2.9,
+          "exp": 3.95,
+          "pay": 4.44,
+          "sav": 5.18,
+          "debt": 5.85,
+          "dus": 6.16,
+          "kal": 6.78,
+          "gun": 7.08,
+          "rec": 7.72,
+          "fab": 7.85,
+          "t1": 8.63,
+          "t2": 8.95,
+          "t3": 9.3,
+          "priv": 9.85,
+          "st1": 10.2,
+          "st2": 10.94,
+          "eye": 11.34,
+          "tel": 11.74,
+          "par": 12.7,
+          "clo": 14.5,
+          "follow": 16.75,
+          "tapf": 19.2,
+          "dim": 19.68
         }
       ],
       [
         "lansman",
-        24.48,
+        19.93,
         {
           "wdur": 0.3
         }
@@ -8558,38 +8518,40 @@
         "Bugün 250 lira harcayabilirsin!"
       ],
       [
-        2.38,
+        2.25,
         "assets/voice/lansman/l2.mp3",
         "Bunu sana kedin söylüyor."
       ],
       [
-        4.17,
+        3.95,
         "assets/voice/lansman/l3.mp3",
         "Yaklaşan ödemeleri, birikimi, borcu düşer; kalanı güne böler.",
         1.3
       ],
       [
-        8.11,
+        7.72,
         "assets/voice/lansman/l4.mp3",
         "Harcadın mı? Üç dokunuşta yaz!"
       ],
       [
-        10.3,
-        "assets/voice/lansman/l5.mp3",
-        "Bir deneyde, ödediğini yazanlar daha az harcamak istedi!"
+        9.85,
+        "assets/voice/lansman/l7.mp3",
+        "Hesap yok, reklam yok; her şey telefonunda!"
       ],
       [
-        13.85,
-        "assets/voice/lansman/l6.mp3",
-        "Altı maskot var. Sen hangisisin?"
+        14.5,
+        "assets/voice/lansman/l6.mp3"
       ],
       [
-        19.2,
-        "assets/voice/lansman/l8.mp3"
-      ],
-      [
-        21.3,
+        16.75,
         "assets/voice/ortak/takip.mp3"
+      ]
+    ],
+    "musicBoost": [
+      [
+        12.62,
+        14.5,
+        1.9
       ]
     ]
   }
