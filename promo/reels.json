@@ -8931,7 +8931,7 @@
     ]
   },
   "aile-boyu": {
-    "title": "Aile boyu tuzağı (kavram: miktar zammı / \"büyük paket her zaman ucuzdur\" yanılgısı; market rafı, stokçu sincap Ceviz aile boyunu kapar, Fıstık iki küçüğü; gerçek 3 sn karar anı; iki küçük 49,80 TL, aile boyu 3,10 TL pahalı; araştırma: Yeni Zelanda'da ürünlerin %26'sında büyük paketin birim fiyatı daha yüksek, 2026; çözüm: etiketteki birim fiyat, Türkiye'de yazması zorunlu; Sahne serisi)",
+    "title": "Aile boyu tuzağı (kavram: miktar zammı / \"büyük paket her zaman ucuzdur\" yanılgısı; ikinci sürüm, çekim dizisi: Ceviz aile boyuna atlar (hız çizgileri), çapraz VS ekranı, karar anında yüzlere gidip gelen kamera, iki yazar kasa, Ceviz'e dramatik yakınlaşma, siren ve raf boyunca kayan kamera, etikete dalış, dedektif Ceviz; gerçek 3 sn karar anı; iki küçük 49,80 TL, aile boyu 3,10 TL pahalı; araştırma: Yeni Zelanda'da ürünlerin %26'sında büyük paketin birim fiyatı daha yüksek, 2026; çözüm: etiketteki birim fiyat, Türkiye'de yazması zorunlu; Sahne serisi)",
     "end": 24.98,
     "loop": true,
     "musicGain": 0.45,
@@ -8940,10 +8940,26 @@
     "musicPlan": [
       [
         0,
+        2.95,
+        "pop",
+        {
+          "bpm": 124
+        }
+      ],
+      [
+        2.95,
+        12.45,
+        "thriller",
+        {
+          "bpm": 120
+        }
+      ],
+      [
+        12.45,
         24.68,
         "pop",
         {
-          "bpm": 112
+          "bpm": 124
         }
       ],
       [
@@ -8951,7 +8967,7 @@
         24.98,
         "pop",
         {
-          "bpm": 112
+          "bpm": 124
         }
       ]
     ],
@@ -8960,6 +8976,10 @@
         [
           5.66,
           8.66
+        ],
+        [
+          11.55,
+          12.45
         ]
       ]
     },
@@ -9025,17 +9045,29 @@
         "aile",
         0,
         {
-          "grab": -0.3,
-          "cards": 2.97,
+          "grab": 0.35,
+          "land": 0.6,
+          "puff": 2.25,
+          "whip": 2.95,
+          "taga": 3.57,
+          "tagb": 4.57,
+          "vs": 5.2,
           "count": 5.66,
           "zero": 8.66,
+          "scan1": 8.85,
           "sum": 9.45,
-          "plus": 11.1,
-          "sci": 12.5,
-          "quart": 14.0,
-          "tip": 16.08,
-          "loupe": 17.15,
+          "scana": 10.4,
+          "pricea": 10.59,
+          "plus": 11.12,
+          "drama": 11.6,
+          "sci": 12.45,
+          "siren": 13.43,
+          "quart": 14.03,
+          "tip": 16.03,
+          "calcx": 16.5,
+          "dive": 17.15,
           "birim": 17.75,
+          "law": 18.2,
           "cta": 18.86,
           "follow": 21.5,
           "tapf": 23.95,

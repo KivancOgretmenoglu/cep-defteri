@@ -4136,17 +4136,20 @@ def cue_nar(t0, skip=0, o=None):
 
 
 def cue_aile(t0, skip=0, o=None):
-    """Aile boyu tuzağı (market rafı): floresan vızıltısı, uzak kasa bip'leri ve uğultu; Ceviz aile boyunu kapar (vınlama, pıt,
-    "AİLE BOYU!" çınlaması), seçenek kartları, gerçek 3 sn karar (her saniye bip, aralarda tık, hızlanan kalp; müzik durur),
-    cevap (kasa "çın", toplam, "+3,10 TL" damgası, Ceviz'in yanakları söner), araştırma paneli (dört paket, dördüncüsünde
-    vızıltı), etiket yakın planı (büyüteç vınlaması, iki fosforlu kalem çizgisi), kapanış, takip kartı.
-    Takvim aile.js'teki SCENES.aile ile aynı."""
+    """Aile boyu tuzağı, dinamik sürüm (aile.js'teki çekimlerle aynı takvim): market uğultusu ve floresan; Ceviz'in atlayışı
+    (yükselen vınlama, kapışta çarpma ve parıltı, iniş gümlemesi, sincap cıvıltısı, "ucuzdur"da çan); VS ekranı (kamçı,
+    fiyatlar çarparak, "VS"de gök gürültüsü); gerçek 3 sn karar (her saniye bip, aralarda tık, hızlanan kalp; müzik durur);
+    kasa (okuyucu bip'leri, sayaç, "çın", kırmızı hata bip'i, "+3,10 TL" damgası); dram (yalnız "daaan", müzik susar); siren
+    ve raf boyunca hızlı kayış, "4'te 1"; etikete dalış (hesap makinesine "bonk" ve çarpı, iki fosforlu kalem, kural);
+    kapanışta cıvıltı; takip kartı."""
     o = o or {}
     T = at(t0, skip)
     if 'count' not in o:  # döngü sahnesi: yalnız müzik ve geçiş sesi
         return
-    G, CARDS, C, Z, SUM, PLUS = o['grab'], o['cards'], o['count'], o['zero'], o['sum'], o['plus']
-    SCI, Q, TIP, LP, BR, CTA, F = o['sci'], o['quart'], o['tip'], o['loupe'], o['birim'], o['cta'], o['follow']
+    g = o.get
+    GR, LD, PF, WH, TA, TB, VS = g('grab'), g('land'), g('puff'), g('whip'), g('taga'), g('tagb'), g('vs')
+    C, Z, S1, SUM, SA, PA, PL, DR = g('count'), g('zero'), g('scan1'), g('sum'), g('scana'), g('pricea'), g('plus'), g('drama')
+    SCI, SR_, Q, TIP, CX, DV, BR, LW, CTA, F = g('sci'), g('siren'), g('quart'), g('tip'), g('calcx'), g('dive'), g('birim'), g('law'), g('cta'), g('follow')
 
     def thump(v):  # kalp: alt vuruş + üst katman
         x = np.sin(2 * np.pi * phase(glide(70, 40, 0.18))) * expd(0.18, 16)
@@ -4158,25 +4161,36 @@ def cue_aile(t0, skip=0, o=None):
         d = 0.11
         return np.sin(2 * np.pi * f * tt(d)) * adsr(int(d * SR), 0.003, 0.02, 0.8, 0.02) * 0.5
 
+    def siren_snd(d):  # iki tonlu siren, alçak sesle
+        t = tt(d)
+        f = 760 + 220 * (np.sin(2 * np.pi * 1.6 * t) > 0)
+        x = np.sin(2 * np.pi * phase(lp(f.astype(float), 30))) * 0.5 + 0.25 * np.sin(2 * np.pi * 2 * phase(lp(f.astype(float), 30)))
+        return x * np.clip(t / 0.1, 0, 1) * np.clip((d - t) / 0.2, 0, 1) * 0.35
+
     # market ortamı: floresan vızıltısı, uğultu, uzak kasa bip'leri
     n = int((F + 0.3) * SR)
-    hum = (np.sin(2 * np.pi * 100 * np.arange(n) / SR) * 0.012 + lp(rng.uniform(-1, 1, n), 380) * 0.05)
-    put(AMB, hum, T(0))
+    put(AMB, np.sin(2 * np.pi * 100 * np.arange(n) / SR) * 0.012 + lp(rng.uniform(-1, 1, n), 380) * 0.05, T(0))
     put(AMB, murmur(F + 0.3) * 0.5, T(0))
-    for t_, pn in ((1.1, 0.6), (3.9, -0.5), (12.9, 0.5), (15.5, -0.6), (19.9, 0.4)):
-        put(SFX, scan(), T(t_), 0.12, pan=pn)
-    # Ceviz aile boyunu kapar: vınlama, pıt, "AİLE BOYU!" çınlaması; Fıstık iki küçüğü alır
-    put(SFX, stereo_move(whoosh(0.3, 400, 2200, 0.5), -0.3, -0.1), T(G - 0.02), 0.3)
-    put(SFX, bloop(380, 900, 0.08, 0.3), T(G + 0.3), pan=-0.3)
-    put(SFX, pling(1568, 0.14, 0.5), T(G + 0.33), pan=-0.2)
-    put(SFX, popper(), T(G + 0.34), 0.25, pan=-0.2)
-    put(SFX, bloop(520, 1100, 0.06, 0.2), T(G + 0.42), pan=0.4)
-    put(SFX, bloop(600, 1250, 0.06, 0.2), T(G + 0.5), pan=0.5)
-    # seçenek kartları
-    put(SFX, stereo_move(whoosh(0.32, 300, 2400, 0.5), 0.0, 0.0), T(CARDS - 0.05), 0.3)
-    put(SFX, bloop(420, 980, 0.07, 0.22), T(CARDS + 0.2), pan=-0.4)
-    put(SFX, bloop(500, 1150, 0.07, 0.22), T(CARDS + 0.3), pan=0.4)
-    # gerçek 3 saniye: her saniyede bip, aralarda saat tıkı, hızlanan kalp (aile.js ile aynı takvim), son anda nefes
+    for t_, pn in ((1.3, 0.6), (13.0, 0.5), (15.6, -0.6), (19.9, 0.4)):
+        put(SFX, scan(), T(t_), 0.1, pan=pn)
+    # 1 · atlayış: vınlama, kapış (çarpma, parıltı), iniş, cıvıltı, "ucuzdur" çanı
+    put(SFX, whoosh(0.4, 300, 2600, 0.6), T(0.0), 0.3)
+    put(SFX, slam_hit(1.3), T(GR), 0.45)
+    put(SFX, pling(1568, 0.14, 0.5), T(GR + 0.03), pan=-0.2)
+    put(SFX, popper(), T(GR + 0.05), 0.25, pan=-0.2)
+    put(SFX, lp(kick(1.0), 260), T(LD), 0.8)
+    put(SFX, lp(noise(0.25), 1200) * expd(0.25, 14), T(LD + 0.01), 0.3)
+    put(SFX, chitter(), T(LD + 0.25), 0.4, pan=-0.3)
+    for k, f in enumerate((1047, 1319, 1568)):
+        put(SFX, pling(f, 0.07, 0.4), T(LD + 0.4 + k * 0.07), pan=-0.2 + 0.1 * k)
+    put(SFX, fm_bell(1568, 0.7, 0.14), T(PF + 0.05), pan=-0.2)
+    # 2 · VS: kamçı, fiyatlar çarparak, "VS"de gök gürültüsü
+    put(SFX, stereo_move(whoosh(0.28, 400, 3200, 0.7), 0.7, -0.7), T(WH - 0.03), 0.4)
+    put(SFX, slam_hit(1.0), T(TA), 0.5, pan=-0.4)
+    put(SFX, slam_hit(1.15), T(TB), 0.5, pan=0.4)
+    put(SFX, boom(0.6), T(VS), 0.45)
+    put(SFX, lp(crunch(), 5000), T(VS + 0.02), 0.3)
+    # 3 · gerçek 3 saniye: kalp (aile.js ile aynı takvim), saniye bip'leri, tık, son anda nefes
     k, t_ = 0, C + 0.05
     while t_ < Z - 0.1:
         put(SFX, thump(0.55), T(t_)); put(SFX, thump(0.35), T(t_ + 0.15))
@@ -4186,25 +4200,38 @@ def cue_aile(t0, skip=0, o=None):
         put(SFX, pluck(81 if j < m - 1 else 86, 0.14, 'square', 0.5, cut=4000, v=0.3), T(C + j))
         put(SFX, tick(j % 2 == 0, 0.22), T(C + j + 0.5), pan=0.2)
     put(SFX, inhale(0.3), T(Z - 0.32), 0.5)
-    # cevap: kasa, toplam, "+3,10 TL" damgası, Ceviz'in yanakları söner
-    put(SFX, stamp(), T(Z + 0.02), 0.45)
-    put(SFX, scan(), T(SUM - 0.25), 0.3, pan=0.4); put(SFX, scan(), T(SUM - 0.1), 0.3, pan=0.4)
-    put(SFX, cash_register(), T(SUM), 0.35, pan=0.35)
-    put(SFX, stamp(), T(PLUS), 0.7, pan=-0.35)
-    put(SFX, slide_whistle(900, 260, 0.5), T(PLUS + 0.25), 0.25, pan=-0.3)
-    put(SFX, sad_trombone(), T(PLUS + 0.35), 0.18)
-    # araştırma paneli: dört paket belirir, dördüncüsü vızıldar
-    put(SFX, stereo_move(whoosh(0.32, 300, 2200, 0.5), 0.0, 0.0), T(SCI - 0.08), 0.28)
-    for i in range(4):
-        put(SFX, bloop(420 + 90 * i, 900 + 140 * i, 0.06, 0.18), T(SCI + 0.15 + i * 0.12), pan=-0.45 + 0.3 * i)
-    put(SFX, buzzer(0.3), T(Q), 0.22, pan=0.45)
-    # çözüm: etiketler, büyüteç iner, birim fiyatlar fosforlu kalemle
-    put(SFX, stereo_move(whoosh(0.32, 300, 2200, 0.5), 0.0, 0.0), T(TIP - 0.08), 0.28)
-    put(SFX, stereo_move(whoosh(0.4, 800, 3200, 0.4), 0.6, -0.2), T(LP), 0.22)
-    put(SFX, chalk(0.3, 0.22), T(BR), pan=-0.3); put(SFX, chalk(0.3, 0.22), T(BR + 0.25), pan=0.3)
+    # 4 · kasa: Fıstık'ın iki okutması, sayaç ve "çın"; Ceviz'in okutması, hata bip'i, "+3,10 TL" damgası
+    put(SFX, slam_hit(0.9), T(Z), 0.35)
+    put(SFX, scan(), T(S1), 0.35, pan=0.45); put(SFX, scan(), T(S1 + 0.27), 0.35, pan=0.45)
+    for k in range(5):
+        put(SFX, tick(True, 0.12), T(SUM - 0.25 + k * 0.05), pan=0.45)
+    put(SFX, cash_register(), T(SUM), 0.35, pan=0.4)
+    put(SFX, scan(), T(SA), 0.35, pan=-0.45)
+    put(SFX, buzzer(0.28), T(PA), 0.22, pan=-0.45)
+    put(SFX, stamp(), T(PL), 0.75, pan=-0.3)
+    put(SFX, slide_whistle(900, 260, 0.4), T(PL + 0.15), 0.22, pan=-0.3)
+    # 5 · dram: yalnız "daaan" (müzik susar)
+    st = sting()[int(0.44 * SR):]
+    fade = np.clip((len(st) - np.arange(len(st))) / (0.35 * SR), 0, 1)
+    put(SFX, st[: int((SCI - DR + 0.1) * SR)] * fade[: int((SCI - DR + 0.1) * SR)], T(DR), 0.5)
+    put(SFX, boom(0.45), T(DR), 0.28)
+    # 6 · araştırma: kamçı, siren, raf boyunca hızlı kayış, "4'te 1"
+    put(SFX, stereo_move(whoosh(0.28, 400, 3200, 0.7), 0.7, -0.7), T(SCI - 0.03), 0.4)
+    put(SFX, stereo_move(whoosh(TIP - SCI - 0.2, 150, 900, 0.5), 0.6, -0.6), T(SCI + 0.1), 0.18)
+    put(SFX, siren_snd(TIP - SR_), T(SR_), 0.5)
+    put(SFX, slam_hit(1.1), T(Q), 0.45)
+    # 7 · etikete dalış: hesap makinesine çarpı, dalış, iki fosforlu kalem, kural
+    put(SFX, stereo_move(whoosh(0.3, 3000, 400, 0.6), 0.0, 0.0), T(TIP - 0.05), 0.3)
+    put(SFX, bloop(500, 1100, 0.07, 0.2), T(TIP + 0.15))
+    put(SFX, boing(0.4, 0.3), T(CX), 0.4)
+    put(SFX, buzzer(0.2), T(CX + 0.02), 0.15)
+    put(SFX, whoosh(0.45, 2400, 300, 0.5), T(DV), 0.22)
+    put(SFX, chalk(0.3, 0.22), T(BR), pan=-0.3); put(SFX, chalk(0.3, 0.22), T(BR + 0.22), pan=0.3)
     put(SFX, pling(1976, 0.1, 0.35), T(BR + 0.3), pan=0.3)
-    put(SFX, bloop(500, 1000, 0.07, 0.16), T(BR + 0.42))
-    put(SFX, bloop(460, 980, 0.07, 0.16), T(CTA))
+    put(SFX, slam_hit(1.2), T(LW), 0.25)
+    # 8 · kapanış: dedektif Ceviz cıvıldar
+    put(SFX, stereo_move(whoosh(0.3, 300, 1800, 0.4), -0.2, 0.2), T(CTA - 0.05), 0.2)
+    put(SFX, chitter(), T(CTA + 0.6), 0.3, pan=-0.3)
     takip_sfx(T, o)
 
 
