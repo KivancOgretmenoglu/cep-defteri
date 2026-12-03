@@ -8929,5 +8929,163 @@
         "assets/voice/ortak/takip.mp3"
       ]
     ]
+  },
+  "aile-boyu": {
+    "title": "Aile boyu tuzağı (kavram: miktar zammı / \"büyük paket her zaman ucuzdur\" yanılgısı; market rafı, stokçu sincap Ceviz aile boyunu kapar, Fıstık iki küçüğü; gerçek 3 sn karar anı; iki küçük 49,80 TL, aile boyu 3,10 TL pahalı; araştırma: Yeni Zelanda'da ürünlerin %26'sında büyük paketin birim fiyatı daha yüksek, 2026; çözüm: etiketteki birim fiyat, Türkiye'de yazması zorunlu; Sahne serisi)",
+    "end": 24.98,
+    "loop": true,
+    "musicGain": 0.45,
+    "noMusicVariant": true,
+    "limiter": true,
+    "musicPlan": [
+      [
+        0,
+        24.68,
+        "pop",
+        {
+          "bpm": 112
+        }
+      ],
+      [
+        24.68,
+        24.98,
+        "pop",
+        {
+          "bpm": 112
+        }
+      ]
+    ],
+    "music": {
+      "gaps": [
+        [
+          5.66,
+          8.66
+        ]
+      ]
+    },
+    "voiceDuck": {
+      "release": 0.25,
+      "music": 0.22
+    },
+    "captionPixel": true,
+    "captionY": 590,
+    "captionMaxWords": 3,
+    "captionUntil": 18.86,
+    "captionCut": [
+      [
+        5.66,
+        8.66
+      ]
+    ],
+    "boxes": [
+      [
+        0,
+        2.9,
+        "Aile boyu mu,<br><b>iki küçük mü?</b>",
+        300,
+        {
+          "size": 88,
+          "pulse": true
+        }
+      ],
+      [
+        18.86,
+        21.45,
+        "Hangi üründe<br><b>büyük paket pahalı?</b>",
+        300,
+        {
+          "size": 80,
+          "pulse": true
+        }
+      ],
+      [
+        18.96,
+        21.45,
+        "Yoruma yaz",
+        620,
+        {
+          "size": 56,
+          "quiet": true
+        }
+      ],
+      [
+        24.68,
+        24.98,
+        "Aile boyu mu,<br><b>iki küçük mü?</b>",
+        300,
+        {
+          "size": 88,
+          "pulse": true,
+          "quiet": true
+        }
+      ]
+    ],
+    "scenes": [
+      [
+        "aile",
+        0,
+        {
+          "grab": -0.3,
+          "cards": 2.97,
+          "count": 5.66,
+          "zero": 8.66,
+          "sum": 9.45,
+          "plus": 11.1,
+          "sci": 12.5,
+          "quart": 14.0,
+          "tip": 16.08,
+          "loupe": 17.15,
+          "birim": 17.75,
+          "cta": 18.86,
+          "follow": 21.5,
+          "tapf": 23.95,
+          "dim": 24.43
+        }
+      ],
+      [
+        "aile",
+        24.68,
+        {
+          "wdur": 0.3
+        }
+      ]
+    ],
+    "voiceTempo": 1.2,
+    "voiceFilter": "brand",
+    "voiceFiles": [
+      [
+        0.12,
+        "assets/voice/aile/a1.mp3",
+        "Ceviz'in kuralı: büyük paket her zaman ucuzdur!"
+      ],
+      [
+        2.97,
+        "assets/voice/aile/a2.mp3",
+        "Bir kiloluk aile boyu mu, iki yarım kiloluk mu?"
+      ],
+      [
+        8.7,
+        "assets/voice/aile/a3.mp3",
+        "İki küçük paket 49,80. Aile boyu 3 lira pahalı!"
+      ],
+      [
+        12.5,
+        "assets/voice/aile/a4.mp3",
+        "Bir araştırmada 4 üründen 1'inde büyük paket daha pahalıydı!"
+      ],
+      [
+        16.08,
+        "assets/voice/aile/a5.mp3",
+        "Hesap yapma: etiketteki birim fiyata bak!"
+      ],
+      [
+        18.86,
+        "assets/voice/aile/a6.mp3"
+      ],
+      [
+        21.5,
+        "assets/voice/ortak/takip.mp3"
+      ]
+    ]
   }
 }

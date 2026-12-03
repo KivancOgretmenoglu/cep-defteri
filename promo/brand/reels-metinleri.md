@@ -909,3 +909,37 @@ Cep Defteri Android'de ücretsiz 👉 link profilde
 ```
 
 **Yayın notu:** Kapak karesi 0,0 sn (düşen nar ve "Nar kırmak yetmez"). Kanca kutusu bilerek soru değil: videoda tek soru sonda. Paylaşırken Instagram'da "Yapay zekâ bilgisi" etiketi açılacak (gerçek görüntülü klipler yapay zekâ üretimi). Uygulama ekranı `node promo/tools/capture-lansman.mjs ocak` ile yenilenir (1 Ocak 2027; banka açılışı kullanılabilir para tam 31 × 250 = 7.750 TL olacak şekilde kaydırılır).
+
+---
+
+## 38 · aile-boyu (kavram: miktar zammı / "büyük paket her zaman ucuzdur" yanılgısı, Sahne serisi + karar anı, seslendirme: Buğra, döngülü, 24,97 sn)
+
+**Neden bu video:** Kullanıcı isteği (3 Aralık 2026): "yeni, yaratıcı, insanlara harbiden bir şey katacak" normal reels. Seride işlenmemiş bir tuzak ve her market alışverişinde hemen uygulanan tek bir alışkanlık: raf etiketindeki birim fiyata bakmak. Türkiye'de etikette birim fiyat yazmak Fiyat Etiketi Yönetmeliği'yle zorunlu; yani bilgi herkesin önünde duruyor, kimse bakmıyor. Karakter seçimi: stokçu sincap Ceviz ("büyük paket her zaman ucuzdur").
+
+**Akış:** kanca: market reyonu ("4 · MAKARNA · BAKLİYAT" tabelası), Ceviz elinde 1 kg AİLE BOYU makarna ("AİLE BOYU!" yıldızı), Fıstık elinde iki yarım kiloluk; "Aile boyu mu, iki küçük mü?" (0–2,9) · seçenek kartları: A 1 kg 52,90 TL, B 2 × 500 g 24,90 TL'den (2,97–5,66) · gerçek 3 sn karar anı: "KARAR VER · Hangisi daha ucuz?", müzik durur, saat ve kalp (5,66–8,66) · cevap: "2 tane = 49,80 TL", A'ya "+3,10 TL" damgası, Ceviz'in yanakları söner, ter (8,7–12,45) · araştırma paneli: "Büyük paket daha pahalı: 4'te 1", dördüncü paket kırmızı (12,5–16,0) · çözüm: iki raf etiketi yakın plan, büyüteç alttaki "Birim fiyat" satırına iner: 52,90 TL/kg ve 49,80 TL/kg, "Etikette birim fiyat yazmak zorunlu" (16,08–18,8) · kapanış sorusu, Ceviz artık büyüteçle etiket okuyor (18,86–21,4) · takip kartı · kancaya dönüş.
+
+**Seslendirme satırları** (`assets/voice/aile/a1…a6.mp3`, ortak `assets/voice/ortak/takip.mp3`; ElevenLabs akışı "Cep Defteri · Aile boyu tuzağı seslendirme"; hepsi ilk üretimde UYGUN):
+1. `[energetic]` Ceviz'in kuralı: büyük paket her zaman ucuzdur! (3,91 dB)
+2. `[curious]` Bir kiloluk aile boyu mu, iki yarım kiloluk mu? (4,45 dB)
+3. `[excited]` İki küçük paket kırk dokuz seksen. Aile boyu üç lira pahalı! (3,10 dB)
+4. `[dramatic]` Bir araştırmada dört üründen birinde büyük paket daha pahalıydı! (3,13 dB)
+5. `[playful]` Hesap yapma: etiketteki birim fiyata bak! (3,24 dB)
+6. `[curious]` Sence hangi üründe büyük paket daha pahalı? (3,67 dB, kapanış sorusu, altyazısız) + ortak takip satırı
+
+**Açıklama:**
+```
+Büyük paket her zaman daha ucuz değil 🛒
+Sence hangi üründe büyük paket daha pahalı? Yoruma yaz 👇
+📌 Kaydet; bir dahaki markette etiketin en alt satırına bak.
+
+Ceviz'in kuralı: büyük paket her zaman ucuzdur. 1 kg'lık aile boyu makarna 52,90 TL, yarım kiloluk 24,90 TL. İki küçük paket 49,80 TL tutuyor: aile boyu 3,10 TL daha pahalı. Tutarlar örnek.
+Araştırma: Yeni Zelanda süpermarketlerinde yapılan bir çalışmada ürünlerin yaklaşık dörtte birinde (%26) büyük paketin birim fiyatı küçüğünden yüksekti (Madhura Banerjee, Victoria University of Wellington; Sunday Star-Times, 6 Eylül 2026).
+Çözüm: kafadan hesap yapma; raf etiketindeki "birim fiyat" satırına bak (kilo ya da litre fiyatı). Türkiye'de Fiyat Etiketi Yönetmeliği'ne göre etikette birim fiyat yazmak zorunlu.
+
+Hep aile boyunu alan arkadaşına gönder.
+Market harcamalarını Cep Defteri'ne yaz; ay sonunda hangi reyonda ne bıraktığını gör. Cep Defteri Android'de ücretsiz 👉 link profilde
+
+#market #birimfiyat #tasarruf #öğrencibütçesi #paraipuçları #alışveriş #cepdefteri
+```
+
+**Yayın notu:** Kapak karesi 0,0 sn (reyon tabelası, "Aile boyu mu, iki küçük mü?", Ceviz'in elinde AİLE BOYU, Fıstık'ın elinde iki küçük paket). İlk yorumu sabitle: "Etiketin en altındaki küçük satır: birim fiyat. Sen en son hangi üründe büyük paketi daha pahalı buldun? (Tutarlar örnek.)" Karar anındaki soru izleyicinin kendi seçimi (A mı, B mi?); çağrılar sonda: kapanış sorusu + "Yoruma yaz", ardından ortak takip satırı ve kartı. Yorumlarda gelen ürünleri bir sonraki reelste kullan ("En çok deterjanda yakaladınız" gibi, gerçek yorumlara dayanarak). Önce deneme reelsi olarak paylaşıp ilk 3 sn geçme oranına bak. Araştırma rakamı tek bir öğrenci çalışmasından (yüksek lisans); videoda "bir araştırmada" diye geçiyor, kaynak açıklamada.

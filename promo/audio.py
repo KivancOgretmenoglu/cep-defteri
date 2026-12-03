@@ -4135,6 +4135,79 @@ def cue_nar(t0, skip=0, o=None):
     takip_sfx(T, o)
 
 
+def cue_aile(t0, skip=0, o=None):
+    """Aile boyu tuzağı (market rafı): floresan vızıltısı, uzak kasa bip'leri ve uğultu; Ceviz aile boyunu kapar (vınlama, pıt,
+    "AİLE BOYU!" çınlaması), seçenek kartları, gerçek 3 sn karar (her saniye bip, aralarda tık, hızlanan kalp; müzik durur),
+    cevap (kasa "çın", toplam, "+3,10 TL" damgası, Ceviz'in yanakları söner), araştırma paneli (dört paket, dördüncüsünde
+    vızıltı), etiket yakın planı (büyüteç vınlaması, iki fosforlu kalem çizgisi), kapanış, takip kartı.
+    Takvim aile.js'teki SCENES.aile ile aynı."""
+    o = o or {}
+    T = at(t0, skip)
+    if 'count' not in o:  # döngü sahnesi: yalnız müzik ve geçiş sesi
+        return
+    G, CARDS, C, Z, SUM, PLUS = o['grab'], o['cards'], o['count'], o['zero'], o['sum'], o['plus']
+    SCI, Q, TIP, LP, BR, CTA, F = o['sci'], o['quart'], o['tip'], o['loupe'], o['birim'], o['cta'], o['follow']
+
+    def thump(v):  # kalp: alt vuruş + üst katman
+        x = np.sin(2 * np.pi * phase(glide(70, 40, 0.18))) * expd(0.18, 16)
+        h = np.sin(2 * np.pi * phase(glide(170, 95, 0.1))) * expd(0.1, 30) * 0.45
+        x[: len(h)] += h
+        return x * v
+
+    def scan(f=2350):  # kasa okuyucusunun bip'i
+        d = 0.11
+        return np.sin(2 * np.pi * f * tt(d)) * adsr(int(d * SR), 0.003, 0.02, 0.8, 0.02) * 0.5
+
+    # market ortamı: floresan vızıltısı, uğultu, uzak kasa bip'leri
+    n = int((F + 0.3) * SR)
+    hum = (np.sin(2 * np.pi * 100 * np.arange(n) / SR) * 0.012 + lp(rng.uniform(-1, 1, n), 380) * 0.05)
+    put(AMB, hum, T(0))
+    put(AMB, murmur(F + 0.3) * 0.5, T(0))
+    for t_, pn in ((1.1, 0.6), (3.9, -0.5), (12.9, 0.5), (15.5, -0.6), (19.9, 0.4)):
+        put(SFX, scan(), T(t_), 0.12, pan=pn)
+    # Ceviz aile boyunu kapar: vınlama, pıt, "AİLE BOYU!" çınlaması; Fıstık iki küçüğü alır
+    put(SFX, stereo_move(whoosh(0.3, 400, 2200, 0.5), -0.3, -0.1), T(G - 0.02), 0.3)
+    put(SFX, bloop(380, 900, 0.08, 0.3), T(G + 0.3), pan=-0.3)
+    put(SFX, pling(1568, 0.14, 0.5), T(G + 0.33), pan=-0.2)
+    put(SFX, popper(), T(G + 0.34), 0.25, pan=-0.2)
+    put(SFX, bloop(520, 1100, 0.06, 0.2), T(G + 0.42), pan=0.4)
+    put(SFX, bloop(600, 1250, 0.06, 0.2), T(G + 0.5), pan=0.5)
+    # seçenek kartları
+    put(SFX, stereo_move(whoosh(0.32, 300, 2400, 0.5), 0.0, 0.0), T(CARDS - 0.05), 0.3)
+    put(SFX, bloop(420, 980, 0.07, 0.22), T(CARDS + 0.2), pan=-0.4)
+    put(SFX, bloop(500, 1150, 0.07, 0.22), T(CARDS + 0.3), pan=0.4)
+    # gerçek 3 saniye: her saniyede bip, aralarda saat tıkı, hızlanan kalp (aile.js ile aynı takvim), son anda nefes
+    k, t_ = 0, C + 0.05
+    while t_ < Z - 0.1:
+        put(SFX, thump(0.55), T(t_)); put(SFX, thump(0.35), T(t_ + 0.15))
+        t_ += max(0.42, 0.6 - 0.03 * k); k += 1
+    m = int(round(Z - C))
+    for j in range(m):
+        put(SFX, pluck(81 if j < m - 1 else 86, 0.14, 'square', 0.5, cut=4000, v=0.3), T(C + j))
+        put(SFX, tick(j % 2 == 0, 0.22), T(C + j + 0.5), pan=0.2)
+    put(SFX, inhale(0.3), T(Z - 0.32), 0.5)
+    # cevap: kasa, toplam, "+3,10 TL" damgası, Ceviz'in yanakları söner
+    put(SFX, stamp(), T(Z + 0.02), 0.45)
+    put(SFX, scan(), T(SUM - 0.25), 0.3, pan=0.4); put(SFX, scan(), T(SUM - 0.1), 0.3, pan=0.4)
+    put(SFX, cash_register(), T(SUM), 0.35, pan=0.35)
+    put(SFX, stamp(), T(PLUS), 0.7, pan=-0.35)
+    put(SFX, slide_whistle(900, 260, 0.5), T(PLUS + 0.25), 0.25, pan=-0.3)
+    put(SFX, sad_trombone(), T(PLUS + 0.35), 0.18)
+    # araştırma paneli: dört paket belirir, dördüncüsü vızıldar
+    put(SFX, stereo_move(whoosh(0.32, 300, 2200, 0.5), 0.0, 0.0), T(SCI - 0.08), 0.28)
+    for i in range(4):
+        put(SFX, bloop(420 + 90 * i, 900 + 140 * i, 0.06, 0.18), T(SCI + 0.15 + i * 0.12), pan=-0.45 + 0.3 * i)
+    put(SFX, buzzer(0.3), T(Q), 0.22, pan=0.45)
+    # çözüm: etiketler, büyüteç iner, birim fiyatlar fosforlu kalemle
+    put(SFX, stereo_move(whoosh(0.32, 300, 2200, 0.5), 0.0, 0.0), T(TIP - 0.08), 0.28)
+    put(SFX, stereo_move(whoosh(0.4, 800, 3200, 0.4), 0.6, -0.2), T(LP), 0.22)
+    put(SFX, chalk(0.3, 0.22), T(BR), pan=-0.3); put(SFX, chalk(0.3, 0.22), T(BR + 0.25), pan=0.3)
+    put(SFX, pling(1976, 0.1, 0.35), T(BR + 0.3), pan=0.3)
+    put(SFX, bloop(500, 1000, 0.07, 0.16), T(BR + 0.42))
+    put(SFX, bloop(460, 980, 0.07, 0.16), T(CTA))
+    takip_sfx(T, o)
+
+
 CUES = {k[4:]: v for k, v in globals().items() if k.startswith('cue_')}
 
 # ═════════ ANA MÜZİK ═════════
