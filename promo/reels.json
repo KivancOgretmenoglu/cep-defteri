@@ -8997,6 +8997,13 @@
         8.66
       ]
     ],
+    "captionYPlan": [
+      [
+        8.66,
+        11.6,
+        470
+      ]
+    ],
     "boxes": [
       [
         0,
@@ -9011,7 +9018,7 @@
       [
         18.86,
         21.45,
-        "Hangi üründe<br><b>büyük paket pahalı?</b>",
+        "Başka hangi üründe<br><b>büyük paket pahalı?</b>",
         300,
         {
           "size": 80,

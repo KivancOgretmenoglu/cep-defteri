@@ -1,15 +1,17 @@
 /* Aile boyu tuzağı (aile-boyu, ~25 sn; kavram: miktar zammı / "büyük paket her zaman ucuzdur" yanılgısı). İkinci sürüm:
  * kullanıcı geri bildirimi (3 Aralık 2026) "çok statik, daha dramatik ve dinamik olsun" → sabit tek kamera yerine çekim dizisi.
- *  1 kanca (0–2,95): ilk karede Ceviz havada, raftaki parlayan AİLE BOYU pakete atlıyor (hız çizgileri, eğik kamera); kapar,
- *    iner, alt açıdan kahraman pozu; "ucuzdur"da yanaklar şişer.
+ *  1 kanca (0–2,95): ilk karede Ceviz havada, raftaki parlayan AİLE BOYU pakete atlıyor (hız çizgileri, eğik kamera); tepede
+ *    kapar, paketi iki patisiyle başının üstünde tutarak iner, alt açıdan kahraman pozu; "ucuzdur"da yanaklar şişer.
  *  2 soru (2,95–5,66): kamçı geçiş; çapraz bölünmüş VS ekranı (mavi Ceviz + 1 kg, turuncu Fıstık + 2 × 500 g); fiyatlar ve
  *    "VS" çarparak gelir.
  *  3 karar (5,66–8,66): gerçek 3 sn sayım; kamera her kalp atışında bir Ceviz'e bir Fıstık'a yaklaşır, kırmızı kenar.
  *  4 cevap (8,66–11,6): iki yazar kasa; Fıstık'ınki 24,90 → 49,80 (yeşil), Ceviz'inki 52,90 (kırmızı), "+3,10 TL" damgası.
  *  5 dram (11,6–12,45): Ceviz'in yüzüne ani yakınlaşma, kırmızı ışınlar.
- *  6 araştırma (12,45–16,03): kamera raf boyunca kayar, tepede siren; her dört paketten biri kırmızı "PAHALI!", "4'te 1".
- *  7 ipucu (16,03–18,86): etikete dalış; hesap makinesine çarpı; ışık birim fiyat satırına iner, büyüteç; "yazmak zorunlu".
- *  8 kapanış (18,86–): Ceviz büyüteçle rafı tarar, Fıstık el sallar; kapanış sorusu, ortak takip kartı. Tutarlar örnek.
+ *  6 araştırma (12,45–16,03): kamera raf boyunca kayar, Ceviz paketini göğsüne bastırıp koşar, tepede siren; her dört paketten
+ *    biri kırmızı "PAHALI!", "4'te 1" ve altında kaynak hapı.
+ *  7 ipucu (16,03–18,86): etikete dalış; hesap makinesine çarpı; ışık birim fiyat satırına iner; "yazmak zorunlu".
+ *  8 kapanış (18,86–): Ceviz büyüteci patisinde rafı tarar, Fıstık el sallar; kapanış sorusu, ortak takip kartı (Fıstık
+ *    yeniden el sallar, dokunuşta ikisi zıplar). Tutarlar örnek.
  * Olaylar: grab, land, puff, whip, taga, tagb, vs, count, zero, scan1, sum, scana, pricea, plus, drama, sci, siren, quart,
  * tip, calcx, dive, birim, law, cta, follow, tapf, dim. Ses audio.py'deki cue_aile. */
 function defineAile() {
@@ -50,6 +52,62 @@ function defineAile() {
   const rays = (parent, cx, cy, r, col, z = 1) => el('div', 'abs', parent, { left: px(cx - r), top: px(cy - r), width: px(2 * r), height: px(2 * r), borderRadius: '50%', zIndex: z, pointerEvents: 'none',
     background: `repeating-conic-gradient(from 0deg, ${col} 0 9deg, rgba(0,0,0,0) 9deg 22deg)`, WebkitMaskImage: 'radial-gradient(circle, #000 0 30%, rgba(0,0,0,0) 70%)', maskImage: 'radial-gradient(circle, #000 0 30%, rgba(0,0,0,0) 70%)' });
   const OUTLINE = (w, c) => `${w}px 0 0 ${c}, -${w}px 0 0 ${c}, 0 ${w}px 0 ${c}, 0 -${w}px 0 ${c}, ${w - 2}px ${w - 2}px 0 ${c}, -${w - 2}px ${w - 2}px 0 ${c}, ${w - 2}px -${w - 2}px 0 ${c}, -${w - 2}px -${w - 2}px 0 ${c}`;
+  const FUR = '#A8683A', FURD = '#7E4A26';  // Ceviz'in kol ve pati rengi (sprite'tan)
+  /** Mascot ile aynı kutu ve dönüşüm: içindeki çizim sprite biriminde (32 × 30) gövdeye oturur */
+  const rigBox = (parent, w, z) => {
+    const box = el('div', 'abs', parent, { left: 0, top: 0, width: px(w), height: px((w * 30) / 32), transformOrigin: '50% 100%', zIndex: z, pointerEvents: 'none', display: 'none' });
+    const put = (cx, bottom, { sx = 1, sy = 1, rot = 0 } = {}) => {
+      const st = box.style;
+      st.left = px(cx - w / 2); st.top = px(bottom - (w * 30) / 32); st.transform = `rotate(${rot}deg) scale(${sx}, ${sy})`;
+    };
+    return { box, put, U: w / 32 };
+  };
+  /** Ceviz paketi iki patisiyle tutar (value.js'teki piksel uzuvlar): kollar omuzdan çıkar, patiler paketin kenarını kavrar,
+   *  pati paketin üstünde kalır. mode 'up': başının üstüne kaldırır (kahraman pozu); 'hug': göğsüne bastırıp taşır. */
+  function holdRig(parent, w, mode, z) {
+    const r = rigBox(parent, w, z), U = r.U, up = mode === 'up';
+    // gövdenin orta çizgisi x = 15 (burun, fındık, karın). 'up': paket rafta durduğu boyda (cz1 500 px'te 160 × 224),
+    // alt kenarı kulak hizasının üstünde; 'hug': raftaki paketler boyunda, burnun altından ayak hizasına
+    const PW = up ? 10.2 : 7.6, PH = PW * 1.4;  // paket 10 × 14 hücre
+    const PX = 15 - PW / 2, PY = up ? -0.2 - PH : 16.0;  // 'up': patiler kulakların 5 hücre üstünde
+    const pack = el('div', 'abs', r.box, { left: px(PX * U), top: px(PY * U), width: px(PW * U), height: px(PH * U) });
+    pack.innerHTML = pix(PACK, MAK, (PW * U) / 10);
+    const k = (PW * U) / 160;  // big1'deki "1 KG" yazısının ölçeği
+    if (up) el('div', 'abs it', pack, { left: px(18 * k), right: px(18 * k), top: px(146 * k), textAlign: 'center', fontSize: px(40 * k), color: '#FFFFFF', lineHeight: px(30 * k) }).textContent = '1 KG';
+    // [omuz, dirsek (denetim noktası), pati]: 'up'ta kollar sprite'ın "kollar yukarı" pozundaki yerden (başın solu, kuyruğun
+    // sağı) çıkar, başın ve kuyruğun dışından kavis çizip paketin alt köşelerini kavrar;
+    // 'hug'da kollar paketin iki yanından iner, patiler kırmızı kuşak hizasında yanları kavrar (amblem açık kalır)
+    const arms = up
+      ? [[[6.5, 13.0], [3.0, 6.0], [PX + 0.7, PY + PH - 0.4]], [[27.2, 12.8], [29.5, 5.0], [PX + PW - 0.7, PY + PH - 0.4]]]
+      : [[[9.4, 17.6], [8.4, 21.6], [PX + 0.4, PY + 0.68 * PH]], [[19.6, 17.6], [20.9, 21.6], [PX + PW - 0.4, PY + 0.68 * PH]]];
+    const am = new Map(), pw = new Map();
+    arms.forEach(([S, E, P]) => { limbCurve(am, S, E, P, up ? 1.9 : 2.1, FUR); limbDisk(pw, P[0], P[1], up ? 1.55 : 1.35, FUR); pw.set(Math.floor(P[0]) + ',' + Math.floor(P[1]), FURD); });
+    el('div', 'abs', r.box, { inset: 0 }).innerHTML = limbSVG([{ cells: am }, { cells: pw }]);
+    const c0 = [(PX + PW / 2) * U, (PY + PH / 2) * U];
+    // paketin merkezi (sahne koordinatı; kutunun dönüşümü yok sayılır): parıltı ve yıldız onu izler
+    return { ...r, center: (cx, bottom) => [cx - w / 2 + c0[0], bottom - (w * 30) / 32 + c0[1]] };
+  }
+  /** Dedektif Ceviz'in büyüteci sol patisinde: kol omuzdan çıkar, dirsekten kalkar, pati sapı kavrar; cam tarar gibi kıpırdar.
+   *  Cam ve altın çerçeve tek katman (kontur yalnız dışta); sap çerçevenin üstünden çıkar, pati sapın ucunu kavrar. */
+  function loupeRig(parent, w, z) {
+    const r = rigBox(parent, w, z);
+    const D = [0.65, 0.76], R = 3.5;  // sapın yönü (aşağı-sağ), cam yarıçapı
+    const draw = (dx, dy) => {
+      const C = [2.4 + dx, 8.6 + dy], at = (k) => [C[0] + D[0] * k, C[1] + D[1] * k];
+      const P = at(R + 3.4);
+      const am = new Map(), hd = new Map(), lens = new Map(), pw = new Map();
+      limbCurve(am, [8.8, 17.6], [5.2, 18.8], P, 2.0, FUR);
+      limbCurve(hd, at(R - 0.5), at(R + 1.7), at(R + 3.9), 1.8, '#6B3E22');
+      limbDisk(lens, C[0], C[1], R, (i, j) => {
+        const u = i + 0.5 - C[0], v = j + 0.5 - C[1], d = Math.hypot(u, v);
+        if (d > R - 1.05) return '#E9A93A';  // çerçeve
+        return u + v < -1.6 && d > R - 2.3 ? '#FFFFFF' : '#BFE0F5';  // cam ve parıltı
+      });
+      limbDisk(pw, P[0], P[1], 1.45, FUR); pw.set(Math.floor(P[0]) + ',' + Math.floor(P[1]), FURD);
+      r.box.innerHTML = limbSVG([{ cells: am }, { cells: lens }, { cells: hd }, { cells: pw }]);
+    };
+    return { ...r, draw };
+  }
 
   SCENES.aile = (t0, o = {}) => {
     const ev = (k, d) => o[k] ?? d;
@@ -79,8 +137,9 @@ function defineAile() {
     burst1.innerHTML = 'AİLE<br>BOYU!';
     const cz1 = new Mascot(w1, { who: 'ceviz', w: 500 });
     cz1.root.style.zIndex = 5;
-    const dust = new Burst(w1, { n: 12, t0: LAND, ox: 330, oy: 1650, colors: ['#FFFFFF', '#DDE4E8', '#C2CBD0'], speed: 420, grav: 500, life: 0.6, size: [14, 24], upBias: 0.25 });
-    const spark1 = new Burst(w1, { n: 16, t0: GRAB, ox: 420, oy: 980, colors: [GOLD, '#FFFFFF', RED], speed: 620, grav: 700, life: 0.75, size: [12, 20], upBias: 0.4 });
+    const lift1 = holdRig(w1, 500, 'up', 6);  // kaptıktan sonra paket iki patisinde, başının üstünde
+    const dust = new Burst(w1, { n: 12, t0: LAND, ox: 400, oy: 1650, colors: ['#FFFFFF', '#DDE4E8', '#C2CBD0'], speed: 420, grav: 500, life: 0.6, size: [14, 24], upBias: 0.25 });
+    const spark1 = new Burst(w1, { n: 16, t0: GRAB, ox: 420, oy: 935, colors: [GOLD, '#FFFFFF', RED], speed: 620, grav: 700, life: 0.75, size: [12, 20], upBias: 0.4 });
     [dust, spark1].forEach((b) => b.ps.forEach((p) => (p.e.style.zIndex = 8)));
     const flash1 = el('div', 'abs', S1, { inset: 0, background: '#FFFFFF', opacity: 0, zIndex: 9, pointerEvents: 'none' });
 
@@ -100,9 +159,9 @@ function defineAile() {
       return e;
     };
     const tagA = tag('52,90 TL', '1 kg AİLE BOYU', BLUE), tagB = tag('24,90 TL', 'tanesi · 2 tane', '#C2611A');
-    const vs = el('div', 'abs it', S2, { left: '400px', top: '900px', width: '300px', textAlign: 'center', fontSize: '230px', lineHeight: '200px', color: GOLD, display: 'none', zIndex: 7, transformOrigin: '50% 50%', textShadow: `${OUTLINE(8, INK)}, 14px 16px 0 ${RED}` });
+    const vs = el('div', 'abs it', S2, { left: '400px', top: '1010px', width: '300px', textAlign: 'center', fontSize: '230px', lineHeight: '200px', color: GOLD, display: 'none', zIndex: 7, transformOrigin: '50% 50%', textShadow: `${OUTLINE(8, INK)}, 14px 16px 0 ${RED}` });
     vs.textContent = 'VS';
-    const bolts = [[-1, 330, 800], [1, 700, 1150]].map(([d, x, y]) => el('div', 'abs', S2, { left: px(x), top: px(y), width: '90px', height: '170px', background: GOLD, clipPath: 'polygon(40% 0, 100% 0, 62% 42%, 92% 42%, 18% 100%, 40% 54%, 6% 54%)', display: 'none', zIndex: 6, transform: `scaleX(${d})` }));
+    const bolts = [[-1, 110, 960], [1, 700, 1150]].map(([d, x, y]) => el('div', 'abs', S2, { left: px(x), top: px(y), width: '90px', height: '170px', background: GOLD, clipPath: 'polygon(40% 0, 100% 0, 62% 42%, 92% 42%, 18% 100%, 40% 54%, 6% 54%)', display: 'none', zIndex: 5, transform: `scaleX(${d})` }));
     const sweatV = [0, 1].map(() => pixEl(S2, SWEAT, SWEAT_C, 12, { left: 0, top: 0, display: 'none', zIndex: 8 }));
     const vign = el('div', 'abs', S2, { inset: 0, background: 'radial-gradient(ellipse at 50% 55%, rgba(0,0,0,0) 45%, rgba(224,74,58,.75) 100%)', opacity: 0, zIndex: 9, pointerEvents: 'none' });
     const cdg = el('div', 'abs', S2, { left: 0, right: 0, top: '540px', display: 'none', justifyContent: 'center', alignItems: 'center', zIndex: 10 });
@@ -158,16 +217,18 @@ function defineAile() {
     const pTags = redPacks.map(({ x, row }) => { const t = el('div', 'abs it', w6, { left: px(x - 80), top: px(SHELF[row] - 210), padding: '0 12px 4px', background: RED, border: `4px solid ${INK}`, borderRadius: '10px', color: '#FFFFFF', fontSize: '40px', display: 'none', transform: 'rotate(-6deg)', zIndex: 3 }); t.textContent = 'PAHALI!'; return t; });
     const czR = new Mascot(S6, { who: 'ceviz', w: 440 });
     czR.root.style.zIndex = 4;
-    const bigR = pixEl(S6, PACK, MAK, 11, { left: 0, top: 0, zIndex: 5 });
+    const carry6 = holdRig(S6, 440, 'hug', 5);  // paket göğsünde, iki patisiyle sarılmış
+    show(carry6.box, true);
     const siren = el('div', 'abs', S6, { left: '480px', top: '150px', width: '120px', height: '92px', zIndex: 6 });
     el('div', 'abs', siren, { left: '10px', top: '0px', width: '100px', height: '74px', borderRadius: '50px 50px 8px 8px', background: RED, border: `6px solid ${INK}`, boxSizing: 'border-box' });
     el('div', 'abs', siren, { left: '0', top: '70px', width: '120px', height: '22px', borderRadius: '6px', background: INK });
     const beam = el('div', 'abs', S6, { left: '-460px', top: '-800px', width: '2000px', height: '2000px', borderRadius: '50%', zIndex: 5, pointerEvents: 'none', display: 'none',
       background: 'conic-gradient(from 0deg, rgba(255,60,40,.38) 0 24deg, rgba(255,60,40,0) 24deg 180deg, rgba(255,60,40,.38) 180deg 204deg, rgba(255,60,40,0) 204deg 360deg)', mixBlendMode: 'multiply' });
-    const quart = el('div', 'abs it', S6, { left: 0, right: 0, top: '300px', textAlign: 'center', fontSize: '230px', lineHeight: '210px', color: '#FFFFFF', display: 'none', zIndex: 7, transformOrigin: '50% 50%', textShadow: `${OUTLINE(8, INK)}, 14px 16px 0 ${RED}` });
+    const quart = el('div', 'abs it', S6, { left: 0, right: 0, top: '280px', textAlign: 'center', fontSize: '200px', lineHeight: '180px', color: '#FFFFFF', display: 'none', zIndex: 7, transformOrigin: '50% 50%', textShadow: `${OUTLINE(8, INK)}, 14px 16px 0 ${RED}` });
     quart.innerHTML = `4'te <span style="color:${RED}">1</span>`;
-    const src6 = el('div', 'abs', S6, { left: 0, right: 0, top: '1490px', textAlign: 'center', fontSize: '30px', fontWeight: 800, color: '#FFFFFF', textShadow: `0 3px 0 ${INK}, 0 0 8px rgba(0,0,0,.6)`, zIndex: 7, display: 'none' });
-    src6.textContent = 'Kaynak: Yeni Zelanda süpermarketleri, 2026 · ürünlerin %26\'sı';
+    // kaynak: "4'te 1"in hemen altında, koyu hap üstünde iki satır (altyazı y 590'dan önce biter)
+    const src6 = el('div', 'abs', S6, { left: '60px', right: '60px', top: '474px', padding: '8px 0 10px', borderRadius: '16px', background: 'rgba(20,26,40,.88)', textAlign: 'center', fontSize: '33px', lineHeight: '40px', fontWeight: 800, color: '#FFFFFF', whiteSpace: 'nowrap', zIndex: 7, display: 'none' });
+    src6.innerHTML = `Kaynak: Banerjee 2026 · Victoria University of Wellington<br><span style="color:${GOLD}">Yeni Zelanda süpermarketleri · ürünlerin %26'sı</span>`;
 
     // ═══ 7 · ipucu: etikete dalış ═══
     const S7 = shot('#2A3348');
@@ -188,10 +249,7 @@ function defineAile() {
     const calcX = el('div', 'abs it', S7, { left: '400px', top: '1380px', width: '280px', height: '280px', textAlign: 'center', fontSize: '300px', lineHeight: '280px', color: RED, display: 'none', zIndex: 6, textShadow: `6px 6px 0 ${INK}` });
     calcX.textContent = '✕';
     const dimL = el('div', 'abs', S7, { inset: 0, zIndex: 4, pointerEvents: 'none', opacity: 0, background: 'rgba(10,14,28,.62)', clipPath: 'polygon(0 0, 1080px 0, 1080px 1920px, 0 1920px, 0 1350px, 1066px 1350px, 1066px 1180px, 14px 1180px, 14px 1350px, 0 1350px)' });  // birim fiyat şeridi açık kalır
-    const loupe7 = el('div', 'abs', S7, { left: 0, top: 0, width: '230px', height: '230px', display: 'none', zIndex: 6 });
-    el('div', 'abs', loupe7, { left: 0, top: 0, width: '190px', height: '190px', borderRadius: '50%', border: `18px solid ${INK}`, boxSizing: 'border-box', background: 'rgba(190,230,255,.3)' });
-    el('div', 'abs', loupe7, { left: '156px', top: '146px', width: '34px', height: '110px', borderRadius: '12px', background: '#6B3E22', transform: 'rotate(-45deg)', transformOrigin: '50% 0' });
-    const law = el('div', 'abs', S7, { left: '90px', right: '90px', top: '1480px', textAlign: 'center', padding: '14px 18px', borderRadius: '18px', background: GOLD, border: `6px solid ${INK}`, color: INK, fontSize: '42px', fontWeight: 800, zIndex: 7, display: 'none', transformOrigin: '50% 50%' });
+    const law = el('div', 'abs', S7, { left: '90px', right: '90px', top: '1385px', textAlign: 'center', padding: '14px 18px', borderRadius: '18px', background: GOLD, border: `6px solid ${INK}`, color: INK, fontSize: '42px', fontWeight: 800, zIndex: 7, display: 'none', transformOrigin: '50% 50%' });
     law.textContent = 'Etikette birim fiyat yazmak zorunlu';
 
     // ═══ 8 · kapanış: dedektif Ceviz ═══
@@ -201,9 +259,8 @@ function defineAile() {
     [[60, 0], [175, 1], [690, 2], [800, 3], [910, 4]].forEach(([x, ci]) => pixEl(w8, PACK, DECOR[ci], 9, { left: px(x), top: px(SHELF[0] - 126) }));
     [[60, 2], [165, 3], [430, 0], [560, 4], [700, 0], [810, 1], [920, 2]].forEach(([x, ci]) => pixEl(w8, PACK, DECOR[ci], 9, { left: px(x), top: px(SHELF[1] - 126) }));
     const cz8 = new Mascot(w8, { who: 'ceviz', w: 470 }), fs8 = new Mascot(w8, { who: 'fistik', w: 440 });
-    const loupe8 = el('div', 'abs', w8, { left: 0, top: 0, width: '130px', height: '130px', zIndex: 8 });
-    el('div', 'abs', loupe8, { left: 0, top: 0, width: '104px', height: '104px', borderRadius: '50%', border: `12px solid ${INK}`, boxSizing: 'border-box', background: 'rgba(190,230,255,.45)' });
-    el('div', 'abs', loupe8, { left: '84px', top: '80px', width: '22px', height: '66px', borderRadius: '8px', background: '#6B3E22', transform: 'rotate(-45deg)', transformOrigin: '50% 0' });
+    const loupe8 = loupeRig(w8, 470, 8);  // büyüteç Ceviz'in sol patisinde
+    show(loupe8.box, true);
 
     // ═══ katmanlar üstü: geçiş flaşı, karartma, takip kartı ═══
     const flashG = el('div', 'abs', s.root, { inset: 0, background: '#FFFFFF', opacity: 0, zIndex: 19, pointerEvents: 'none' });
@@ -227,20 +284,24 @@ function defineAile() {
         const wk = whip(WHIP);
         S1.style.transform = `translateX(${-1080 * wk}px)`; S1.style.filter = wk > 0 && wk < 1 ? `blur(${8 * Math.sin(Math.PI * wk)}px)` : 'none';
         const jumpK = clamp(lt / GRAB), fallK = prog(lt, GRAB, LAND - GRAB), air = lt < LAND;
-        const yAir = lt < GRAB ? lerp(1360, 1190, E.out(jumpK)) : lerp(1190, 1650, fallK ** 2);
+        // tepe (GRAB) anında başın üstündeki paket raftaki paketle aynı yerde ve boyda: kapış kesintisiz
+        const yAir = lt < GRAB ? lerp(1590, 1406, E.out(jumpK)) : lerp(1406, 1650, fallK ** 2);
         const squash = lt >= LAND && lt < LAND + 0.25 ? 1 - 0.18 * Math.sin(Math.PI * prog(lt, LAND, 0.25)) : 1;
         const puff = lt >= PUFF && lt < PUFF + 0.6 ? 1 + 0.08 * Math.sin(Math.PI * prog(lt, PUFF, 0.6)) : 1;
-        const cx = lt < GRAB ? lerp(300, 380, jumpK) : lerp(380, 330, fallK);
-        cz1.set(air ? 'celebrate' : 'happy', 'up', air ? 'wide' : lt >= PUFF ? 'happy' : 'mood');
-        cz1.put(cx, air ? yAir : 1650, { sx: (2 - squash) * puff, sy: squash * puff, rot: air ? -8 + 10 * fallK : 0 });
-        const held = lt >= GRAB;
-        const packX = held ? cx - 80 : 340, packY = held ? (air ? yAir : 1650) - 470 * squash - 224 : SHELF[0] - 224;
-        big1.style.transform = `translate(${packX}px,${packY + (held ? Math.sin(lt * 5) * 5 : 0)}px) rotate(${held ? Math.sin(lt * 3) * 4 : 0}deg)`;
-        glow1.style.transform = `translate(${packX - 340}px,${packY - (SHELF[0] - 224)}px) rotate(${lt * 40}deg)`;
+        const cx = lt < GRAB ? lerp(330, 435, E.out(jumpK)) : lerp(435, 400, fallK);
+        const held = lt >= GRAB;  // kaparken flaş: raftaki paket patilerdeki pakete geçer
+        const cy = air ? yAir : 1650, tf = { sx: (2 - squash) * puff, sy: squash * puff, rot: air ? (lt < GRAB ? -8 * (1 - E.out(jumpK)) : 5 * Math.sin(Math.PI * fallK)) : 0 };
+        cz1.set(air && !held ? 'celebrate' : 'happy', held ? null : 'up', air ? 'wide' : lt >= PUFF ? 'happy' : 'mood');  // celebrate pozunda kollar sprite'ta: tutarken kolsuz poz + çizili kollar
+        cz1.put(cx, cy, tf);
+        show(big1, !held); show(lift1.box, held);
+        if (held) lift1.put(cx, cy, tf);
+        big1.style.transform = `translate(340px,${SHELF[0] - 224}px)`;
+        const [pcx, pcy] = held ? lift1.center(cx, cy) : [420, SHELF[0] - 112];
+        glow1.style.transform = `translate(${pcx - 420}px,${pcy - (SHELF[0] - 112)}px) rotate(${lt * 40}deg)`;
         glow1.style.opacity = held ? 0.55 + 0.2 * Math.sin(lt * 6) : 1;
         const bq = E.back(prog(lt, GRAB + 0.05, 0.3));
         show(burst1, lt >= GRAB + 0.05, 'flex');
-        burst1.style.transform = `translate(${packX + 130}px,${packY - 60}px) rotate(${10 + Math.sin(lt * 3) * 6}deg) scale(${bq})`;
+        burst1.style.transform = `translate(${pcx + 50}px,${pcy - 172}px) rotate(${10 + Math.sin(lt * 3) * 6}deg) scale(${bq})`;
         sl1.style.opacity = lt < LAND ? 1 : Math.max(0, 1 - (lt - LAND) / 0.3);
         sl1.style.transform = `rotate(${lt * 30}deg)`;
         const camZ = lt < LAND ? 1.18 - 0.05 * jumpK : lerp(1.13, 1.3, E.inOut(prog(lt, LAND, WHIP - LAND)));
@@ -359,11 +420,11 @@ function defineAile() {
         const qq = prog(lt, QUART, 0.25);
         show(quart, lt >= QUART);
         quart.style.transform = `scale(${lerp(3, 1, E.out(qq)) * (1 + 0.03 * Math.sin(lt * 8))}) rotate(-4deg)`; quart.style.opacity = clamp(qq * 4);
-        show(src6, lt >= QUART + 0.3);
+        show(src6, lt >= SCI + 0.5);
         const run = hop(lt, 0.32, 26);  // Ceviz paketiyle koşar, kırmızı paketlere bakar
         czR.set(lt >= QUART ? 'thoughtful' : 'curious', null, 'wide');
         czR.put(300, 1720 - run.y, { sx: run.sx, sy: run.sy });
-        bigR.style.transform = `translate(420px,${1720 - 300 - run.y}px) rotate(${Math.sin(lt * 12) * 8}deg)`;
+        carry6.put(300, 1720 - run.y, { sx: run.sx, sy: run.sy });
       }
 
       // ═══ 7 · ipucu ═══
@@ -383,11 +444,8 @@ function defineAile() {
           u.style.background = h > 0 ? `rgba(255,216,74,${h})` : 'transparent';
           u.style.boxShadow = h > 0 ? `0 0 0 ${Math.round(6 * h)}px ${i ? GREEN : RED}, 0 0 ${Math.round(40 * h)}px rgba(255,216,74,.9)` : 'none';
         });
-        const lk = E.inOut(prog(lt, BIRIM - 0.1, 0.55));
-        show(loupe7, lt >= BIRIM - 0.1);
-        loupe7.style.transform = `translate(${lerp(-200, lerp(170, 690, E.inOut(prog(lt, BIRIM + 0.3, 0.4))), lk)}px,${1150 + Math.sin(lt * 4) * 8}px)`;
         const lq = prog(lt, LAW, 0.25);
-        show(law, lt >= LAW); law.style.transform = `scale(${lerp(1.8, 1, E.out(lq))}) rotate(-2deg)`; law.style.opacity = clamp(lq * 4);
+        show(law, lt >= LAW); law.style.transform = `scale(${lerp(1.8, 1, E.out(lq))}) rotate(-1.5deg)`; law.style.opacity = clamp(lq * 4);
       }
 
       // ═══ 8 · kapanış ═══
@@ -395,18 +453,23 @@ function defineAile() {
       show(S8, on8);
       if (on8) {
         S8.style.opacity = E.inOut(prog(lt, CTA, 0.25));
-        w8.style.transform = `scale(${1.08 - 0.06 * E.inOut(prog(lt, CTA, 2.5))}) translateX(${Math.sin(lt * 0.8) * 10}px)`;
+        // takip kartı açıkken kamera yavaşça içeri iter (kart sabit kalırken sahne akar)
+        w8.style.transform = `scale(${1.08 - 0.06 * E.inOut(prog(lt, CTA, 2.5)) + 0.07 * E.inOut(prog(lt, FOLLOW, DIM - FOLLOW))}) translateX(${Math.sin(lt * 0.8) * 10}px)`;
         const walk = prog(lt, CTA + 0.2, 2.2);
         const step = hop(lt, 0.4, walk > 0 && walk < 1 ? 14 : 0);
         const cx = lerp(220, 470, E.inOut(walk));
-        cz8.set('curious', null, blink(lt, 0.3));
-        cz8.put(cx, 1650 - step.y, { sx: step.sx, sy: step.sy });
-        loupe8.style.transform = `translate(${cx + 60}px,${SHELF[1] - 40 + Math.sin(lt * 3) * 10}px)`;
-        fs8.set('happy', lt < CTA + 1.6 ? (Math.floor(lt / 0.3) % 2 ? 'wave' : 'wave2') : null, blink(lt, 0.1));
-        fs8.put(820, 1650, { flip: true });
+        // takip kartı açıkken sahne durmasın: Fıstık yeniden el sallar, dokunuşta ikisi de sevinçle zıplar
+        const cheer = lt >= TAPF + 0.1, jC = cheer ? hop(lt - TAPF - 0.1, 0.42, 34) : null;
+        cz8.set(cheer ? 'happy' : 'curious', null, cheer ? 'happy' : blink(lt, 0.3));
+        cz8.put(cx, 1650 - (jC ? jC.y : step.y), jC ? { sx: jC.sx, sy: jC.sy } : { sx: step.sx, sy: step.sy });
+        loupe8.draw(Math.round(Math.sin(lt * 2.6) * 2) / 2, Math.round(Math.cos(lt * 1.9) * 2) / 2);
+        loupe8.put(cx, 1650 - (jC ? jC.y : step.y), jC ? { sx: jC.sx, sy: jC.sy } : { sx: step.sx, sy: step.sy });
+        const waving = lt < CTA + 1.6 || (lt >= FOLLOW + 0.25 && lt < TAPF + 0.35), jF = lt >= TAPF ? hop(lt - TAPF, 0.42, 38) : null;
+        fs8.set(jF ? 'celebrate' : 'happy', waving ? (Math.floor(lt / 0.3) % 2 ? 'wave' : 'wave2') : jF ? 'up' : null, blink(lt, 0.1));
+        fs8.put(820, 1650 - (jF ? jF.y : 0), { flip: true, sx: jF ? jF.sx : 1, sy: jF ? jF.sy : 1 });
       }
 
-      scrim.style.opacity = 0.9 * E.inOut(prog(lt, FOLLOW - 0.1, 0.3));
+      scrim.style.opacity = 0.7 * E.inOut(prog(lt, FOLLOW - 0.1, 0.3));
       dark.style.opacity = 0.75 * E.inOut(prog(lt, DIM, 0.4));
       fc.update(lt);
     };
