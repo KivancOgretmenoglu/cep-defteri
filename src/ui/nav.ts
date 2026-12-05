@@ -26,7 +26,9 @@ export type SheetState =
   | { kind: 'account'; accountId?: ID; kindPreset?: 'investment' | 'person' }
   | { kind: 'plan'; planId?: ID; preset?: 'expense' | 'income' | 'transfer' }
   | { kind: 'valuation'; accountId: ID }
-  | { kind: 'goal'; goalId?: ID; accountId?: ID }
+  | { kind: 'goal'; goalId?: ID; accountId?: ID; kumbara?: boolean }
+  | { kind: 'kumbara'; goalId: ID; mode: 'put' | 'take' }
+  | { kind: 'import' }
   | { kind: 'category'; categoryId?: ID; catKind?: 'expense' | 'income' }
   | { kind: 'budget' }
   | { kind: 'floor' }

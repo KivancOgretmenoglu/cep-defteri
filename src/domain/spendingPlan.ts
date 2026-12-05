@@ -11,9 +11,11 @@
  * Planlı giderler (kira vb.) vade gününde (gerçekleştiyse işlem gününde) BASAMAK olur; bütçe temposu
  * (ledger.budgetStatus) da planlı ödemeleri esnek bütçeden ayırır, yani "bütçe = planlı + esnek".
  *
+ * Dönem, Bütçe sekmesiyle aynıdır (ledger.currentPeriod: ayın 1'i ya da maaş günü); takip dönemin ortasında
+ * başladıysa da çizgi dönem başından başlar, öncesi kayıtsız (0) görünür.
+ *
  * Harcama hakkı:
- *  1. Aylık bütçe varsa → bütçe (planlı ödemeler dahil; budgetStatus ile aynı). Takip ayın ortasında
- *     başladıysa esnek pay, ayın kapsanan günlerine oranlanır.
+ *  1. Aylık bütçe varsa → bütçe (planlı ödemeler dahil; periodBudget ile aynı).
  *  2. Yoksa ay sonu tabanı (settings.monthEndFloor) varsa →
  *     dönem başı günlük bakiye + dönemdeki beklenen gelirler − planlı yatırım aktarımları − taban (≥ 0).
  *     (Dönem içinde açılan günlük hesapların açılış bakiyesi de başlangıca eklenir.)
@@ -21,7 +23,7 @@
  */
 import type { Data } from './types';
 import type { Money } from './money';
-import { addDays, daysInMonth, diffDays, minDate, monthOf, type ISODate } from './dates';
+import { addDays, diffDays, minDate, type ISODate } from './dates';
 import { accountIndex, balanceSeries, isDaily, occurrences, planIsInflow, planIsOutflow } from './ledger';
 import { planPeriod } from './planLine';
 
@@ -93,12 +95,9 @@ export function spendingPlan(data: Data, today: ISODate): SpendingPlan | null {
   const floor = data.settings.monthEndFloor ?? null;
   let source: SpendingPlan['source'] = null;
   let allowance = 0;
-  // Esnek payın tam dönemdeki gün sayısı (ay ortasında başlayan takipte oranlama için).
-  let fullDays = n;
   if (B !== null && B > 0) {
     source = 'budget';
     allowance = B;
-    if (data.settings.periodMode !== 'days30') fullDays = daysInMonth(monthOf(to));
   } else if (floor !== null && floor >= 0) {
     source = 'floor';
     const daily = data.accounts.filter(isDaily);
@@ -120,7 +119,7 @@ export function spendingPlan(data: Data, today: ISODate): SpendingPlan | null {
   let stepSum = 0;
   for (let i = 0, d = from; i < n; i++, d = addDays(d, 1)) {
     stepSum += steps.get(d) ?? 0;
-    const v = (discretionary * (i + 1)) / fullDays + stepSum;
+    const v = (discretionary * (i + 1)) / n + stepSum;
     // Tam liraya yuvarlanır (kuruşlu hedef sahte kesinlik olurdu); son gün tam değer.
     plan.push({ date: d, value: i === n - 1 ? Math.round(v) : Math.round(v / 100) * 100 });
   }

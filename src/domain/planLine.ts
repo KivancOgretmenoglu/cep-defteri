@@ -11,8 +11,8 @@
  */
 import type { Data, ID } from './types';
 import type { Money } from './money';
-import { addDays, diffDays, maxDate, monthEnd, monthOf, monthStart, type ISODate } from './dates';
-import { accountIndex, balanceSeries, isDaily, occurrences, planIsInflow, type BalancePoint } from './ledger';
+import { addDays, diffDays, type ISODate } from './dates';
+import { accountIndex, balanceSeries, currentPeriod, isDaily, occurrences, planIsInflow, type BalancePoint, type Period } from './ledger';
 
 export interface PlanLine {
   /** Çizginin ilk günü (dönem başı ya da ilk günlük hesabın açıldığı gün). */
@@ -33,21 +33,15 @@ export interface PlanLine {
 }
 
 /**
- * Plan çizgisinin dönemi. Aylık modda takvim ayı; 30 günlük modda ilk günlük hesabın açılışından itibaren
- * art arda gelen 30 günlük dilimler (kayan pencere her gün kayacağı için çizgi anlamsızlaşırdı).
+ * Plan çizgisinin dönemi: bütçe dönemiyle aynı (ledger.currentPeriod; ayın 1'i ya da maaş günü). Takibin
+ * ortada başlaması dönemi kaydırmaz: grafik ile Bütçe sekmesi her kurulumda aynı günden başlar.
  */
-export function planPeriod(data: Data, today: ISODate): { from: ISODate; to: ISODate } | null {
+export function planPeriod(data: Data, today: ISODate): Period | null {
   const daily = data.accounts.filter(isDaily);
   if (daily.length === 0) return null;
   const first = daily.map((a) => a.openingDate).reduce((a, b) => (a < b ? a : b));
   if (first > today) return null;
-  if (data.settings.periodMode === 'days30') {
-    const k = Math.floor(diffDays(today, first) / 30);
-    const from = addDays(first, k * 30);
-    return { from, to: addDays(from, 29) };
-  }
-  const m = monthOf(today);
-  return { from: maxDate(monthStart(m), first), to: monthEnd(m) };
+  return currentPeriod(data, today);
 }
 
 /** Planlı kalemin günlük hesaplara etkisi (+ giriş, − çıkış). */
@@ -71,9 +65,12 @@ export function planLine(data: Data, today: ISODate, floor: Money | null = data.
   const daily = data.accounts.filter(isDaily);
   const ids = new Set(daily.map((a) => a.id));
 
-  // `from` gününün başı: önceki günün sonu + o gün açılan hesapların açılış bakiyesi.
+  // `from` gününün başı: önceki günün sonu + o gün açılan hesapların açılış bakiyesi. Takip dönem ortasında
+  // başladıysa ilk gün açılan hesaplar dönem başında varmış sayılır; çizgi yine dönemin ilk gününden başlar.
+  const first = daily.map((a) => a.openingDate).reduce((a, b) => (a < b ? a : b));
+  const startDay = first > from ? first : from;
   const prev = balanceSeries(data, addDays(from, -1), addDays(from, -1))[0]?.balance ?? 0;
-  const start = prev + daily.filter((a) => a.openingDate === from).reduce((s, a) => s + a.openingBalance, 0);
+  const start = prev + daily.filter((a) => a.openingDate >= from && a.openingDate <= startDay).reduce((s, a) => s + a.openingBalance, 0);
 
   // Basamaklar: dönemdeki plan vadeleri (atlananlar hariç) ve dönem içinde sonradan açılan hesaplar.
   const steps = new Map<ISODate, Money>();
@@ -84,7 +81,7 @@ export function planLine(data: Data, today: ISODate, floor: Money | null = data.
     const day = o.status === 'done' && o.tx ? (o.tx.date < from ? from : o.tx.date > to ? to : o.tx.date) : o.due;
     addStep(day, dailyEffect(o.plan.kind, o.plan.accountId, o.plan.toAccountId, o.amount, ids));
   }
-  for (const a of daily) if (a.openingDate > from && a.openingDate <= to) addStep(a.openingDate, a.openingBalance);
+  for (const a of daily) if (a.openingDate > startDay && a.openingDate <= to) addStep(a.openingDate, a.openingBalance);
 
   const plannedNetOut = -[...steps.values()].reduce((s, v) => s + v, 0);
   const rawDisc = start - floor - plannedNetOut;

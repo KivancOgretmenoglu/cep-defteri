@@ -3,9 +3,9 @@ import { Archive, ArchiveRestore, ArrowDownLeft, ArrowUpRight, Plus, RefreshCw, 
 import type { ID } from '../domain/types';
 import type { Money } from '../domain/money';
 import { monthEnd, monthOf, monthStart } from '../domain/dates';
-import { formatMoney, hiddenMoney, pctForm, pctPlain, shortDate } from '../i18n/format';
+import { formatMoney, hiddenMoney, pctForm, pctPlain, pctSigned, shortDate } from '../i18n/format';
 import { useT } from '../i18n';
-import { accountIndex, goalProgress, investmentLists, investmentState, isInvestment, rangeSummary, transferKind } from '../domain/ledger';
+import { accountIndex, assetPerformance, goalProgress, investmentLists, investmentReturn, investmentState, isInvestment, rangeSummary, transferKind } from '../domain/ledger';
 import * as A from '../domain/actions';
 import { commit } from '../store/store';
 import { Amount, Chip, Progress, SectionHead } from '../ui/kit';
@@ -14,7 +14,8 @@ import { useData } from '../ui/hooks';
 import { MascotNote, SceneEmpty, LiveMascot } from '../mascot/MascotNote';
 import { refreshPrices, usePrices } from '../store/prices';
 import { agoText, formatQty, unitName, unitShort } from '../sheets/AssetFields';
-import type { AssetHolding, AssetPosition } from '../domain/ledger';
+import type { AssetHolding, AssetPosition, InvestmentState } from '../domain/ledger';
+import type { PriceBook } from '../domain/prices';
 import { roundQty, unitOrder, type AssetLot, type AssetUnit } from '../domain/assets';
 
 export function Invest() {
@@ -91,6 +92,8 @@ export function Invest() {
     );
   }
   const { st, m, events, goals } = view;
+  const hide = !!data.settings.hideTotals;
+  const M = (v: Money) => (hide ? hiddenMoney() : formatMoney(v));
   const reached = goals.find((g) => g.reached);
   const near = goals.find((g) => !g.reached && g.pct >= 80);
   const isArchived = !!st.account.archived;
@@ -144,16 +147,17 @@ export function Invest() {
           </div>
         </section>
 
+        <CostCard st={st} book={book} hide={hide} onFix={() => openSheet({ kind: 'account', accountId })} />
+
         <section className="card" aria-labelledby="contrib-h">
           <SectionHead id="contrib-h" title={t('inv.yourMoney')} />
           <dl className="kv">
-            <div><dt>{t('inv.thisMonth')}</dt><dd className="tone-invest">{formatMoney(m.contributions)}</dd></div>
-            <div><dt>{t('inv.totalIn')} <small>{t('inv.totalInHint', { date: shortDate(st.account.openingDate, today) })}</small></dt><dd>{formatMoney(st.contributed)}</dd></div>
-            <div><dt>{t('inv.withdrawn')}</dt><dd>{formatMoney(st.withdrawn)}</dd></div>
-            <div className="kv__strong"><dt>{t('inv.net')} <small>{t('inv.netHint')}</small></dt><dd>{formatMoney(st.netContribution)}</dd></div>
-            <div><dt>{t('inv.prior')}</dt><dd>{st.account.priorContribution != null ? formatMoney(st.account.priorContribution) : st.account.openingBalance === 0 ? '—' : t('inv.unknown')}</dd></div>
+            <div><dt>{t('inv.thisMonth')}</dt><dd className="tone-invest">{M(m.contributions)}</dd></div>
+            <div><dt>{t('inv.totalIn')} <small>{t('inv.totalInHint', { date: shortDate(st.account.openingDate, today) })}</small></dt><dd>{M(st.contributed)}</dd></div>
+            <div><dt>{t('inv.withdrawn')}</dt><dd>{M(st.withdrawn)}</dd></div>
+            <div className="kv__strong"><dt>{t('inv.net')} <small>{t('inv.netHint')}</small></dt><dd>{M(st.netContribution)}</dd></div>
+            <div><dt>{t('inv.prior')}</dt><dd>{st.account.priorContribution != null ? M(st.account.priorContribution) : st.account.openingBalance === 0 ? '—' : t('inv.unknown')}</dd></div>
           </dl>
-          <ValueDiff diff={st.valueDiff} basis={st.basis} onFix={() => openSheet({ kind: 'account', accountId })} />
         </section>
 
         <section className="card" aria-labelledby="goal-h">
@@ -177,10 +181,10 @@ export function Invest() {
                   <button className="goal-row" onClick={() => openSheet({ kind: 'goal', goalId: g.goal.id })}>
                     <span className="goal-row__head">
                       <span>{g.goal.title}</span>
-                      <span>{formatMoney(g.current)} / {formatMoney(g.goal.target)}</span>
+                      <span>{M(g.current)} / {M(g.goal.target)}</span>
                     </span>
                     <Progress value={g.current} max={g.goal.target} tone={g.reached ? 'pos' : 'invest'} label={t('inv.goalLabel', { goal: g.goal.title })} />
-                    <small>{g.reached ? t('inv.reached') : `${pctPlain(g.pct)} · ${t('inv.left', { amount: formatMoney(g.goal.target - g.current) })}`}{!g.priorKnown ? t('inv.priorUnknownNote') : ''}</small>
+                    <small>{g.reached ? t('inv.reached') : `${pctPlain(g.pct)} · ${t('inv.left', { amount: M(g.goal.target - g.current) })}`}{!g.priorKnown ? t('inv.priorUnknownNote') : ''}</small>
                   </button>
                 </li>
               ))}
@@ -276,18 +280,94 @@ function AssetBreakdown({ asset, failed, loading, hide }: { asset: AssetHolding;
   );
 }
 
-function ValueDiff({ diff, basis, onFix }: { diff: Money | null; basis: Money | null; onFix: () => void }) {
+/**
+ * Maliyet ve getiri. Altın/döviz hesabında birim birim ortalama maliyet ve kâr/zarar (alımlar ödenen TL ile);
+ * TL hesabında maliyet = takip öncesi katkı + net katkı, getiri basit oran.
+ */
+function CostCard({ st, book, hide, onFix }: { st: InvestmentState; book: PriceBook; hide: boolean; onFix: () => void }) {
   const t = useT();
-  if (diff === null || basis === null)
+  const { data, today } = useData();
+  const M = (v: Money, sign = false) => (hide ? hiddenMoney() : formatMoney(v, { sign }));
+  const plText = (pl: Money | null, pct: number | null) => (pl === null ? '—' : `${M(pl, true)}${pct !== null && !hide ? ` (${pctSigned(pct)})` : ''}`);
+  const plTone = (pl: Money | null) => (pl !== null && pl > 0 ? 'tone-pos' : undefined);
+  const head = <SectionHead id="cost-h" title={t('cost.title')} />;
+
+  if (!st.asset) {
+    const ret = investmentReturn(st);
     return (
-      <p className="callout callout--quiet">
-        {t('inv.diffUnknown')} <button className="link link--small" onClick={onFix}>{t('inv.addInfo')}</button>
-      </p>
+      <section className="card" aria-labelledby="cost-h">
+        {head}
+        {ret === null ? (
+          <p className="callout callout--quiet">
+            {t('cost.unknownPrior')} <button className="link link--small" onClick={onFix}>{t('inv.addInfo')}</button>
+          </p>
+        ) : (
+          <>
+            <dl className="kv">
+              <div><dt>{t('cost.paid')}</dt><dd>{M(ret.basis)}</dd></div>
+              <div><dt>{t('cost.value')}</dt><dd>{M(ret.value)}</dd></div>
+              <div className="kv__strong"><dt>{t('cost.pl')}</dt><dd className={plTone(ret.pl)}>{plText(ret.pl, ret.plPct)}</dd></div>
+            </dl>
+            <p className="note-line">{t('cost.tlNote')} {t('cost.simpleNote')}</p>
+          </>
+        )}
+      </section>
     );
+  }
+
+  const perf = assetPerformance(data, st.account, book);
+  if (!perf || perf.units.length === 0) return null;
+  const held = perf.units.filter((u) => u.qty > 0);
+  const Q = (q: number, u: AssetUnit) => (hide ? '•••' : formatQty(t, q, u));
+  const purchases = perf.units
+    .flatMap((u) => u.purchases.map((p) => ({ ...p, unit: u.unit })))
+    .sort((a, b) => (a.date === b.date ? Number(b.opening) - Number(a.opening) : a.date < b.date ? 1 : -1));
   return (
-    <p className="callout callout--quiet">
-      {t('inv.diffPre')} <b>{t(diff >= 0 ? 'inv.diffMore' : 'inv.diffLess', { amount: formatMoney(Math.abs(diff)) })}</b> {t('inv.diffPost', { basis: formatMoney(basis) })}
-    </p>
+    <section className="card" aria-labelledby="cost-h">
+      {head}
+      <dl className="kv">
+        <div><dt>{t('cost.paid')}</dt><dd>{M(perf.cost)}</dd></div>
+        <div><dt>{t('cost.value')}</dt><dd>{M(perf.value)}</dd></div>
+        <div className="kv__strong"><dt>{t('cost.pl')}</dt><dd className={plTone(perf.pl)}>{plText(perf.pl, perf.plPct)}</dd></div>
+        {perf.realized !== 0 && <div><dt>{t('cost.realized')}</dt><dd>{M(perf.realized, true)}</dd></div>}
+      </dl>
+      {held.length > 0 && (
+        <ul className="asset-breakdown cost-units" aria-label={t('cost.title')}>
+          {held.map((u) => (
+            <li key={u.unit} className="asset-breakdown__row">
+              <span className="asset-breakdown__name">
+                {unitName(t, u.unit)}
+                <small>{Q(u.qty, u.unit)}{u.avgCost !== null && <> · {t('cost.avg', { price: M(u.avgCost) })}</>}</small>
+              </span>
+              <span className={`asset-breakdown__val ${plTone(u.pl) ?? ''}`}>{plText(u.pl, u.plPct)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {held.some((u) => u.price === null) && <p className="note-line">{t('cost.noPrice')}</p>}
+      {!perf.costKnown && (
+        <p className="note-line">
+          {t('cost.unknownNote')} <button className="link link--small" onClick={onFix}>{t('inv.addInfo')}</button>
+        </p>
+      )}
+      {purchases.length > 0 && (
+        <details className="cost-buys">
+          <summary>{t('cost.purchases')} ({purchases.length})</summary>
+          <ul>
+            {purchases.map((p, i) => (
+              <li key={p.txId ?? `o${i}`}>
+                <span>{p.opening ? t('cost.openingRow') : shortDate(p.date, today)} · {unitName(t, p.unit)}</span>
+                <span>
+                  {p.paid !== null ? t('cost.buyRow', { qty: Q(p.qty, p.unit), paid: M(p.paid) }) : `${Q(p.qty, p.unit)} · ${t('cost.paidUnknown')}`}
+                  {p.unitPrice !== null && !hide && <small> · {t('cost.unitPriceRow', { price: formatMoney(p.unitPrice) })}</small>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {perf.pl !== null && <p className="note-line">{t('cost.simpleNote')}</p>}
+    </section>
   );
 }
 

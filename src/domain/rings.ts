@@ -1,13 +1,13 @@
 /**
  * Tamamlanma halkaları: gerçek ilerlemenin kapanan döngüler olarak gösterimi.
- * Puan/rozet/seri yok; değerler mevcut defter işlevlerinden (budgetStatus, goalProgress) türetilir.
+ * Puan/rozet/seri yok; değerler mevcut defter işlevlerinden (periodBudget, goalProgress) türetilir.
  * Veri olmayan halka üretilmez.
  */
 import type { Data } from './types';
 import type { Money } from './money';
 import type { ISODate } from './dates';
 import { monthOf } from './dates';
-import { budgetStatus, compareMonth, goalProgress } from './ledger';
+import { compareMonth, goalProgress, periodBudget } from './ledger';
 
 export type RingKind = 'elapsed' | 'budget' | 'goal';
 
@@ -29,9 +29,9 @@ export interface Ring {
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 export function ringValues(data: Data, today: ISODate): Ring[] {
-  const month = monthOf(today);
   const rings: Ring[] = [];
-  const b = budgetStatus(data, month, today);
+  // Bütçe sekmesi ve harcama grafiğiyle aynı dönem (ayın 1'i ya da maaş günü).
+  const b = periodBudget(data, today);
   if (b.budget !== null && b.budget > 0) {
     const over = b.spent > b.budget;
     rings.push({

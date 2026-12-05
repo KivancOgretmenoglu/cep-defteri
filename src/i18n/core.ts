@@ -2,9 +2,10 @@
  * Saf çeviri çekirdeği: React'e ve depoya bağımlı değildir; src/domain de kullanabilir.
  * Sözlükler: tr.ts (kaynak) ve en.ts (tr'deki her anahtarı içermek zorunda; tür denetimli).
  */
-import type { Lang } from '../domain/types';
+import type { Lang, LifeStage } from '../domain/types';
 import { tr } from './tr';
 import { en } from './en';
+import { VARIANTS } from './variants';
 
 export type Vars = Record<string, string | number>;
 /** Metin ya da dil bilgisine göre metin üreten küçük işlev (çoğul/ek farkları için). */
@@ -21,8 +22,9 @@ export function interpolate(s: string, vars?: Vars): string {
   return s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 }
 
-export function translate(lang: Lang, key: Key, vars?: Vars): string {
-  const e = (DICTS[lang] ?? DICTS.tr)[key] ?? DICTS.tr[key];
+/** Çeviri. `stage` verilirse o duruma özgü kelime farkı (ör. çalışan için "ay özeti") önceliklidir. */
+export function translate(lang: Lang, key: Key, vars?: Vars, stage?: LifeStage | null): string {
+  const e = (stage ? VARIANTS[stage]?.[lang]?.[key] : undefined) ?? (DICTS[lang] ?? DICTS.tr)[key] ?? DICTS.tr[key];
   if (typeof e === 'function') return e(vars ?? {});
   return interpolate(e ?? String(key), vars);
 }

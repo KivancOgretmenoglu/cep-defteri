@@ -29,6 +29,8 @@ const AccountSheet = lazyNamed(() => import('./sheets/OtherSheets'), 'AccountShe
 const BudgetSheet = lazyNamed(() => import('./sheets/OtherSheets'), 'BudgetSheet');
 const CategorySheet = lazyNamed(() => import('./sheets/OtherSheets'), 'CategorySheet');
 const GoalSheet = lazyNamed(() => import('./sheets/OtherSheets'), 'GoalSheet');
+const KumbaraSheet = lazyNamed(() => import('./sheets/OtherSheets'), 'KumbaraSheet');
+const ImportSheet = lazyNamed(() => import('./sheets/ImportSheet'), 'ImportSheet');
 const LimitSheet = lazyNamed(() => import('./sheets/OtherSheets'), 'LimitSheet');
 const PlanSheet = lazyNamed(() => import('./sheets/OtherSheets'), 'PlanSheet');
 const ValuationSheet = lazyNamed(() => import('./sheets/OtherSheets'), 'ValuationSheet');
@@ -132,7 +134,11 @@ function SheetBody() {
     case 'valuation':
       return <ValuationSheet accountId={sheet.accountId} />;
     case 'goal':
-      return <GoalSheet goalId={sheet.goalId} accountId={sheet.accountId} />;
+      return <GoalSheet key={sheet.goalId ?? 'new'} goalId={sheet.goalId} accountId={sheet.accountId} kumbara={sheet.kumbara} />;
+    case 'kumbara':
+      return <KumbaraSheet key={sheet.goalId + sheet.mode} goalId={sheet.goalId} mode={sheet.mode} />;
+    case 'import':
+      return <ImportSheet />;
     case 'category':
       return <CategorySheet categoryId={sheet.categoryId} catKind={sheet.catKind} />;
     case 'budget':

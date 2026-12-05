@@ -29,6 +29,13 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object
 const isStr = (v: unknown): v is string => typeof v === 'string';
 const optStr = (v: unknown) => v === undefined || isStr(v);
 
+/** Gece molasında bekletilen harcama (Wish) doğru biçimde mi? Hesap/kategori bağı burada aranmaz (onayda denetlenir). */
+function isWish(v: unknown): boolean {
+  if (!isObj(v)) return false;
+  return isStr(v.id) && isMoney(v.amount) && (v.amount as number) > 0 && isStr(v.accountId) && isStr(v.categoryId) && isISODate(v.date) &&
+    Number.isFinite(v.createdAt) && optStr(v.note) && (v.tags === undefined || (Array.isArray(v.tags) && v.tags.every(isStr)));
+}
+
 /** Yedek dosyasını ayrıştırır ve tüm alanları/ilişkileri doğrular. Hata metni `lang` dilindedir. */
 export function parseBackup(text: string, lang: Lang = 'tr'): Result {
   const t = translator(lang);
@@ -98,7 +105,9 @@ export function parseBackup(text: string, lang: Lang = 'tr'): Result {
     if (p.installments != null && (!Number.isInteger(p.installments) || (p.installments as number) < 2 || (p.installments as number) > 60)) return err('bk.installments');
   }
   for (const g of d.goals as unknown[]) {
-    if (!isObj(g) || !isStr(g.id) || !isStr(g.title) || !isMoney(g.target) || !isStr(g.accountId) || !accIds.has(g.accountId)) return err('bk.goal');
+    if (!isObj(g) || !isStr(g.id) || !isStr(g.title) || !isMoney(g.target)) return err('bk.goal');
+    // Yatırım hedefi bir hesaba bağlıdır; kumbara (hesapsız) yalnız ayrılan tutarı taşır.
+    if (g.accountId !== undefined ? !isStr(g.accountId) || !accIds.has(g.accountId) || g.saved !== undefined : g.saved !== undefined && (!isMoney(g.saved) || (g.saved as number) < 0)) return err('bk.goal');
   }
   const semantic = semanticCheck(d as unknown as Data);
   if (semantic) return err(semantic);
@@ -107,12 +116,18 @@ export function parseBackup(text: string, lang: Lang = 'tr'): Result {
   if (s.reserve !== undefined && (!isMoney(s.reserve) || (s.reserve as number) < 0)) return err('bk.reserve');
   if (s.monthEndFloor != null && (!isMoney(s.monthEndFloor) || (s.monthEndFloor as number) < 0)) return err('bk.floor');
   if (s.guideVersion != null && (!Number.isSafeInteger(s.guideVersion) || (s.guideVersion as number) < 0)) return err('bk.guide');
+  // Eski sürümün dönem modu ('month' | 'days30') artık kullanılmaz: dönem her zaman ayın 1'i ya da maaş günü
+  // başlar (eski "30 gün" seçimi takvim ayına döner); yine de bozuk değer reddedilir.
   if (s.periodMode !== undefined && !['month', 'days30'].includes(s.periodMode as string)) return err('bk.period');
+  if (s.periodStartDay !== undefined && (!Number.isInteger(s.periodStartDay) || (s.periodStartDay as number) < 1 || (s.periodStartDay as number) > 28)) return err('bk.period');
+  for (const k of ['weeklyView', 'simpleHome', 'nightPause'] as const) if (s[k] !== undefined && typeof s[k] !== 'boolean') return err('bk.settingValue');
+  if (s.lifeStage != null && !['school', 'uni', 'work'].includes(s.lifeStage as string)) return err('bk.settingValue');
+  if (s.waitlist !== undefined && (!Array.isArray(s.waitlist) || !s.waitlist.every(isWish))) return err('bk.waitlist');
   if (s.theme !== undefined && !['system', 'light', 'dark'].includes(s.theme as string)) return err('bk.theme');
   if (s.lang !== undefined && !['tr', 'en'].includes(s.lang as string)) return err('bk.lang');
   if (s.examUntil != null && !isISODate(s.examUntil)) return err('bk.exam');
-  // Eski sürümden kalan Clawd ayarları taşınmaz.
-  const { clawd: _oldClawd, clawdQuips: _oldQuips, ...rest } = s;
+  // Eski sürümden kalan Clawd ayarları ve dönem modu taşınmaz.
+  const { clawd: _oldClawd, clawdQuips: _oldQuips, periodMode: _oldPeriod, ...rest } = s;
   const settings = {
     ...DEFAULT_SETTINGS,
     ...rest,
@@ -187,7 +202,7 @@ function semanticCheck(d: Data): Key | null {
     }
   }
   for (const g of d.goals) {
-    if (g.target <= 0 || acc.get(g.accountId)!.kind !== 'investment') return 'bk.goalInvalid';
+    if (g.target <= 0 || (g.accountId !== undefined && acc.get(g.accountId)!.kind !== 'investment')) return 'bk.goalInvalid';
   }
   return null;
 }

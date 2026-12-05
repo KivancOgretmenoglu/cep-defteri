@@ -5,7 +5,7 @@ import * as A from '../domain/actions';
 import { catName, formatMoney, moneyUnit, parseMoney, shortDate } from '../i18n/format';
 import { useT } from '../i18n';
 import type { Key } from '../i18n/core';
-import { cashBalance, installmentEnd, investmentState, isDaily, isInvestment } from '../domain/ledger';
+import { availability, cashBalance, installmentEnd, investmentState, isDaily, isInvestment } from '../domain/ledger';
 import { commit } from '../store/store';
 import { closeSheet, openSheet } from '../ui/nav';
 import { Chip, Field, FormError, MoneyInput, Segmented, Sheet, inputFromMoney } from '../ui/kit';
@@ -481,21 +481,34 @@ export function PlanSheet({ planId, preset }: { planId?: ID; preset?: PlanKind }
 }
 
 // ───────────────────────── Hedef ─────────────────────────
-export function GoalSheet({ goalId, accountId }: { goalId?: ID; accountId?: ID }) {
+export function GoalSheet({ goalId, accountId, kumbara }: { goalId?: ID; accountId?: ID; kumbara?: boolean }) {
   const T = useT();
   const { data } = useData();
   const goal = goalId ? data.goals.find((g) => g.id === goalId) : undefined;
-  const inv = data.accounts.filter(isInvestment);
+  const inv = data.accounts.filter((a) => isInvestment(a) && !a.archived);
   const [title, setTitle] = useState(goal?.title ?? '');
   const [target, setTarget] = useState(inputFromMoney(goal?.target));
-  const [acc, setAcc] = useState(goal?.accountId ?? accountId ?? inv[0]?.id ?? '');
+  // Nerede: 'kumbara' (yatırım hesabı gerekmez) ya da bir yatırım hesabı.
+  const [where, setWhere] = useState<string>(goal ? goal.accountId ?? 'kumbara' : accountId ?? (kumbara || inv.length === 0 ? 'kumbara' : inv[0].id));
+  const [startSaved, setStartSaved] = useState('');
   const [err, setErr] = useState<string | null>(null);
+  const isKumbara = where === 'kumbara';
   function save() {
     const t = parseMoney(target);
     if (!t) return setErr(T('goal.typeAmount'));
-    const e = goal ? commit((d) => A.updateGoal(d, goal.id, { title, target: t }), T('goal.updated')) : commit((d) => A.addGoal(d, { title, target: t, accountId: acc }).data, T('goal.added'));
+    const saved = startSaved.trim() ? parseMoney(startSaved) : 0;
+    if (saved === null) return setErr(T('err.amountPositive'));
+    const e = goal
+      ? commit((d) => A.updateGoal(d, goal.id, { title, target: t }), T('goal.updated'))
+      : commit((d) => A.addGoal(d, isKumbara ? { title, target: t, saved } : { title, target: t, accountId: where }).data, T('goal.added'));
     if (e) setErr(e);
     else closeSheet();
+  }
+  function remove() {
+    if (!goal) return;
+    const saved = !goal.accountId ? goal.saved ?? 0 : 0;
+    commit((d) => A.deleteGoal(d, goal.id), saved > 0 ? T('goal.deletedKumbara', { amount: formatMoney(saved) }) : T('goal.deleted'));
+    closeSheet();
   }
   return (
     <Sheet
@@ -504,7 +517,7 @@ export function GoalSheet({ goalId, accountId }: { goalId?: ID; accountId?: ID }
       footer={
         <div className="sheet-actions">
           {goal && (
-            <button className="btn btn--ghost btn--danger" onClick={() => { commit((d) => A.deleteGoal(d, goal.id), T('goal.deleted')); closeSheet(); }}>
+            <button className="btn btn--ghost btn--danger" onClick={remove}>
               <Trash2 size={18} /> {T('common.delete')}
             </button>
           )}
@@ -515,16 +528,80 @@ export function GoalSheet({ goalId, accountId }: { goalId?: ID; accountId?: ID }
       <Field label={T('goal.name')}>
         <input className="input" value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} placeholder={T('goal.ph')} />
       </Field>
-      <MoneyInput label={T('goal.target')} value={target} onChange={setTarget} />
-      {!goal && inv.length > 1 && (
+      {!goal && inv.length > 0 && (
         <fieldset className="block">
-          <legend>{T('csv.invAccount')}</legend>
+          <legend>{T('goal.whereLabel')}</legend>
           <div className="chip-row">
-            {inv.map((a) => <Chip key={a.id} on={acc === a.id} onClick={() => setAcc(a.id)}>{a.name}</Chip>)}
+            <Chip on={isKumbara} onClick={() => setWhere('kumbara')}>{T('goal.whereKumbara')} <small>· {T('goal.whereKumbaraHint')}</small></Chip>
+            {inv.map((a) => <Chip key={a.id} on={where === a.id} onClick={() => setWhere(a.id)}>{a.name}</Chip>)}
           </div>
         </fieldset>
       )}
-      <p className="note-line">{T('goal.note')}</p>
+      <MoneyInput label={T(isKumbara ? 'goal.targetKumbara' : 'goal.target')} value={target} onChange={setTarget} />
+      {!goal && isKumbara && <MoneyInput label={T('goal.startSaved')} value={startSaved} onChange={setStartSaved} />}
+      <p className="note-line">{T(isKumbara ? 'goal.kumbaraNote' : 'goal.note')}</p>
+      <FormError msg={err} />
+    </Sheet>
+  );
+}
+
+/** Kumbaraya para koy / çıkar. Çıkarmadan önce bir kez sorulur (birikimi bozmak bilinçli olsun). */
+export function KumbaraSheet({ goalId, mode }: { goalId: ID; mode: 'put' | 'take' }) {
+  const T = useT();
+  const { data, today } = useData();
+  const goal = data.goals.find((g) => g.id === goalId && !g.accountId);
+  const [raw, setRaw] = useState('');
+  const [asking, setAsking] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  if (!goal) return null;
+  const saved = goal.saved ?? 0;
+  const amount = raw.trim() ? parseMoney(raw) : null;
+  const av = availability(data, today);
+  const over = mode === 'put' && amount !== null && av.confidence !== 'none' && amount > av.available;
+  function go() {
+    if (!amount) return setErr(T('err.amountPositive'));
+    if (mode === 'take' && amount > saved) return setErr(T('err.goalTakeTooMuch'));
+    if (mode === 'take' && !asking) return setAsking(true);
+    const e = commit(
+      (d) => A.moveGoalMoney(d, goal!.id, mode === 'put' ? amount : -amount),
+      T(mode === 'put' ? 'kumbara.putDone' : 'kumbara.takeDone', { goal: goal!.title, amount: formatMoney(amount) }),
+    );
+    if (e) setErr(e);
+    else closeSheet();
+  }
+  return (
+    <Sheet
+      title={T(mode === 'put' ? 'kumbara.sheetPut' : 'kumbara.sheetTake', { goal: goal.title })}
+      onClose={closeSheet}
+      footer={
+        asking ? (
+          <div className="sheet-actions">
+            <button className="btn btn--ghost" onClick={() => setAsking(false)}>{T('common.cancel')}</button>
+            <button className="btn btn--primary btn--grow" onClick={go}>{T('kumbara.takeYes')}</button>
+          </div>
+        ) : (
+          <div className="sheet-actions">
+            <button className="btn btn--primary btn--grow" onClick={go}>{T(mode === 'put' ? 'kumbara.put' : 'kumbara.take')}</button>
+          </div>
+        )
+      }
+    >
+      {asking ? (
+        <div className="callout">
+          <p><b>{T('kumbara.takeConfirm', { goal: goal.title })}</b></p>
+          <p className="note-line">{T('kumbara.takeNote', { amount: formatMoney(saved) })}</p>
+        </div>
+      ) : (
+        <>
+          <MoneyInput label={T('kumbara.amount')} value={raw} onChange={(v) => { setRaw(v); setErr(null); }} big autoFocus onEnter={go} />
+          <p className="note-line">
+            {mode === 'put'
+              ? <>{T('kumbara.putNote')}{av.confidence !== 'none' && <> {T('kumbara.availableNow', { amount: formatMoney(av.available) })}</>}</>
+              : T('kumbara.takeNote', { amount: formatMoney(saved) })}
+          </p>
+          {over && <p className="note-line plan-summary__warn">{T('kumbara.overAvailable')}</p>}
+        </>
+      )}
       <FormError msg={err} />
     </Sheet>
   );

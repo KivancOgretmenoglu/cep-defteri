@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { FlaskConical, Check } from 'lucide-react';
-import type { Lang } from '../domain/types';
+import type { Lang, LifeStage } from '../domain/types';
 import * as A from '../domain/actions';
 import { defaultAccountNames } from '../domain/defaults';
 import { commit, useStore } from '../store/store';
@@ -22,10 +22,11 @@ const zeroOk = (raw: string) => (raw.trim() === '' || /^0+([.,]0*)?$/.test(raw.t
  * İlk açılış, adım adım:
  *  1) 'lang'    — Dil / Language
  *  2) 'mascot'  — maskot seçimi; Android'de uygulama simgesinin maskotla değişip değişmeyeceği
- *  3) 'balance' — maskotun kısa selamı + paranın şu an nerede olduğu (başlangıç bakiyeleri)
+ *  3) 'stage'   — lise / üniversite / çalışıyorum: kategoriler ve birkaç kelime buna göre ayarlanır
+ *  4) 'balance' — maskotun kısa selamı + paranın şu an nerede olduğu (başlangıç bakiyeleri)
  * Hesaplar oluşup Özet açılınca spot ışıklı rehber (src/guide) gerçek ekranlarda kendiliğinden başlar.
  */
-type Step = 'lang' | 'mascot' | 'balance';
+type Step = 'lang' | 'mascot' | 'stage' | 'balance';
 
 export function Onboarding() {
   const [step, setStep] = useState<Step>('lang');
@@ -33,11 +34,12 @@ export function Onboarding() {
   if (step === 'mascot') {
     return (
       <div className="onboard">
-        <MascotPicker onDone={() => setStep('balance')} iconQuestion={appIconSupported() ? <IconQuestion /> : undefined} />
+        <MascotPicker onDone={() => setStep('stage')} iconQuestion={appIconSupported() ? <IconQuestion /> : undefined} />
       </div>
     );
   }
-  return <BalanceStep onBack={() => setStep('mascot')} />;
+  if (step === 'stage') return <StageStep onNext={() => setStep('balance')} onBack={() => setStep('mascot')} />;
+  return <BalanceStep onBack={() => setStep('stage')} />;
 }
 
 /** 1) Dil seçimi. Telefonun diline göre öneri önceden seçilir; dokununca arayüz hemen o dile geçer. */
@@ -99,6 +101,44 @@ function IconQuestion() {
         <Chip on={follows === true} onClick={() => answer(true)}>{follows === true ? '✓ ' : ''}{t('icon.yes')}</Chip>
         <Chip on={follows === false} onClick={() => answer(false)}>{follows === false ? '✓ ' : ''}{t('icon.no')}</Chip>
       </div>
+    </div>
+  );
+}
+
+/** 3) Şu an ne yapıyorsun? Cevap varsayılan kategorileri ve birkaç kelimeyi ayarlar; Ayarlar'dan değiştirilebilir. */
+function StageStep({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
+  const t = useT();
+  const m = useMascot();
+  const current = useStore((s) => s.data.settings.lifeStage);
+  const pick = (stage: LifeStage | null) => {
+    if (stage !== current) commit((d) => A.setLifeStage(d, stage));
+    onNext();
+  };
+  return (
+    <div className="onboard">
+      <div className="onboard__hero">
+        <LiveMascot who={m.who} mood="curious" size={120} />
+        <div>
+          <p className="eyebrow">{t('onb.hello', { name: m.name })}</p>
+          <h1>{t('stage.q')}</h1>
+          <p className="muted">{t('stage.sub')}</p>
+        </div>
+      </div>
+      <section className="card onboard__form" aria-label={t('stage.q')}>
+        <div className="lang-pick stage-pick" role="radiogroup" aria-label={t('stage.q')}>
+          {(['school', 'uni', 'work'] as const).map((s) => (
+            <button key={s} type="button" role="radio" aria-checked={current === s} className={`lang-pick__btn ${current === s ? 'is-on' : ''}`} onClick={() => pick(s)}>
+              <span>
+                {t(`stage.${s}`)}
+                <small>{t(`stage.${s}Hint`)}</small>
+              </span>
+              {current === s && <Check size={20} aria-hidden />}
+            </button>
+          ))}
+        </div>
+        <button className="btn btn--ghost btn--block" onClick={() => pick(null)}>{t('stage.skip')}</button>
+        <button className="btn btn--ghost btn--block" onClick={onBack}>{t('onb.back')}</button>
+      </section>
     </div>
   );
 }

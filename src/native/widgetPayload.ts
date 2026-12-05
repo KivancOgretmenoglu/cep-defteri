@@ -5,7 +5,7 @@
  * Boyuta göre düzeni ve `mascot` anahtarına göre görselleri Java seçer; `hidden` ise maskot gizli ajan kıyafetindedir.
  */
 import type { Data, ID, Lang } from '../domain/types';
-import { availability, rangeSummary } from '../domain/ledger';
+import { availability, periodStartDay, rangeSummary } from '../domain/ledger';
 import { dayOfMonth, monthName, monthOf, type ISODate, type MonthKey } from '../domain/dates';
 import { formatMoney, hiddenMoney, type Money } from '../domain/money';
 import { categoryName } from '../domain/defaults';
@@ -128,14 +128,14 @@ export function widgetMascot(data: Data): MascotKey {
 
 export function periodLabel(data: Data, today: ISODate, periodEnd: ISODate, lang: Lang = widgetLang(data)): string {
   const s = STR[lang];
-  if (data.settings.periodMode === 'month') return s.monthEnd(monthOf(today));
+  if (periodStartDay(data) === 1) return s.monthEnd(monthOf(today));
   return s.until(periodEnd);
 }
 
 /** Dar araç için kısa dönem: "Ekim sonu" / "13 Kasım" (en: "end of Oct" / "to 13 Nov"). */
 export function periodLabelShort(data: Data, today: ISODate, periodEnd: ISODate, lang: Lang = widgetLang(data)): string {
   const s = STR[lang];
-  if (data.settings.periodMode === 'month') return s.monthEndShort(monthOf(today));
+  if (periodStartDay(data) === 1) return s.monthEndShort(monthOf(today));
   return s.untilShort(periodEnd);
 }
 

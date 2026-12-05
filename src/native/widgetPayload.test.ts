@@ -22,7 +22,7 @@ describe('ana ekran aracı: dil ve maskot', () => {
     const d = A.updateSettings(withBank(), { lang: 'en' });
     const p = widgetPayload(d, TODAY, 'demo', 1);
     expect(p).toMatchObject({ title: 'Available', add: '+ Add', label: 'until end of October', note: 'demo data', lang: 'en' });
-    expect(widgetPayload(A.updateSettings(d, { periodMode: 'days30' }), TODAY, 'real').label).toBe('until 13 November');
+    expect(widgetPayload(A.updateSettings(d, { periodStartDay: 15 }), TODAY, 'real').label).toBe('until 14 November');
     const empty = widgetPayload(A.updateSettings(emptyData(), { lang: 'en' }), TODAY, 'real');
     expect(empty).toMatchObject({ amount: '—', label: 'Available money', note: 'Add an account to see it' });
   });
@@ -43,7 +43,7 @@ describe('ana ekran aracı: ham tutarlar ve gizleme', () => {
     expect(p).toMatchObject({ available: TL(2500), todaySpent: 0, todayTpl: 'Bugün: %s', todayISO: TODAY, hidden: false, real: true, labelShort: 'Ekim sonu', updatedAt: 5 });
     const en = widgetPayload(A.updateSettings(withBank(), { lang: 'en' }), TODAY, 'real');
     expect(en).toMatchObject({ amount: '₺2,500', today: 'Today: ₺0', todayTpl: 'Today: %s', labelShort: 'end of Oct' });
-    expect(widgetPayload(A.updateSettings(withBank(), { periodMode: 'days30' }), TODAY, 'real').labelShort).toBe('13 Kasım');
+    expect(widgetPayload(A.updateSettings(withBank(), { periodStartDay: 15 }), TODAY, 'real').labelShort).toBe('14 Kasım');
   });
 
   it('araçta tutarı gizle: maske, gizli bayrağı; toplamları gizle de aynı', () => {

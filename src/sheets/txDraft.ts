@@ -14,8 +14,11 @@ export interface TxSnap {
   categoryId: ID | null;
   personId: ID;
   split: boolean;
-  splitPerson: ID;
-  splitShare: string;
+  /** Bölüşülen arkadaşlar (birden çok olabilir) */
+  splitPeople: ID[];
+  splitMode: 'equal' | 'custom';
+  /** Payları ben yazayım: kişi → tutar metni */
+  splitShares: Record<ID, string>;
   tags: string[];
   tagInput: string;
   accountId: ID;

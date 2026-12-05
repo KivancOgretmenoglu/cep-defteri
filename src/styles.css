@@ -2299,6 +2299,23 @@ fieldset.block {
   background: var(--accent-soft);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
+.stage-pick {
+  grid-template-columns: 1fr;
+}
+.stage-pick .lang-pick__btn {
+  text-align: start;
+  padding-block: 12px;
+}
+.stage-pick .lang-pick__btn span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.stage-pick .lang-pick__btn small {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink-2);
+}
 .onboard__alt {
   display: flex;
   flex-wrap: wrap;
@@ -3122,4 +3139,356 @@ fieldset.block {
   align-items: center;
   gap: 8px;
   justify-content: space-between;
+}
+
+/* Halka başlığı */
+.rings__side {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rings__title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+}
+.rings__sub {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-3);
+  line-height: 1.35;
+}
+
+/* ───────── Haftalık görünüm (src/ui/WeekCard.tsx) ───────── */
+.week__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.week__nums {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+.week__nums > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  min-width: 0;
+}
+.week__nums dt {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.week__nums dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.week__bars {
+  position: relative;
+  list-style: none;
+  margin: 8px 0 6px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  height: 92px;
+  align-items: end;
+}
+.week__bars li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+}
+.week__bar {
+  flex: 1;
+  width: 100%;
+  max-width: 30px;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 6px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.week__bar i {
+  display: block;
+  width: 100%;
+  height: calc(var(--h, 0) * 100%);
+  min-height: 2px;
+  background: var(--accent);
+  border-radius: 6px 6px 0 0;
+  transition: height 0.4s var(--ease-out);
+}
+.week__bars li.is-over .week__bar i {
+  background: var(--warn);
+}
+.week__bars li.is-future .week__bar i {
+  opacity: 0;
+}
+.week__bars li.is-today .week__day {
+  color: var(--ink);
+  font-weight: 800;
+}
+.week__day {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+/* Günlük tutar çizgisi: çubuk alanının (gün adları hariç ~ 92 − 20px) yüksekliğine göre */
+.week__line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(20px + var(--y, 0) * (100% - 20px));
+  border-top: 1.5px dashed var(--ink-3);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .week__bar i {
+    transition: none;
+  }
+}
+
+/* ───────── Özet: birikim hedefleri ve gece bekleyenleri (src/ui/HomeCards.tsx) ───────── */
+.goal-cta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px dashed var(--line-strong);
+  color: var(--ink-2);
+  font-weight: 650;
+  text-align: left;
+}
+.goal-cta span {
+  flex: 1;
+}
+.goal-cta svg:first-child {
+  color: var(--accent);
+  flex: none;
+}
+.goal-cta:hover {
+  background: var(--surface-2);
+}
+.goal-row__name {
+  text-align: left;
+  font-weight: 650;
+  min-width: 0;
+}
+.goal-row__nums {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.goal-row__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.goal-row__actions {
+  display: flex;
+  gap: 6px;
+}
+.wish {
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+}
+.wish__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 16px;
+}
+.wish__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.wish__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.wish__what {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.wish__what > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.wish__what small {
+  color: var(--ink-2);
+}
+.wish__actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.receipt__runout {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+.receipt__runout.is-short {
+  color: var(--warn);
+  font-weight: 650;
+}
+.receipt__runout > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.receipt__link {
+  font-size: 13.5px;
+  color: var(--ink-3);
+  margin: -2px 0 0;
+}
+.home-foot {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 8px;
+}
+
+/* ───────── CSV içe aktarma (src/sheets/ImportSheet.tsx) ───────── */
+.imp-paste {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  min-height: 96px;
+  resize: vertical;
+}
+.imp-map {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+}
+@media (min-width: 600px) {
+  .imp-map {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.imp-map__row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  min-width: 0;
+}
+.imp-map__row .input {
+  width: 100%;
+}
+.imp-preview {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.imp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.imp-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.imp-list__date {
+  flex: none;
+  width: 64px;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.imp-list__what {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.imp-list__what small {
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.imp-list__amt {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.imp-skips {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  display: grid;
+  gap: 2px;
+}
+.period-select {
+  width: auto;
+  max-width: 52%;
+}
+.per-day-link {
+  border-left: 3px solid var(--accent-line);
+  padding-left: 10px;
+}
+
+/* ───────── Gece dürtü molası (TxSheet) ───────── */
+.night-pause {
+  display: grid;
+  gap: 12px;
+}
+.night-pause__what {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 16px;
+}
+.night-actions {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+@media (min-width: 600px) {
+  .night-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

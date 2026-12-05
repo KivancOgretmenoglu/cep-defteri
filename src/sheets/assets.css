@@ -92,3 +92,42 @@
 .asset-breakdown__row--total .asset-breakdown__val {
   color: inherit;
 }
+
+/* Maliyet ve getiri kartı */
+.cost-units {
+  margin-top: 12px;
+}
+.cost-buys {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.cost-buys summary {
+  cursor: pointer;
+  color: var(--ink-2);
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.cost-buys ul {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.cost-buys li {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.cost-buys small {
+  color: var(--ink-2);
+}
+.cost-units .asset-breakdown__val {
+  color: inherit;
+}
+.cost-units .asset-breakdown__val.tone-pos {
+  color: var(--pos);
+}

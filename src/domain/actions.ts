@@ -3,13 +3,14 @@
  * geçersiz girişte ActionError fırlatır. Bakiye/rapor gibi türetilmiş değerler saklanmaz,
  * bu yüzden düzenleme ve silme her şeyi kendiliğinden tutarlı günceller.
  */
-import type { Account, Category, Data, Goal, ID, Lang, Plan, PlanRef, Settings, Tx, TxType, Valuation } from './types';
+import type { Account, Category, Data, Goal, ID, Lang, LifeStage, Plan, PlanRef, Settings, Tx, TxType, Valuation, Wish } from './types';
 import { translate, type Key, type Vars } from '../i18n/core';
 import { isMoney, type Money } from './money';
 import { isISODate, type ISODate } from './dates';
 import { accountIndex, assetOverdraft, assetQuantities, availableQty, cashBalance, installmentEnd, isDaily, isInvestment, isPerson, occKey, occurrences } from './ledger';
 import { addDays } from './dates';
 import { isAssetLot, isAssetUnit, isQty, roundQty, unitOrder, valueOf, type AssetLot, type AssetUnit } from './assets';
+import { stageCategoryPlan } from './defaults';
 
 /**
  * Doğrulama hatası. Mesaj bir sözlük anahtarı + değişkenler olarak taşınır; arayüz sınırında
@@ -218,6 +219,16 @@ export function updateTx(data: Data, id: ID, draft: TxDraft, today: ISODate): Da
   return { ...data, txs: data.txs.map((t) => (t.id === id ? tx : t)) };
 }
 
+/**
+ * Hesabı eşit bölüşme: toplam, sen dahil (arkadaş sayısı + 1) kişiye bölünür. Arkadaşların payı aşağı
+ * yuvarlanır; artan kuruşlar senin payına kalır (toplam her zaman tutar).
+ */
+export function equalShares(total: Money, friends: number): Money[] {
+  if (friends <= 0 || !isMoney(total) || total <= 0) return [];
+  const each = Math.floor(total / (friends + 1));
+  return Array.from({ length: friends }, () => each);
+}
+
 /** İşlemi siler; bir gider siliniyorsa ona bağlı iadeler de silinir. Silinenleri de döndürür (geri alma için). */
 export function deleteTx(data: Data, id: ID): { data: Data; removed: Tx[] } {
   const removed = data.txs.filter((t) => t.id === id || (t.type === 'refund' && t.refundOf === id));
@@ -248,7 +259,7 @@ export interface AccountDraft {
 function assetFields(d: AccountDraft): Pick<Account, 'asset'> & { openingBalance: Money } | null {
   if (d.kind !== 'investment' || !d.asset) return null;
   const opening = d.asset.opening
-    .map((l) => ({ unit: l.unit, qty: roundQty(l.qty, l.unit), price: l.price }))
+    .map((l) => ({ unit: l.unit, qty: roundQty(l.qty, l.unit), price: l.price, ...(l.cost !== undefined ? { cost: l.cost } : {}) }))
     .filter((l) => l.qty > 0)
     .sort((a, b) => unitOrder(a.unit, b.unit));
   return { asset: { opening }, openingBalance: opening.reduce((s, l) => s + valueOf(l.qty, l.price), 0) };
@@ -570,12 +581,35 @@ export function confirmOccurrence(
 
 // ───────────────────────── Hedefler ─────────────────────────
 
-export function addGoal(data: Data, d: { title: string; target: Money; accountId: ID }, now = Date.now()) {
+/**
+ * Hedef ekler. accountId verilirse yatırım hedefi (o hesaba net katkıyla ölçülür); verilmezse kumbara
+ * (para günlük hesapta durur, `saved` kadarı kullanılabilir paradan ayrılır).
+ */
+export function addGoal(data: Data, d: { title: string; target: Money; accountId?: ID | null; saved?: Money }, now = Date.now()) {
   if (!d.title.trim()) fail('err.goalName');
   positive(d.target, 'err.goalTargetPositive');
-  if (!isInvestment(data.accounts.find((a) => a.id === d.accountId))) fail('err.goalInv');
-  const goal: Goal = { id: newId(), title: d.title.trim().slice(0, 60), target: d.target, accountId: d.accountId, createdAt: now };
+  const goal: Goal = { id: newId(), title: d.title.trim().slice(0, 60), target: d.target, createdAt: now };
+  if (d.accountId) {
+    if (!isInvestment(data.accounts.find((a) => a.id === d.accountId))) fail('err.goalInv');
+    goal.accountId = d.accountId;
+  } else {
+    if (d.saved !== undefined && (!isMoney(d.saved) || d.saved < 0)) fail('err.amountPositive');
+    goal.saved = d.saved ?? 0;
+  }
   return { data: { ...data, goals: [...data.goals, goal] }, goal };
+}
+
+/**
+ * Kumbaraya para koyar (delta > 0) ya da çıkarır (delta < 0). Para hesaplar arasında yer değiştirmez; yalnız
+ * kullanılabilir paradan ayrılan tutar değişir. Ayrılandan fazlası çıkarılamaz.
+ */
+export function moveGoalMoney(data: Data, id: ID, delta: Money): Data {
+  const g = data.goals.find((x) => x.id === id) ?? fail('err.goalNotFound');
+  if (g.accountId) fail('err.goalNotKumbara');
+  if (!isMoney(delta) || delta === 0) fail('err.amountPositive');
+  const saved = (g.saved ?? 0) + delta;
+  if (saved < 0) fail('err.goalTakeTooMuch', { amount: String(g.saved ?? 0) });
+  return { ...data, goals: data.goals.map((x) => (x.id === id ? { ...x, saved } : x)) };
 }
 export function updateGoal(data: Data, id: ID, d: { title: string; target: Money }): Data {
   if (!d.title.trim()) fail('err.goalName');
@@ -620,9 +654,57 @@ export function removeCategory(data: Data, id: ID): Data {
   return { ...data, categories: data.categories.filter((c) => c.id !== id) };
 }
 
+// ───────────────────────── Gece molası ─────────────────────────
+
+/** Bekletilecek harcama: gider taslağı gibi doğrulanır (tarih bugün), sonra listeye eklenir. */
+export function addWish(data: Data, d: { amount: Money; accountId: ID; categoryId: ID; note?: string; tags?: string[] }, today: ISODate, now = Date.now()): { data: Data; wish: Wish } {
+  validateTx(data, { type: 'expense', amount: d.amount, date: today, accountId: d.accountId, categoryId: d.categoryId }, today);
+  const wish: Wish = { id: newId(), amount: d.amount, accountId: d.accountId, categoryId: d.categoryId, date: today, createdAt: now };
+  const note = d.note?.trim();
+  if (note) wish.note = note.slice(0, 200);
+  const tags = normalizeTags(d.tags);
+  if (tags.length) wish.tags = tags;
+  return { data: { ...data, settings: { ...data.settings, waitlist: [...(data.settings.waitlist ?? []), wish] } }, wish };
+}
+
+/**
+ * Bekleyen harcamayı sonuçlandırır: buy → bugünün tarihiyle gider olarak kaydedilir; değilse yalnız silinir.
+ */
+export function resolveWish(data: Data, id: ID, buy: boolean, today: ISODate, now = Date.now()): Data {
+  const list = data.settings.waitlist ?? [];
+  const w = list.find((x) => x.id === id) ?? fail('err.wishNotFound');
+  const next: Data = { ...data, settings: { ...data.settings, waitlist: list.filter((x) => x.id !== id) } };
+  if (!buy) return next;
+  return addTx(next, { type: 'expense', amount: w.amount, date: today, accountId: w.accountId, categoryId: w.categoryId, note: w.note, tags: w.tags }, today, now).data;
+}
+
+// ───────────────────────── Durum (lise / üniversite / çalışıyorum) ─────────────────────────
+
+/**
+ * Durumu kaydeder ve kategorileri ona göre düzenler: kullanıcının adını değiştirmediği varsayılan kategoriler
+ * yeni adını alır (ör. "Yurt & kira" → "Kira"), eksik olanlar eklenir, o duruma uymayanlardan kullanılmamış
+ * olanlar arşivlenir (kullanılmış olan dokunulmadan kalır). Geri alınabilir; veri silinmez.
+ */
+export function setLifeStage(data: Data, stage: LifeStage | null): Data {
+  const plan = stageCategoryPlan(stage ?? 'uni');
+  const used = (id: ID) => isCategoryUsed(data, id);
+  const categories = data.categories.map((c) => {
+    const rename = plan.rename.get(c.id);
+    let next = c;
+    if (rename && rename.from.includes(c.name) && c.name !== rename.to) next = { ...next, name: rename.to };
+    if (plan.hide.has(c.id) && !used(c.id) && !c.archived && plan.knownNames(c.id).includes(c.name)) next = { ...next, archived: true };
+    // Bu durumda gerekli olup önceden arşivlenmiş varsayılan kategori geri gelir.
+    if (plan.show.has(c.id) && c.archived && plan.knownNames(c.id).includes(next.name)) next = { ...next, archived: false };
+    return next;
+  });
+  for (const add of plan.add) if (!categories.some((c) => c.id === add.id)) categories.push({ ...add });
+  return { ...data, categories, settings: { ...data.settings, lifeStage: stage } };
+}
+
 // ───────────────────────── Ayarlar ─────────────────────────
 
 export function updateSettings(data: Data, patch: Partial<Settings>): Data {
+  if (patch.periodStartDay !== undefined && (!Number.isInteger(patch.periodStartDay) || patch.periodStartDay < 1 || patch.periodStartDay > 28)) fail('err.periodDay');
   if (patch.monthlyBudget != null && (!isMoney(patch.monthlyBudget) || patch.monthlyBudget <= 0)) fail('err.budgetPositive');
   if (patch.reserve !== undefined && (!isMoney(patch.reserve) || patch.reserve < 0)) fail('err.reserveNegative');
   if (patch.monthEndFloor != null && (!isMoney(patch.monthEndFloor) || patch.monthEndFloor < 0)) fail('err.floorNegative');

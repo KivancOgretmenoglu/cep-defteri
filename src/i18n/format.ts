@@ -40,6 +40,14 @@ export const lower = (s: string) => s.toLocaleLowerCase(getLang() === 'en' ? 'en
 
 /** Yüzde: Türkçede "%55" / ekli "%55'i" (src/domain/tr.ts), İngilizcede "55%". */
 export const pctPlain = (n: number) => (getLang() === 'en' ? `${n}%` : `%${n}`);
+/** 0.125 → "+%12,5" (en: "+12.5%"): işaretli, en fazla bir ondalık. */
+export function pctSigned(ratio: number): string {
+  const lang = getLang();
+  const v = Math.round(Math.abs(ratio) * 1000) / 10;
+  const n = new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'tr-TR', { maximumFractionDigits: 1 }).format(v);
+  const sign = v === 0 ? '' : ratio > 0 ? '+' : '−';
+  return lang === 'en' ? `${sign}${n}%` : `${sign}%${n}`;
+}
 export const pctForm = (n: number, form: PctForm) => (getLang() === 'en' ? `${n}%` : pct(n, form));
 
 /** Intl yerel ayarı (tarih/saat biçimleri için). */

@@ -13,8 +13,8 @@ import { pct, type PctForm } from './tr';
  */
 import type { Data, Lang } from './types';
 import { formatMoney, hiddenMoney } from './money';
-import { daysInMonth, dayOfMonth, diffDays, monthOf, shortDate, type ISODate } from './dates';
-import { availability, budgetStatus, goalProgress, isDaily, monthSummary, upcomingOutflows } from './ledger';
+import { diffDays, monthOf, shortDate, type ISODate } from './dates';
+import { availability, goalProgress, isDaily, monthSummary, periodBudget, upcomingOutflows } from './ledger';
 import { categoryName } from './defaults';
 import { translator } from '../i18n/core';
 import { spendingImprovement } from './rings';
@@ -50,7 +50,7 @@ export function mascotMood(data: Data, today: ISODate, lang: Lang = 'tr'): MoodR
   const av = availability(data, today);
   // Bakiye gizliyken toplam bakiyeden türeyen tutarlar notta da gizlenir.
   const tlb = (k: number) => (data.settings.hideTotals ? hiddenMoney(lang) : tl(k));
-  const budget = budgetStatus(data, month, today);
+  const budget = periodBudget(data, today);
   const goals = data.goals.map((g) => goalProgress(data, g)).filter((g) => g !== null);
 
   // 1) Bekleyen ödemeler bakiyeyi aşıyor.
@@ -84,7 +84,7 @@ export function mascotMood(data: Data, today: ISODate, lang: Lang = 'tr'): MoodR
 
   // 3) Bütçe aşımı / sıkışma.
   if (budget.state === 'over' && budget.budget !== null) {
-    const left = daysInMonth(month) - dayOfMonth(today);
+    const left = budget.daysLeft - 1; // bugünden sonra dönemde kalan gün
     return {
       mood: 'thoughtful',
       text: t('mood.over.text', { amount: tl(budget.spent - budget.budget) }),
@@ -130,7 +130,7 @@ export function mascotMood(data: Data, today: ISODate, lang: Lang = 'tr'): MoodR
   // 4) Yaklaşan ödemeler ayrılınca kullanılabilir para daralıyor (bütçe tanımlıysa ölçülebilir).
   //    Yalnız bekleyen ödeme varsa tetiklenir; yapılmış yatırım katkısı tek başına bu uyarıyı doğurmaz.
   if (budget.budget !== null && av.paymentsTotal > 0) {
-    const typicalDaily = Math.floor(budget.budget / daysInMonth(month));
+    const typicalDaily = Math.floor(budget.budget / (diffDays(budget.to, budget.from) + 1));
     if (av.perDay < typicalDaily / 2) {
       const up = upcomingOutflows(data, today, 7);
       return {

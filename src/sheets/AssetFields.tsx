@@ -74,6 +74,8 @@ export interface LotRow {
   unit: AssetUnit;
   qty: string;
   price: string;
+  /** Zamanında ödenen toplam (isteğe bağlı; maliyet ve kâr/zarar için). */
+  cost?: string;
 }
 
 let rowSeq = 0;
@@ -82,7 +84,7 @@ const rowId = () => `lot-${++rowSeq}`;
 /** Hesabın açılış kalemlerinden form satırları. */
 export function lotRowsFrom(lots: AssetLot[] | undefined): LotRow[] {
   const lang = getLang();
-  return (lots ?? []).map((l) => ({ id: rowId(), unit: l.unit, qty: qtyToInput(l.qty, l.unit, lang), price: moneyToInput(l.price) }));
+  return (lots ?? []).map((l) => ({ id: rowId(), unit: l.unit, qty: qtyToInput(l.qty, l.unit, lang), price: moneyToInput(l.price), cost: l.cost !== undefined ? moneyToInput(l.cost) : '' }));
 }
 
 /** Satırları açılış kalemlerine çevirir; miktarı boş satırlar atlanır. Hatada sözlük anahtarı döner. */
@@ -96,7 +98,13 @@ export function parseLotRows(rows: LotRow[]): { lots: AssetLot[] } | { error: Ke
     const price = parseMoney(r.price);
     if (price === null) return { error: 'err.assetPrice' };
     if (lots.some((l) => l.unit === r.unit)) return { error: 'err.assetDupUnit' };
-    lots.push({ unit: r.unit, qty, price });
+    const lot: AssetLot = { unit: r.unit, qty, price };
+    if (r.cost?.trim()) {
+      const cost = parseMoney(r.cost);
+      if (cost === null || cost <= 0) return { error: 'err.assetCost' };
+      lot.cost = cost;
+    }
+    lots.push(lot);
   }
   return { lots };
 }
@@ -158,16 +166,18 @@ export function OpeningLots({ rows, onChange }: { rows: LotRow[]; onChange: (row
                 <QtyInput label={T('asset.openingQty', { unit: u })} value={r.qty} onChange={(qty) => patch(r.id, { qty })} />
                 <PriceInput label={T('asset.unitPriceLabel', { unit: u })} value={r.price} onChange={(price) => patch(r.id, { price })} />
               </div>
+              <PriceInput label={T('asset.lotCost')} value={r.cost ?? ''} onChange={(cost) => patch(r.id, { cost })} />
             </li>
           );
         })}
       </ul>
       {rows.length < ALL_UNITS.length && (
-        <button type="button" className="btn btn--ghost btn--small" onClick={() => onChange([...rows, { id: rowId(), unit: nextFreeUnit(rows), qty: '', price: '' }])}>
+        <button type="button" className="btn btn--ghost btn--small" onClick={() => onChange([...rows, { id: rowId(), unit: nextFreeUnit(rows), qty: '', price: '', cost: '' }])}>
           <Plus size={16} /> {T('asset.addRow')}
         </button>
       )}
       {total > 0 && <p className="note-line">{T('asset.openingValue', { amount: formatMoney(total) })}</p>}
+      <p className="note-line">{T('asset.lotCostHint')}</p>
     </>
   );
 }

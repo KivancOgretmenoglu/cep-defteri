@@ -202,12 +202,12 @@ describe('ana ekran aracı', () => {
     expect(p.note).toBe('');
     expect(p.negative).toBe(false);
   });
-  it('gizli tutar, örnek veri ve 30 günlük dönem', () => {
+  it('gizli tutar, örnek veri ve maaş günü dönemi', () => {
     const { d } = withPlans();
     const hidden = widgetPayload(A.updateSettings(d, { hideTotals: true }), TODAY, 'demo');
     expect(hidden.amount).toBe('•••• TL');
     expect(hidden.note).toBe('örnek veri');
-    expect(widgetPayload(A.updateSettings(d, { periodMode: 'days30' }), TODAY, 'real').label).toBe('13 Kasım tarihine kadar');
+    expect(widgetPayload(A.updateSettings(d, { periodStartDay: 15 }), TODAY, 'real').label).toBe('14 Kasım tarihine kadar');
     expect(widgetPayload(emptyData(), TODAY, 'real').amount).toBe('—');
   });
 });

@@ -28,6 +28,11 @@ export interface AssetLot {
   unit: AssetUnit;
   qty: number;
   price: Money;
+  /**
+   * İsteğe bağlı: bu miktar için zamanında toplam ne ödendi (kuruş, alış maliyeti). Varsa ortalama maliyet ve
+   * kâr/zarar bununla hesaplanır; yoksa açılış değeri (qty × price) taban alınır ve "maliyet bilinmiyor" denir.
+   */
+  cost?: Money;
 }
 
 /** Yatırım hesabının altın/döviz modu. Varlığı yeterlidir; açılış kalemleri boş olabilir. */
@@ -49,6 +54,7 @@ export const isQty = (v: unknown): v is number => typeof v === 'number' && Numbe
 export function isAssetLot(v: unknown): v is AssetLot {
   if (typeof v !== 'object' || v === null) return false;
   const o = v as Record<string, unknown>;
+  if (o.cost !== undefined && !(Number.isSafeInteger(o.cost) && (o.cost as number) > 0)) return false;
   return isAssetUnit(o.unit) && isQty(o.qty) && Number.isSafeInteger(o.price) && (o.price as number) > 0;
 }
 

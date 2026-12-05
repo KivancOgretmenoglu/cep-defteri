@@ -80,7 +80,7 @@ export function duplicateTx(tx: Tx, data: Data, accounts: Map<ID, Account>, toda
   openTxPrefilled(
     {
       tab, dir, amount: inputFromMoney(tx.amount), categoryId: tx.categoryId ?? null, personId,
-      split: false, splitPerson: firstPerson, splitShare: '', tags: tx.tags ?? [], tagInput: '',
+      split: false, splitPeople: [], splitMode: 'equal', splitShares: {}, tags: tx.tags ?? [], tagInput: '',
       accountId, toAccountId, invId: '', date: today, note: tx.note ?? '', showNote: !!tx.note || !!tx.tags?.length,
     },
     { catIds: data.categories.map((c) => c.id), accIds: data.accounts.map((a) => a.id) },

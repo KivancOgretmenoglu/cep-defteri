@@ -108,8 +108,11 @@ jobs:
           target_commitish: ${{ github.sha }}
           prerelease: true
           make_latest: false
-          files: CepDefteri-*.apk
+          files: |
+            CepDefteri-*.apk
+            CepDefteri-*.aab
           body: |
             ⚠️ **Test edilmemiş sürüm** (dal: `${{ github.ref_name }}`, commit: `${{ github.sha }}`). Denemek için.
             Telefonda bu sayfadan **CepDefteri-1.0.${{ github.run_number }}.apk** dosyasını indirip aç. Android "bilinmeyen uygulamalar" izni isteyebilir.
             ${{ steps.sign.outputs.signed == 'true' && 'Kalıcı anahtarla imzalandı: önceki sürümün üzerine kurabilirsin, verilerin korunur.' || '⚠️ Geçici test anahtarıyla imzalandı: önceki bir sürüm yüklüyse önce Ayarlar → Yedek indir, sonra eski uygulamayı kaldırıp bunu kur.' }}
+            Play Console'a yüklemek için **CepDefteri-1.0.${{ github.run_number }}.aab** dosyasını kullan (telefona kurulmaz).

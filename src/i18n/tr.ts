@@ -3,6 +3,7 @@
  * Değer bir metin ("{ad}" yer tutuculu) ya da dil bilgisi gerektiren yerlerde küçük bir işlevdir.
  */
 import type { Entry } from './core';
+import { nameDat } from '../domain/tr';
 import { hintsTr } from './hints.tr';
 import { assetsTr } from './assets.tr';
 import { defaultsTr } from './defaults.tr';
@@ -13,6 +14,7 @@ import { guideTr } from './guide.tr';
 import { polishTr } from './polish.tr';
 import { emptyTr } from './empty.tr';
 import { accdelTr } from './accdel.tr';
+import { v2Tr } from './v2.tr';
 
 export const tr = {
   ...hintsTr,
@@ -127,9 +129,9 @@ export const tr = {
   'due.expected': "beklenen",
   'due.transfer': "aktarım",
   'due.reserved': "ayrıldı",
-  'due.received': "Geldi",
-  'due.moved': "Aktarıldı",
-  'due.paid': "Ödendi",
+  'due.received': "Geldi ✓",
+  'due.moved': "Aktar ✓",
+  'due.paid': "Öde ✓",
   'chart.needTwoDays': "Grafik için en az iki günlük kayıt gerekiyor.",
   'chart.lastValue': "Son değer {day}: {amount}",
   'chart.projectedOn': "{date} tahmini {amount}",
@@ -139,7 +141,6 @@ export const tr = {
   'common.days': "{n} gün",
   'common.add': "Ekle",
   'common.all': "Tümü",
-  'home.periodDays30': "önümüzdeki 30 gün (son gün {date})",
   'home.periodMonth': "{month} sonuna kadar",
   'home.showBalances': "Bakiyeleri göster",
   'home.hideBalances': "Bakiyeleri gizle",
@@ -347,6 +348,8 @@ export const tr = {
   'bk.account': "hesap kaydı.",
   'bk.goal': "hedef kaydı.",
   'bk.tags': "etiketler.",
+  'bk.waitlist': "gece molası listesi.",
+  'bk.settingValue': "ayarlarda geçersiz değer.",
   'bk.period': "dönem ayarı.",
   'bk.lang': "dil ayarı.",
   'bk.valuation': "değerleme kaydı.",
@@ -472,10 +475,7 @@ export const tr = {
   'people.youOweHint': "kullanılabilir paradan ayrıldı",
   'people.people': "Kişiler",
   'people.settled': "hesap kapalı",
-  'people.iGave': "Ben verdim",
-  'people.iGot': "Ben aldım",
-  'people.theyPaid': "O ödedi",
-  'people.help': "“Ben verdim”: borç verdin ya da ona olan borcunu ödedin. “Ben aldım”: borç aldın ya da sana olan borcunu ödedi. “O ödedi”: senin harcamanı o ödedi (harcama sana yazılır, ona borçlanırsın).",
+  'people.help': "“Verdim”: ona borç verdin ya da ona olan borcunu ödedin. “Aldım”: ondan borç aldın ya da o sana olan borcunu ödedi. “Benim yerime ödedi”: senin harcamanı o ödedi; harcama sana yazılır, ona borçlanırsın.",
   'people.recent': "Son hareketler",
   'common.edit': "Düzenle",
   'freq.once': "Bir kez",
@@ -530,10 +530,7 @@ export const tr = {
   'bud.chipInvest': "Aylık yatırım",
   'bud.endedPlans': "Biten / iptal edilen planlar ({n})",
   'bud.howTitle': "Kullanılabilir para nasıl hesaplanıyor?",
-  'bud.howBody': "Günlük hesaplarındaki para − dönem sonuna kadar bekleyen ödemeler (gecikmişler dahil) − planlı yatırım aktarımları − kenarda tuttuğun birikim payı. Beklenen gelir, gelene kadar eklenmez. Yatırım hesabındaki para hiç sayılmaz.",
-  'bud.period': "Dönem",
-  'bud.periodMonth': "Ay sonuna kadar",
-  'bud.period30': "30 gün",
+  'bud.howBody': "Günlük hesaplarındaki para − dönem sonuna kadar bekleyen ödemeler (gecikmişler dahil) − planlı yatırım aktarımları − kenarda tuttuğun birikim payı − kumbaraya ayırdığın − arkadaşlara borcun. Beklenen gelir, gelene kadar eklenmez. Yatırım hesabındaki para hiç sayılmaz.",
   'bud.reserve': "Birikim payı",
   'bud.reserveHint': "Günlük hesapta dokunmadan tuttuğun tutar",
   'bud.reserveSet': "Birikim payı {amount}",
@@ -547,7 +544,7 @@ export const tr = {
   'inv.flowsAdded': "sonrasındaki net hareket {amount} eklendi",
   'inv.updateValue': "Değeri güncelle",
   'inv.moveIn': "Para aktar",
-  'inv.withdraw': "Çek",
+  'inv.withdraw': "Para çek",
   'inv.yourMoney': "Senin koyduğun para",
   'inv.thisMonth': "Bu ay yatırılan",
   'inv.totalIn': "Toplam yatırılan",
@@ -561,8 +558,8 @@ export const tr = {
   'inv.goal': "Hedef",
   'inv.goalDone': "“{goal}” tamam! Net katkın {amount}.",
   'inv.goalNear': "“{goal}” hedefinin {pct}.",
-  'inv.goalWhy': "Hedef ilerlemesi senin koyduğun net paraya göre ölçülür; piyasa değeri değişince geri gitmez.",
-  'inv.goalsEmpty': "İstersen bir hedef koy (ör. yaz okulu için {amount}). İlerlemesi net katkıya göre ölçülür.",
+  'inv.goalWhy': "Hedef ilerlemesi senin koyduğun net paraya göre ölçülür (takip öncesi katkı dahil); piyasa değeri değişince geri gitmez.",
+  'inv.goalsEmpty': "İstersen bir hedef koy (ör. yaz okulu için {amount}). İlerlemesi net katkıya göre ölçülür (takip öncesi katkı dahil).",
   'inv.goalLabel': "{goal} hedefi",
   'inv.reached': "Ulaşıldı",
   'inv.left': "{amount} kaldı",
@@ -651,8 +648,8 @@ export const tr = {
   'txs.deletedWithRefunds': "Silindi (bağlı {n} iade ile)",
   'txs.deleted': "Silindi",
   'txs.needAccount': "Önce paranın durduğu bir hesap ekle (banka ya da nakit).",
-  'txs.chipOwesYou': "sana {amount}",
-  'txs.chipYouOwe': "sen {amount}",
+  'txs.chipOwesYou': "sana {amount} borçlu",
+  'txs.chipYouOwe': "ona {amount} borçlusun",
   'txs.editTitle': "İşlemi düzenle",
   'txs.newTitle': "Yeni işlem",
   'txs.investIn': "Yatırıma aktar",
@@ -670,7 +667,7 @@ export const tr = {
   'txs.whichAccountIn': "Hangi hesaba geldi?",
   'txs.whichAccountOut': "Hangi hesaptan?",
   'txs.orSomeoneElse': "ya da başkası ödedi:",
-  'txs.paidByNote': "Harcama sana yazılır; {name} kişisine bu tutar kadar borçlanırsın. Ödediğinde “Borç” sekmesinden “Ben verdim” ile kapatırsın.",
+  'txs.paidByNote': ((v) => `Harcama sana yazılır; ${v.name} kişisine bu tutar kadar borçlanırsın. Ödediğinde Borçlar ekranından “${nameDat(String(v.name))} verdim” ile kapatırsın.`) as Entry,
   'txs.split': "Hesabı bölüş",
   'txs.addPersonFirst': "Önce bir kişi ekle.",
   'txs.splitWith': "Kiminle bölüştün?",
@@ -678,8 +675,8 @@ export const tr = {
   'txs.splitNote1': "Senin harcaman",
   'txs.splitNote2': " olarak yazılır; {name} sana",
   'txs.splitNote3': " borçlu olur. Toplam {total} hesabından çıkar.",
-  'txs.debtOut': "Ben verdim / ödedim",
-  'txs.debtIn': "Ben aldım / o ödedi",
+  'txs.debtOut': "Ona verdim",
+  'txs.debtIn': "Ondan aldım",
   'txs.withWhom': "Kiminle?",
   'txs.whichAccountGave': "Hangi hesaptan verdin?",
   'txs.debtOutNote': "Ona borç verdin ya da ona olan borcunu ödedin. Gider sayılmaz.",
@@ -803,7 +800,7 @@ export const tr = {
   'plan.instLast': "Son taksit {date}.",
   'plan.instHintPre': "Tutar alanına",
   'plan.instHintBold': "bir taksitin",
-  'plan.instHintPost': " tutarını yaz. Her taksit vadesinde ayrı ayrı “Ödendi” ile kaydedilir.",
+  'plan.instHintPost': " tutarını yaz. Her taksit vadesinde ayrı ayrı “Öde ✓” ile kaydedilir.",
   'plan.endedNote': "Bu plan {date} tarihinde bitti/iptal edildi. Geçmiş kayıtları duruyor.",
   'plan.notAuto': "Vadesi gelince kendiliğinden gerçekleşmez; “{verb}” deyip tutarı düzeltebilirsin.",
   'plan.incomeNote': " Beklenen gelir, gelene kadar bakiyeye ve kullanılabilir paraya eklenmez.",
@@ -816,7 +813,7 @@ export const tr = {
   'goal.name': "Hedefin adı",
   'goal.ph': "ör. Yaz okulu, acil durum fonu",
   'goal.target': "Hedef: net katkı",
-  'goal.note': "İlerleme, piyasa değerine göre değil, bu hesaba senin koyduğun net paraya (katkı − çekim) göre ölçülür. Böylece fiyat dalgalanması hedefini geri götürmez.",
+  'goal.note': "İlerleme, piyasa değerine göre değil, bu hesaba senin koyduğun net paraya göre ölçülür: takip öncesi katkı dahil, katkı − çekim. Böylece fiyat dalgalanması hedefini geri götürmez.",
   'cat.updated': "Kategori güncellendi",
   'cat.added': "Kategori eklendi",
   'cat.restored': "Kategori geri getirildi",
@@ -947,7 +944,7 @@ export const tr = {
   'notif.today': "Bugün",
   'notif.tomorrow': "Yarın",
   'notif.transferBody': "Aktarımı yapınca Cep Defteri’nde onayla.",
-  'notif.payBody': "Ödeyince Cep Defteri’nde “Ödendi” ile kaydet.",
+  'notif.payBody': "Ödeyince Cep Defteri’nde “Öde ✓” ile kaydet.",
   'notif.incomeTitle': "{title} geldi mi?",
   'notif.incomeBody': "Beklenen {amount}. Gelince kaydet.",
   'notif.remTitle': "Bugünkü harcamalarını girdin mi?",
@@ -1013,5 +1010,6 @@ export const tr = {
   ...polishTr,
   ...emptyTr,
   ...accdelTr,
+  ...v2Tr,
   // @end
 } satisfies Record<string, Entry>;
