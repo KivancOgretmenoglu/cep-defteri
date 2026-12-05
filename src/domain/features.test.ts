@@ -3,6 +3,7 @@ import { emptyData } from './defaults';
 import * as A from './actions';
 import * as L from './ledger';
 import { dueWishes, isNightHour, shouldAskNight, wishDueAt, wishNight } from './nightPause';
+import { mascotMood } from './mood';
 import { addDays, weekStart } from './dates';
 import type { PriceBook } from './prices';
 import type { Data } from './types';
@@ -169,6 +170,56 @@ describe('“bu hızla para X’inde biter”', () => {
     let fresh = setup('2026-12-04');
     fresh.d = spend(fresh.d, fresh.bank, 100, '2026-12-04');
     expect(L.runOut(fresh.d, TODAY)).toBeNull();
+  });
+
+  /** 540 TL kullanılabilir, günde 140 TL → 8 Ara'da biter (dönem sonu 31 Ara). */
+  function shortRun() {
+    let { d, bank } = setup('2026-11-20', 3000);
+    for (let i = 1; i <= 14; i++) d = spend(d, bank, 140, addDays(TODAY, -i));
+    d = spend(d, bank, 500, TODAY);
+    const income = (x: Data, amount: number, startDate: string) =>
+      A.addPlan(x, { kind: 'income', title: 'Burs', amount: TL(amount), accountId: bank, categoryId: 'i-scholarship', freq: 'monthly', startDate }).data;
+    return { d, income };
+  }
+
+  it('beklenen gelir kullanılabilir paraya eklenmez ama para bitmeden geliyorsa tahminde ayrıca söylenir', () => {
+    const { d, income } = shortRun();
+    expect(L.runOut(d, TODAY)!.withExpected).toBeNull();
+
+    // 7 Ara'da 5.000 TL: (540 + 5.000) ÷ 140 = 39 gün → dönem sonuna yetiyor
+    const rich = L.runOut(income(d, 5000, '2026-12-07'), TODAY)!;
+    expect([rich.date, rich.enough]).toEqual(['2026-12-08', false]);
+    expect(rich.withExpected).toEqual({ amount: TL(5000), total: TL(5540), days: 39, date: '2027-01-13', enough: true });
+    expect(L.availability(income(d, 5000, '2026-12-07'), TODAY).available).toBe(TL(540));
+
+    // 7 Ara'da 1.000 TL: 1.540 ÷ 140 = 11 gün → 16 Ara, yine yetmiyor
+    const some = L.runOut(income(d, 1000, '2026-12-07'), TODAY)!;
+    expect(some.withExpected).toEqual({ amount: TL(1000), total: TL(1540), days: 11, date: '2026-12-16', enough: false });
+
+    // 20 Ara'daki gelir para bittikten sonra geliyor: hesaba katılmaz
+    expect(L.runOut(income(d, 5000, '2026-12-20'), TODAY)!.withExpected).toBeNull();
+  });
+
+  it('maskot: bütçe yolunda ama para yetmiyorsa ikisini birlikte söyler; beklenen gelir yetiriyorsa “yolunda”; bütçe yoksa yargı yok', () => {
+    const { d: base, income } = shortRun();
+    const short = translate('tr', 'mood.planShort.text');
+    // Bütçe yokken yargısız özet: bitiş uyarısı maskota taşınmaz (Özet'teki tahmin satırı yine görünür).
+    expect(mascotMood(base, TODAY).text).not.toBe(short);
+    // 10.000 TL bütçe: esnek harcama 1.060 TL, ayın %16'sı geçti → tempo yolunda, ama para 8 Ara'da bitiyor.
+    const d = A.updateSettings(base, { monthlyBudget: TL(10000) });
+    expect(L.periodBudget(d, TODAY).state).toBe('on-track');
+    const m = mascotMood(d, TODAY);
+    expect([m.text, m.mood]).toEqual([short, 'calm']);
+    expect(m.why).toContain('8 Ara');
+    expect(m.why).toMatch(/%\d+'/); // bütçe gerekçesi de duruyor
+    expect(mascotMood(income(d, 5000, '2026-12-07'), TODAY).text).toBe(translate('tr', 'mood.onTrack.text'));
+    const later = mascotMood(income(d, 1000, '2026-12-07'), TODAY);
+    expect(later.text).toBe(short);
+    expect(later.why).toContain('16 Ara');
+    const hidden = mascotMood(A.updateSettings(d, { hideTotals: true }), TODAY);
+    expect(hidden.text).toBe(short);
+    expect(hidden.why).not.toMatch(/Ara|TL/);
+    expect(mascotMood(d, TODAY, 'en').text).toBe(translate('en', 'mood.planShort.text'));
   });
 });
 

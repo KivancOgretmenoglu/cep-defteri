@@ -30,11 +30,15 @@ export const v2En = {
 
   // Run-out
   'runout.enough': "At this pace (~{pace} a day) it lasts until the period ends.",
-  'runout.enoughHidden': "At this pace it lasts until the period ends.",
   'runout.short': "At this pace (~{pace} a day) your money runs out around {date}.",
-  'runout.shortHidden': "At this pace your money runs out around {date}.",
+  'runout.shortExpEnough': "With the expected {amount}, this pace (~{pace} a day) lasts until the period ends; without it, your money runs out around {date}.",
+  'runout.shortExpLater': "At this pace (~{pace} a day) your money runs out around {date}; with the expected {amount} it lasts until around {date2}.",
   'runout.why': "Over the last {n} days you spent {pace} a day on average, planned payments excluded. Available {available} ÷ {pace} ≈ {days} days.",
-  'runout.whyHidden': "Based on your average spending over the last {n} days, planned payments excluded.",
+  'runout.whyExpected': " The expected {amount} isn't added to available money until it arrives; with it, {total} ÷ {pace} ≈ {days} days.",
+  'mood.planShort.text': "Spending fits the plan, but at this pace your money may not last the period.",
+  'mood.runOut.why': "On the other hand, over the last {n} days you spent {pace} a day on average, planned payments excluded; at this pace your available money ({available}) runs out around {date}, and the period ends on {end}. Aim for ~{perDay} a day to make it last.",
+  'mood.runOut.whyExpected': " Even with the expected {amount} it lasts only until around {date2}.",
+  'mood.runOut.whyHidden': "On the other hand, at your average spending over the last {n} days (planned payments excluded), your available money runs out before the period ends. Show amounts for details.",
 
   // Weekly view
   'week.title': "This week",
@@ -79,7 +83,7 @@ export const v2En = {
 
   // Simple summary
   'simple.toggle': "Simple summary",
-  'simple.hint': "Summary shows only the mascot, available money, your goal, upcoming items and recent entries.",
+  'simple.hint': "Summary shows only the mascot, available money, your goal, upcoming items and recent entries; the backup reminder still appears when needed. The monthly report card is in Reports.",
   'simple.switchOn': "Switch to simple view",
   'simple.switchOff': "Show all sections",
   'simple.how': "How is this worked out?",
@@ -137,7 +141,7 @@ export const v2En = {
   'cost.pl': "Gain/loss",
   'cost.realized': "Realized from sales",
   'cost.avg': "avg cost {price}",
-  'cost.unknownNote': "Some pre-tracking holdings have no purchase cost; their starting value is used instead. Edit the account and fill in “Total you paid” for an exact cost.",
+  'cost.unknownNote': "Some pre-tracking holdings have no purchase cost; their starting value is used instead. Edit the account and fill in “Total you paid when buying” for an exact cost.",
   'cost.simpleNote': "Simple rate: it doesn't account for when the money went in.",
   'cost.purchases': "Purchases",
   'cost.openingRow': "Before tracking",
@@ -147,9 +151,13 @@ export const v2En = {
   'cost.noPrice': "No current price; gain/loss can't be calculated.",
   'cost.tlNote': "Cost = pre-tracking contribution + net contributions (in − out).",
   'cost.unknownPrior': "Cost and return can't be calculated because it's unknown how much you put in before tracking.",
-  'asset.lotCost': "Total you paid",
+  'asset.lotCost': "Total you paid when buying",
+  'asset.openingPriceLabel': "Value of 1 {unit}",
+  'asset.lotValueLine': "Value at tracking start {value} ({qty} × {price}).",
+  'asset.lotCostLine': " Your cost {cost}, {unitCost} each.",
+  'asset.lotNoCostLine': " If you leave the price paid empty, this value is used as your cost.",
   'err.assetCost': "Enter the total you paid above zero, or leave it empty.",
-  'asset.lotCostHint': "Optional: enter what you paid for these back then; average cost and gain/loss use it.",
+  'asset.lotCostHint': "Optional: enter what you paid when you bought these; average cost and gain/loss use it.",
 
   // CSV import
   'imp.title': "Import CSV",

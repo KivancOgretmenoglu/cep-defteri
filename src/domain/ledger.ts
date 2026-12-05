@@ -953,6 +953,22 @@ export interface RunOut {
   date: ISODate;
   /** true: dönem sonuna kadar yetiyor. */
   enough: boolean;
+  /**
+   * Para dönem sonundan önce bitiyorsa: dönem içinde beklenen gelir gelirse ne olur. Beklenen gelir
+   * kullanılabilir paraya hiç eklenmez (gelene kadar sayılmaz); yalnız tahmin cümlesinde ayrıca söylenir.
+   * Para bitmeden (o gün dahil) gelecek gelirler sayılır. Yetiyorsa ya da hesaba katılacak gelir yoksa null.
+   */
+  withExpected: ExpectedRunOut | null;
+}
+
+export interface ExpectedRunOut {
+  /** Hesaba katılan beklenen gelir toplamı. */
+  amount: Money;
+  /** Kullanılabilir para + bu gelirler. */
+  total: Money;
+  days: number;
+  date: ISODate;
+  enough: boolean;
 }
 
 /**
@@ -966,7 +982,22 @@ export function runOut(data: Data, today: ISODate, av: Availability = availabili
   if (!p) return null;
   const days = Math.floor(av.available / p.pace);
   const date = addDays(today, days);
-  return { pace: p.pace, basisDays: p.days, days, date, enough: date > av.periodEnd };
+  const enough = date > av.periodEnd;
+  return { pace: p.pace, basisDays: p.days, days, date, enough, withExpected: enough ? null : runOutWithExpected(av, today, p.pace) };
+}
+
+/** Beklenen gelirler vade sırasıyla: para bitmeden (o gün dahil) gelen her gelir bitiş gününü ileri taşır. */
+function runOutWithExpected(av: Availability, today: ISODate, pace: Money): ExpectedRunOut | null {
+  let total = av.available, amount = 0;
+  let date = addDays(today, Math.floor(total / pace));
+  for (const o of [...av.expected].sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0))) {
+    if (o.due > date) break; // para bu gelirden önce bitiyor
+    amount += o.amount;
+    total += o.amount;
+    date = addDays(today, Math.floor(total / pace));
+  }
+  if (amount === 0) return null;
+  return { amount, total, days: Math.floor(total / pace), date, enough: date > av.periodEnd };
 }
 
 // ───────────────────────── Haftalık görünüm ─────────────────────────

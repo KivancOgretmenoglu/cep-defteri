@@ -14,7 +14,7 @@ import { pct, type PctForm } from './tr';
 import type { Data, Lang } from './types';
 import { formatMoney, hiddenMoney } from './money';
 import { diffDays, monthOf, shortDate, type ISODate } from './dates';
-import { availability, goalProgress, isDaily, monthSummary, periodBudget, upcomingOutflows } from './ledger';
+import { availability, goalProgress, isDaily, monthSummary, periodBudget, runOut, upcomingOutflows } from './ledger';
 import { categoryName } from './defaults';
 import { translator } from '../i18n/core';
 import { spendingImprovement } from './rings';
@@ -147,6 +147,18 @@ export function mascotMood(data: Data, today: ISODate, lang: Lang = 'tr'): MoodR
     }
   }
 
+  // Bu harcama hızıyla para dönem sonundan önce bitiyor ve beklenen gelir de yetirmiyorsa, aşağıdaki
+  // "bütçe yolunda" / "ay sonu ferah" cümleleri Özet'teki bitiş tahminiyle çelişir: bütçe eldeki paradan
+  // büyük olabilir. O zaman maskot sakin kalır ama ikisini birlikte söyler. Bütçe yoksa yargı yine yok.
+  const ro = runOut(data, today, av);
+  const short = ro && !ro.enough && !ro.withExpected?.enough ? ro : null;
+  const runOutWhy = () =>
+    !short ? ''
+    : data.settings.hideTotals ? t('mood.runOut.whyHidden', { n: short.basisDays })
+    : t('mood.runOut.why', { n: short.basisDays, pace: tl(short.pace), available: tl(av.available), date: sd(short.date), end: sd(av.periodEnd), perDay: tl(av.perDay) })
+      + (short.withExpected ? t('mood.runOut.whyExpected', { amount: tl(short.withExpected.amount), date2: sd(short.withExpected.date) }) : '');
+  const planShort = (why: string): MoodResult => ({ mood: 'calm', text: t('mood.planShort.text'), why: `${why} ${runOutWhy()}`, focus: 'available' });
+
   // 5) İyi giden durumlar.
   const near = goals.filter((g) => !g.reached && g.pct >= 80).sort((a, b) => b.pct - a.pct)[0];
   if (near) {
@@ -168,15 +180,13 @@ export function mascotMood(data: Data, today: ISODate, lang: Lang = 'tr'): MoodR
     };
   }
   if (budget.state === 'on-track' && budget.flexUsedPct !== null) {
-    return {
-      mood: 'happy',
-      text: t('mood.onTrack.text'),
-      why: t('mood.onTrack.why', { used: p(budget.flexUsedPct, 'acc'), elapsed: p(budget.elapsedPct, 'poss') }),
-      focus: 'budget',
-    };
+    const why = t('mood.onTrack.why', { used: p(budget.flexUsedPct, 'acc'), elapsed: p(budget.elapsedPct, 'poss') });
+    if (short) return planShort(why);
+    return { mood: 'happy', text: t('mood.onTrack.text'), why, focus: 'budget' };
   }
   // Bütçe temposu (yüzdeli) daha bilgilendirici olduğundan harcama planı mutlu satırı ondan sonra gelir.
   if (gap && gap.sp.reachable && gap.state === 'under') {
+    if (short) return planShort(gapWhy('mood.spendUnder.why'));
     return { mood: 'happy', text: t('mood.spendUnder.text'), why: gapWhy('mood.spendUnder.why'), focus: 'none' };
   }
   if (budget.state === 'watch' && budget.flexUsedPct !== null) {

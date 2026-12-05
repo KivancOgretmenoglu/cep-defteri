@@ -30,11 +30,15 @@ export const v2Tr = {
 
   // Para ne zaman biter
   'runout.enough': "Bu hızla (günde ~{pace}) dönem sonuna yetiyor.",
-  'runout.enoughHidden': "Bu hızla dönem sonuna yetiyor.",
   'runout.short': "Bu hızla (günde ~{pace}) paran {date} civarı biter.",
-  'runout.shortHidden': "Bu hızla paran {date} civarı biter.",
+  'runout.shortExpEnough': "Beklenen {amount} gelirle bu hız (günde ~{pace}) dönem sonuna yetiyor; o gelmezse paran {date} civarı biter.",
+  'runout.shortExpLater': "Bu hızla (günde ~{pace}) paran {date} civarı biter; beklenen {amount} gelirse {date2} civarına kadar yeter.",
   'runout.why': "Son {n} günde planlı ödemeler dışında günde ortalama {pace} harcadın. Kullanılabilir para {available} ÷ {pace} ≈ {days} gün.",
-  'runout.whyHidden': "Son {n} günün planlı ödemeler dışındaki ortalama harcamasıyla hesaplandı.",
+  'runout.whyExpected': " Beklenen {amount} gelir, gelene kadar kullanılabilir paraya eklenmez; gelirse {total} ÷ {pace} ≈ {days} gün.",
+  'mood.planShort.text': "Harcama temposu plana uygun ama bu hızla para dönem sonuna yetmeyebilir.",
+  'mood.runOut.why': "Öte yandan son {n} günde planlı ödemeler dışında günde ortalama {pace} harcadın; bu hızla kullanılabilir paran ({available}) {date} civarı biter, dönem {end} günü bitiyor. Yetmesi için günde ~{perDay} hedefle.",
+  'mood.runOut.whyExpected': " Beklenen {amount} gelir gelse bile {date2} civarına kadar yeter.",
+  'mood.runOut.whyHidden': "Öte yandan son {n} günün planlı ödemeler dışındaki ortalama harcamasıyla, kullanılabilir para dönem sonundan önce bitiyor. Ayrıntı için tutarları göster.",
 
   // Haftalık görünüm
   'week.title': "Bu hafta",
@@ -79,7 +83,7 @@ export const v2Tr = {
 
   // Sade Özet
   'simple.toggle': "Sade Özet",
-  'simple.hint': "Özet'te yalnız maskot, kullanılabilir para, hedefin, yaklaşanlar ve son kayıtlar kalır.",
+  'simple.hint': "Özet'te yalnız maskot, kullanılabilir para, hedefin, yaklaşanlar ve son kayıtlar kalır; yedek hatırlatması gerektiğinde yine çıkar. Ay karnesi Raporlar'da.",
   'simple.switchOn': "Sade görünüme geç",
   'simple.switchOff': "Tüm bölümleri göster",
   'simple.how': "Nasıl hesaplandı?",
@@ -137,7 +141,7 @@ export const v2Tr = {
   'cost.pl': "Kâr/zarar",
   'cost.realized': "Satışlardan gerçekleşen",
   'cost.avg': "ort. maliyet {price}",
-  'cost.unknownNote': "Takip öncesi bazı kalemlerin alış maliyeti girilmemiş; onların yerine takip başındaki değer kullanıldı. Hesabı düzenleyip “Ödediğin toplam”ı yazarsan maliyet tam olur.",
+  'cost.unknownNote': "Takip öncesi bazı kalemlerin alış maliyeti girilmemiş; onların yerine takip başındaki değer kullanıldı. Hesabı düzenleyip “Alırken ödediğin toplam”ı yazarsan maliyet tam olur.",
   'cost.simpleNote': "Basit oran: paranın ne zaman konduğu hesaba katılmaz.",
   'cost.purchases': "Alımlar",
   'cost.openingRow': "Takip öncesi",
@@ -147,9 +151,13 @@ export const v2Tr = {
   'cost.noPrice': "Güncel fiyat yok; kâr/zarar hesaplanamıyor.",
   'cost.tlNote': "Maliyet = takip öncesi katkı + net katkı (katkı − çekim).",
   'cost.unknownPrior': "Takip öncesinde bu hesaba ne kadar koyduğun bilinmediği için maliyet ve getiri hesaplanamıyor.",
-  'asset.lotCost': "Ödediğin toplam",
+  'asset.lotCost': "Alırken ödediğin toplam",
+  'asset.openingPriceLabel': "1 {unit} değeri",
+  'asset.lotValueLine': "Takip başındaki değeri {value} ({qty} × {price}).",
+  'asset.lotCostLine': " Alış maliyetin {cost}, birimi {unitCost}.",
+  'asset.lotNoCostLine': " Alırken ödediğini yazmazsan maliyet olarak bu değer alınır.",
   'err.assetCost': "Ödediğin toplamı sıfırdan büyük yaz ya da boş bırak.",
-  'asset.lotCostHint': "İsteğe bağlı: bu birikim için zamanında ne ödediysen yaz; ortalama maliyet ve kâr/zarar buna göre hesaplanır.",
+  'asset.lotCostHint': "İsteğe bağlı: bu birikim için alırken ne ödediysen yaz; ortalama maliyet ve kâr/zarar buna göre hesaplanır.",
 
   // CSV içe aktarma
   'imp.title': "CSV içe aktar",

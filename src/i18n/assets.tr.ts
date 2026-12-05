@@ -26,7 +26,7 @@ export const assetsTr = {
   'asset.unitLabel': "Birim",
   'asset.lockedNote': "Bu hesapta kayıt olduğu için TL ile altın/döviz arasında geçiş yapılamaz. Yeni tür eklemek serbest: katkı yaparken istediğin türü seç.",
   'asset.haveSome': "Mevcut birikimimi ekle",
-  'asset.haveSomeHint': "Takibe başlarken elinde olanları tür tür ekle (ör. 5 gram 24 ayar, 10 gram bilezik, 2 çeyrek). Açılış değeri, miktar × fiyat toplamıdır; gelir sayılmaz.",
+  'asset.haveSomeHint': "Takibe başlarken elinde olanları tür tür ekle (ör. 5 gram 24 ayar, 10 gram bilezik, 2 çeyrek). Açılış değeri, miktar × birim değer toplamıdır; gelir sayılmaz.",
   'asset.openingQty': "Miktar ({unit})",
   'asset.unitPriceLabel': "1 {unit} fiyatı",
   'asset.openingValue': "Açılış değeri: {amount}",

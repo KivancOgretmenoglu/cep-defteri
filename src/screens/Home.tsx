@@ -144,7 +144,8 @@ export function Home() {
         </div>
       </header>
 
-      {d.card && (
+      {/* Sade Özet'te karne daveti yok; karne Raporlar'da da açılır. Yedek hatırlatması güvenlik için kalır. */}
+      {d.card && !simple && (
         <button className="report-prompt" onClick={() => openSheet({ kind: 'reportCard', month: d.card! })}>
           <ScrollText size={20} aria-hidden />
           <span><b>{t('home.cardReady', { month: monthName(d.card) })}</b><small>{t('home.cardSub')}</small></span>
@@ -187,21 +188,27 @@ export function Home() {
               </div>
               {av.available > 0 && <p className="receipt__perday">{t('home.perDayPre')} <b><AnimatedMoney value={av.perDay} hide={hide} /></b>{t('home.perDayPost')} · {t('common.days', { n: av.daysLeft })}</p>}
               {budgetPerDay !== null && <p className="receipt__link">{t('home.perDayLink', { amount: H(budgetPerDay) })}</p>}
-              {ro && (
+              {/* Bakiye gizliyken bitiş tahmini hiç gösterilmez: tarih de bakiyeyi ele verir. */}
+              {ro && !hide && (
                 <>
-                  <p className={`receipt__runout ${ro.enough ? '' : 'is-short'}`}>
+                  <p className={`receipt__runout ${ro.enough || ro.withExpected?.enough ? '' : 'is-short'}`}>
                     <Hourglass size={15} aria-hidden />
                     <span>
                       {ro.enough
-                        ? hide ? t('runout.enoughHidden') : t('runout.enough', { pace: formatMoney(ro.pace) })
-                        : hide ? t('runout.shortHidden', { date: shortDate(ro.date) }) : t('runout.short', { pace: formatMoney(ro.pace), date: shortDate(ro.date) })}{' '}
+                        ? t('runout.enough', { pace: formatMoney(ro.pace) })
+                        : ro.withExpected?.enough
+                          ? t('runout.shortExpEnough', { amount: formatMoney(ro.withExpected.amount), pace: formatMoney(ro.pace), date: shortDate(ro.date) })
+                          : ro.withExpected
+                            ? t('runout.shortExpLater', { pace: formatMoney(ro.pace), date: shortDate(ro.date), amount: formatMoney(ro.withExpected.amount), date2: shortDate(ro.withExpected.date) })
+                            : t('runout.short', { pace: formatMoney(ro.pace), date: shortDate(ro.date) })}{' '}
                       <button className="link link--small" aria-expanded={why} onClick={() => setWhy(!why)}>{t('common.why')}</button>
                     </span>
                   </p>
                   {why && (
                     <p className="receipt__note">
                       <Info size={14} aria-hidden />{' '}
-                      {hide ? t('runout.whyHidden', { n: ro.basisDays }) : t('runout.why', { n: ro.basisDays, pace: formatMoney(ro.pace), available: formatMoney(av.available), days: ro.days })}
+                      {t('runout.why', { n: ro.basisDays, pace: formatMoney(ro.pace), available: formatMoney(av.available), days: ro.days })}
+                      {ro.withExpected && t('runout.whyExpected', { amount: formatMoney(ro.withExpected.amount), total: formatMoney(ro.withExpected.total), pace: formatMoney(ro.pace), days: ro.withExpected.days })}
                     </p>
                   )}
                 </>

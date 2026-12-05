@@ -25,11 +25,15 @@ import './assets.css';
 export const unitName = (T: TFn, u: AssetUnit) => T(`asset.unit.${u}`);
 export const unitShort = (T: TFn, u: AssetUnit) => T(`asset.short.${u}`);
 
-/** 12.5, 'gram' → "12,5 gram" (en: "12.5 g"). */
+/** Sikke türleri: İngilizcede adet olarak sayılır ve çoğul alır ("3 quarter coins"). */
+const COINS: AssetUnit[] = ['ceyrek', 'yarim', 'tam', 'cumhuriyet'];
+
+/** 12.5, 'gram' → "12,5 gram" (en: "12.5 g"); 3, 'ceyrek' → "3 çeyrek" (en: "3 quarter coins"). */
 export function formatQty(T: TFn, q: number, u: AssetUnit): string {
   const lang = getLang();
   const n = new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'tr-TR', { maximumFractionDigits: qtyDecimals(u) }).format(q);
-  return `${n} ${unitShort(T, u)}`;
+  const short = unitShort(T, u);
+  return `${n} ${lang === 'en' && q !== 1 && COINS.includes(u) ? `${short}s` : short}`;
 }
 
 export function agoText(T: TFn, at: number, now = Date.now()): string {
@@ -154,6 +158,12 @@ export function OpeningLots({ rows, onChange }: { rows: LotRow[]; onChange: (row
       <ul className="lot-rows">
         {rows.map((r) => {
           const u = unitShort(T, r.unit);
+          // Değer (miktar × birim değer) ile alış maliyetini yan yana söyle: ikisi farklı şeyler.
+          const q = parseQty(r.qty, lang), p = parseMoney(r.price), c = parseMoney(r.cost ?? '');
+          const line = q && p
+            ? T('asset.lotValueLine', { value: formatMoney(Math.round(q * p)), qty: formatQty(T, q, r.unit), price: formatMoney(p) })
+              + (c ? T('asset.lotCostLine', { cost: formatMoney(c), unitCost: formatMoney(Math.round(c / q)) }) : T('asset.lotNoCostLine'))
+            : null;
           return (
             <li key={r.id} className="lot-row">
               <div className="lot-row__head">
@@ -164,9 +174,10 @@ export function OpeningLots({ rows, onChange }: { rows: LotRow[]; onChange: (row
               </div>
               <div className="asset-fields__row">
                 <QtyInput label={T('asset.openingQty', { unit: u })} value={r.qty} onChange={(qty) => patch(r.id, { qty })} />
-                <PriceInput label={T('asset.unitPriceLabel', { unit: u })} value={r.price} onChange={(price) => patch(r.id, { price })} />
+                <PriceInput label={T('asset.openingPriceLabel', { unit: u })} value={r.price} onChange={(price) => patch(r.id, { price })} />
               </div>
               <PriceInput label={T('asset.lotCost')} value={r.cost ?? ''} onChange={(cost) => patch(r.id, { cost })} />
+              {line && <p className="note-line">{line}</p>}
             </li>
           );
         })}
