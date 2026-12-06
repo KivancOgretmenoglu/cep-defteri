@@ -13,6 +13,9 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AppIconPlugin.class);
         registerPlugin(ShortcutsPlugin.class);
         super.onCreate(savedInstanceState);
+        // Başlatıcıda hiç simge kalmadıysa (tüm simge takma adları kapalı) son seçileni geri aç.
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> AppIconPlugin.ensureLauncher(app), "icon-repair").start();
     }
 
     /**
