@@ -1,14 +1,16 @@
-import { useMemo, useState } from 'react';
-import { Settings, ChevronRight, Plus, Sprout, Info, Eye, EyeOff, HandCoins, ScrollText, ChartLine, ChartColumn, Hourglass } from 'lucide-react';
+import { useEffect, useMemo } from 'react';
+import { Settings, ChevronRight, Plus, Sprout, Info, Eye, EyeOff, HandCoins, Mail, ChartLine, ChartColumn } from 'lucide-react';
 import { monthOf } from '../domain/dates';
 import { formatMoney, hiddenMoney, monthLabel, monthName, shortDate } from '../i18n/format';
 import { useT } from '../i18n';
 import {
-  availability, balanceSeries, cashBalance, dailyBalance, debtTotals, investmentTotal, isDaily, isInvestment, monthSummary, pendingReportCard, periodBudget, periodStartDay, personBalances, runOut, upcomingOutflows, pendingUntil, trackingStart,
+  availability, balanceSeries, budgetStatus, cashBalance, dailyBalance, debtTotals, investmentTotal, isDaily, isInvestment, monthSummary, pendingReportCard, personBalances, upcomingOutflows, pendingUntil, trackingStart,
 } from '../domain/ledger';
 import { usePrices } from '../store/prices';
 import * as A from '../domain/actions';
-import { commit } from '../store/store';
+import { commit, useStore } from '../store/store';
+import { specialDay } from '../domain/special';
+import { burst } from '../ui/Celebrate';
 import { mascotEvent } from '../mascot/events';
 import { BalanceChart } from '../ui/BalanceChart';
 import { DueRow } from '../ui/DueRow';
@@ -16,11 +18,10 @@ import { mascotMood } from '../domain/mood';
 import { spendingPlan } from '../domain/spendingPlan';
 import { SpendingChart } from '../ui/SpendingChart';
 import { addDays } from '../domain/dates';
-import { Amount, AnimatedMoney, Collapsible, Progress, SectionHead } from '../ui/kit';
-import { WeekCard } from '../ui/WeekCard';
-import { HomeGoals, WishCard } from '../ui/HomeCards';
+import { Amount, AnimatedMoney, Progress, SectionHead } from '../ui/kit';
 import { useListSettle } from '../ui/motion';
-import { MascotNote, SceneEmpty } from '../mascot/MascotNote';
+import { MascotNote, SceneEmpty, useMascot } from '../mascot/MascotNote';
+import { properSuffix } from '../domain/tr';
 import { Rings } from '../ui/Rings';
 import { TxRow } from '../ui/TxRow';
 import { go, openSheet } from '../ui/nav';
@@ -29,6 +30,8 @@ import { ACCOUNT_ICONS } from '../ui/icons';
 import { BackupReminderCard } from '../native/BackupReminder';
 import { Sky } from '../ui/Sky';
 import { GuideInvite } from '../guide/Invite';
+
+const PARTY_KEY = 'cep-defteri:party';
 
 export function Home() {
   const t = useT();
@@ -40,11 +43,8 @@ export function Home() {
     const av = availability(data, today);
     const mood = mascotMood(data, today, lang);
     const sum = monthSummary(data, month);
-    // Bütçe sekmesi, grafik ve halkalarla aynı dönem (ayın 1'i ya da maaş günü).
-    const budget = periodBudget(data, today);
-    // "Önümüzdeki 7 gün": bugün + 7 gün ("7 gün sonra" etiketli kalem de dahil).
-    const up = upcomingOutflows(data, today, 8);
-    const ro = runOut(data, today, av);
+    const budget = budgetStatus(data, month, today);
+    const up = upcomingOutflows(data, today, 7);
     const soon = pendingUntil(data, addDays(today, 14)).slice(0, 6);
     const start = trackingStart(data);
     const from = start && start > addDays(today, -29) ? start : addDays(today, -29);
@@ -53,10 +53,35 @@ export function Home() {
     const sp = start ? spendingPlan(data, today) : null;
     const spend = sp && sp.source !== null ? sp : null;
     const card = pendingReportCard(data, today);
-    return { av, mood, sum, budget, up, soon, spark, spend, card, ro };
+    return { av, mood, sum, budget, up, soon, spark, spend, card };
   }, [data, today, month, lang]);
-  const { av, mood, sum, budget, soon, ro } = d;
-  const [why, setWhy] = useState(false);
+  const { av, sum, budget, soon } = d;
+  const mascotName = useMascot().name;
+  const mascotFrom = lang === 'en' ? mascotName : properSuffix(mascotName, 'abl');
+  // Doğum günü / kullanım yıl dönümü: maskot notu kutlamaya döner (kurallı not "Neden böyle?" içinde kalır).
+  const mode = useStore((s) => s.mode);
+  const special = useMemo(() => specialDay(data, today, mode), [data, today, mode]);
+  const mood = special
+    ? {
+        ...d.mood,
+        mood: 'celebrate' as const,
+        text: special.kind === 'birthday' ? t('party.birthday') : t('party.anniversary', { n: special.years, tx: special.txCount }),
+        why: `${t(special.kind === 'birthday' ? 'party.birthdayWhy' : 'party.anniversaryWhy')} ${d.mood.text}`,
+      }
+    : d.mood;
+  useEffect(() => {
+    if (!special) return;
+    // Günde bir kez konfeti (bu cihazda).
+    const key = `${special.kind}|${today}`;
+    try {
+      if (localStorage.getItem(PARTY_KEY) === key) return;
+      localStorage.setItem(PARTY_KEY, key);
+    } catch {
+      /* depolama yoksa yine de patlat */
+    }
+    const id = setTimeout(() => burst(36, document.querySelector('.mascot-note__avatar')), 600);
+    return () => clearTimeout(id);
+  }, [special, today]);
   const dailyAccs = data.accounts.filter((a) => isDaily(a) && (!a.archived || cashBalance(data, a.id) !== 0));
   const invAccs = data.accounts.filter((a) => isInvestment(a) && !a.archived);
   const recent = [...data.txs].sort((a, b) => (a.date === b.date ? b.seq - a.seq : a.date < b.date ? 1 : -1)).slice(0, 5);
@@ -72,56 +97,7 @@ export function Home() {
     mascotEvent({ type: 'hide-totals', hidden: !hide });
   };
   const H = (v: number) => (hide ? hiddenMoney() : formatMoney(v));
-  const payday = periodStartDay(data) !== 1;
-  const periodText = payday ? t('home.periodPayday', { date: shortDate(av.periodEnd) }) : t('home.periodMonth', { month: monthName(monthOf(av.periodEnd)) });
-  const simple = data.settings.simpleHome;
-  const weekly = data.settings.weeklyView && av.confidence !== 'none';
-  // Bütçeden çıkan günlük pay farklıysa iki rakam birbirine bağlanır (küçük olanı esas alınır).
-  const budgetPerDay = budget.budget !== null && budget.daysLeft > 0 && av.available > 0 && budget.perDay !== av.perDay ? budget.perDay : null;
-  const upMixed = d.up.items.some((o) => o.plan.kind === 'transfer');
-  // Kullanılabilir paranın kırılımı; gizlemede tüm tutarlar gizlenir.
-  const receiptLines = (
-      <dl className="receipt__lines">
-        <div>
-          <dt>{t('home.inDaily')}</dt>
-          <dd><AnimatedMoney value={av.dailyBalance} hide={hide} /></dd>
-        </div>
-        <div>
-          <dt>
-            − {t('home.upcomingPayments')}{av.payments.length ? ` (${av.payments.length})` : ''}
-          </dt>
-          <dd>{H(av.paymentsTotal)}</dd>
-        </div>
-        {av.transfersTotal > 0 && (
-          <div>
-            <dt>− {t('home.plannedInvest')}</dt>
-            <dd>{H(av.transfersTotal)}</dd>
-          </div>
-        )}
-        {av.reserve > 0 && (
-          <div>
-            <dt>− {t('home.reserve')}</dt>
-            <dd>{H(av.reserve)}</dd>
-          </div>
-        )}
-        {av.savings > 0 && (
-          <div>
-            <dt>− {t('kumbara.line')}</dt>
-            <dd>{H(av.savings)}</dd>
-          </div>
-        )}
-      {av.debtsOwed > 0 && (
-          <div>
-            <dt>− {t('home.debtsOwed')}</dt>
-            <dd>{H(av.debtsOwed)}</dd>
-          </div>
-        )}
-        <div className="receipt__total">
-          <dt>= {t('home.availableShort')}</dt>
-          <dd><AnimatedMoney value={av.available} hide={hide} /></dd>
-        </div>
-      </dl>
-  );
+  const periodText = data.settings.periodMode === 'days30' ? t('home.periodDays30', { date: shortDate(av.periodEnd) }) : t('home.periodMonth', { month: monthName(month) });
 
   return (
     <div className="screen screen--home">
@@ -144,11 +120,11 @@ export function Home() {
         </div>
       </header>
 
-      {/* Sade Özet'te karne daveti yok; karne Raporlar'da da açılır. Yedek hatırlatması güvenlik için kalır. */}
-      {d.card && !simple && (
-        <button className="report-prompt" onClick={() => openSheet({ kind: 'reportCard', month: d.card! })}>
-          <ScrollText size={20} aria-hidden />
-          <span><b>{t('home.cardReady', { month: monthName(d.card) })}</b><small>{t('home.cardSub')}</small></span>
+      {d.card && (
+        // Biten ayın mektubu (zarf); içinden ay karnesine geçilir.
+        <button className="report-prompt report-prompt--letter" onClick={() => openSheet({ kind: 'letter', month: d.card! })}>
+          <Mail size={20} aria-hidden />
+          <span><b>{t('letter.prompt', { fromName: mascotFrom })}</b><small>{t('letter.promptSub', { month: monthName(d.card) })}</small></span>
           <ChevronRight size={18} aria-hidden />
         </button>
       )}
@@ -157,7 +133,8 @@ export function Home() {
         mood={mood.mood}
         text={mood.text}
         why={mood.why}
-        outfit={hide ? 'spy' : data.settings.mascot.outfit}
+        home
+        outfit={data.settings.mascot.outfit}
         action={
           mood.focus === 'accounts' ? <button className="link link--small" onClick={() => openSheet({ kind: 'account' })}>{t('home.addAccount')}</button>
           : mood.focus === 'add' ? <button className="link link--small" onClick={() => openSheet({ kind: 'add' })}>{t('home.firstEntry')}</button>
@@ -170,58 +147,61 @@ export function Home() {
 
       <GuideInvite />
       <BackupReminderCard />
-      <WishCard data={data} today={today} hide={hide} />
 
       <div className="home-grid">
         <section className="card receipt" aria-labelledby="avail-h">
           <div className="receipt__top">
-            <h2 id="avail-h" className="label">{t('home.available')}</h2>
+            <h2 id="avail-h" className="label">{t('home.nowTitle')}</h2>
             <span className="receipt__period">{periodText}</span>
           </div>
           {av.confidence === 'none' ? (
             <p className="muted">{t('home.availableEmpty')}</p>
           ) : (
             <>
+              {/* Büyük rakam: günlük hesaplardaki anlık para. Ödemelerden sonra kalan, alttaki dökümün toplamı. */}
               <div className="receipt__hero">
-                <Amount value={av.available} size="xl" hide={hide} animate className={av.available < 0 && !hide ? 'tone-warn' : ''} />
+                <Amount value={av.dailyBalance} size="xl" hide={hide} animate className={av.dailyBalance < 0 && !hide ? 'tone-warn' : ''} />
                 <button className="icon-btn icon-btn--small" onClick={toggleHide} aria-label={hide ? t('home.showBalances') : t('home.hideBalances')}>{hide ? <EyeOff size={18} /> : <Eye size={18} />}</button>
               </div>
+              <dl className="receipt__lines">
+                <div>
+                  <dt>
+                    − {t('home.upcomingPayments')}{av.payments.length ? ` (${av.payments.length})` : ''}
+                  </dt>
+                  <dd>{formatMoney(av.paymentsTotal)}</dd>
+                </div>
+                {av.transfersTotal > 0 && (
+                  <div>
+                    <dt>− {t('home.plannedInvest')}</dt>
+                    <dd>{formatMoney(av.transfersTotal)}</dd>
+                  </div>
+                )}
+                {av.reserve > 0 && (
+                  <div>
+                    <dt>− {t('home.reserve')}</dt>
+                    <dd>{formatMoney(av.reserve)}</dd>
+                  </div>
+                )}
+                {av.debtsOwed > 0 && (
+                  <div>
+                    <dt>− {t('home.debtsOwed')}</dt>
+                    <dd>{formatMoney(av.debtsOwed)}</dd>
+                  </div>
+                )}
+                <div className="receipt__total">
+                  <dt>= {t('home.afterPayments')}</dt>
+                  <dd className={av.available < 0 && !hide ? 'tone-warn' : ''}><AnimatedMoney value={av.available} hide={hide} /></dd>
+                </div>
+              </dl>
               {av.available > 0 && <p className="receipt__perday">{t('home.perDayPre')} <b><AnimatedMoney value={av.perDay} hide={hide} /></b>{t('home.perDayPost')} · {t('common.days', { n: av.daysLeft })}</p>}
-              {budgetPerDay !== null && <p className="receipt__link">{t('home.perDayLink', { amount: H(budgetPerDay) })}</p>}
-              {/* Bakiye gizliyken bitiş tahmini hiç gösterilmez: tarih de bakiyeyi ele verir. */}
-              {ro && !hide && (
-                <>
-                  <p className={`receipt__runout ${ro.enough || ro.withExpected?.enough ? '' : 'is-short'}`}>
-                    <Hourglass size={15} aria-hidden />
-                    <span>
-                      {ro.enough
-                        ? t('runout.enough', { pace: formatMoney(ro.pace) })
-                        : ro.withExpected?.enough
-                          ? t('runout.shortExpEnough', { amount: formatMoney(ro.withExpected.amount), pace: formatMoney(ro.pace), date: shortDate(ro.date) })
-                          : ro.withExpected
-                            ? t('runout.shortExpLater', { pace: formatMoney(ro.pace), date: shortDate(ro.date), amount: formatMoney(ro.withExpected.amount), date2: shortDate(ro.withExpected.date) })
-                            : t('runout.short', { pace: formatMoney(ro.pace), date: shortDate(ro.date) })}{' '}
-                      <button className="link link--small" aria-expanded={why} onClick={() => setWhy(!why)}>{t('common.why')}</button>
-                    </span>
-                  </p>
-                  {why && (
-                    <p className="receipt__note">
-                      <Info size={14} aria-hidden />{' '}
-                      {t('runout.why', { n: ro.basisDays, pace: formatMoney(ro.pace), available: formatMoney(av.available), days: ro.days })}
-                      {ro.withExpected && t('runout.whyExpected', { amount: formatMoney(ro.withExpected.amount), total: formatMoney(ro.withExpected.total), pace: formatMoney(ro.pace), days: ro.withExpected.days })}
-                    </p>
-                  )}
-                </>
-              )}
-              {simple ? <Collapsible summary={t('simple.how')}>{receiptLines}</Collapsible> : receiptLines}
               {av.debtsReceivable > 0 && (
                 <p className="receipt__note">
-                  <Info size={14} aria-hidden /> {t('home.receivableNote', { amount: H(av.debtsReceivable) })}
+                  <Info size={14} aria-hidden /> {t('home.receivableNote', { amount: formatMoney(av.debtsReceivable) })}
                 </p>
               )}
               {av.expectedTotal > 0 && (
                 <p className="receipt__note">
-                  <Info size={14} aria-hidden /> {t('home.expectedNote', { amount: H(av.expectedTotal) })}
+                  <Info size={14} aria-hidden /> {t('home.expectedNote', { amount: formatMoney(av.expectedTotal) })}
                 </p>
               )}
               {av.confidence === 'partial' && (
@@ -234,12 +214,8 @@ export function Home() {
           )}
         </section>
 
-        {weekly && <WeekCard data={data} today={today} av={av} budget={budget} hide={hide} />}
-
         {/* Önce para (asıl soru: ne kadar harcayabilirim), halkalar onun altında */}
-        {!simple && <Rings />}
-
-        <HomeGoals data={data} hide={hide} />
+        <Rings />
 
         <section className="card" id="yaklasan" aria-labelledby="up-h">
           <SectionHead id="up-h" title={t('home.upcoming')} action={<button className="link" onClick={() => go('budget')}>{t('home.plans')} <ChevronRight size={16} /></button>} />
@@ -250,33 +226,32 @@ export function Home() {
             </p>
           ) : (
             <ul className="due-list">
-              {soon.map((o) => <DueRow key={o.plan.id + o.due} o={o} today={today} accounts={lookups.accounts} hide={hide} />)}
+              {soon.map((o) => <DueRow key={o.plan.id + o.due} o={o} today={today} accounts={lookups.accounts} />)}
             </ul>
           )}
-          {d.up.total > 0 && <p className="note-line">{t(upMixed ? 'home.next7Mixed' : 'home.next7', { amount: H(d.up.total) })}{d.up.overdue.length ? t('home.overdueSuffix', { n: d.up.overdue.length }) : ''}.</p>}
+          {d.up.total > 0 && <p className="note-line">{t('home.next7', { amount: formatMoney(d.up.total) })}{d.up.overdue.length ? t('home.overdueSuffix', { n: d.up.overdue.length }) : ''}.</p>}
         </section>
-        {!simple && <>
         <section className="month-stats" aria-label={t('home.monthSummary', { month: monthName(month) })}>
           <button className="stat" onClick={() => go('tx', { filter: { month, kind: 'income' } })}>
             <span className="stat__label">{t('home.statIncome')}</span>
-            <Amount value={sum.income} size="md" tone="pos" hide={hide} animate />
+            <Amount value={sum.income} size="md" tone="pos" animate />
             <span className="stat__hint">{t('home.statIncomeHint')}</span>
           </button>
           <button className="stat" onClick={() => go('tx', { filter: { month, kind: 'expense' } })}>
             <span className="stat__label">{t('home.statSpending')}</span>
-            <Amount value={sum.spending} size="md" hide={hide} animate />
-            <span className="stat__hint">{sum.refunds ? t('home.refundsDeducted', { amount: H(sum.refunds) }) : t('home.statSpendingHint')}</span>
+            <Amount value={sum.spending} size="md" animate />
+            <span className="stat__hint">{sum.refunds ? t('home.refundsDeducted', { amount: formatMoney(sum.refunds) }) : t('home.statSpendingHint')}</span>
           </button>
           <button className="stat" onClick={() => go('invest')}>
             <span className="stat__label">{t('home.statInvest')}</span>
-            <Amount value={sum.contributions} size="md" tone="invest" hide={hide} animate />
-            <span className="stat__hint">{sum.withdrawals ? t('home.withdrawn', { amount: H(sum.withdrawals) }) : t('home.thisMonth')}</span>
+            <Amount value={sum.contributions} size="md" tone="invest" animate />
+            <span className="stat__hint">{sum.withdrawals ? t('home.withdrawn', { amount: formatMoney(sum.withdrawals) }) : t('home.thisMonth')}</span>
           </button>
           {budget.budget !== null && (
             <button className="stat stat--budget" onClick={() => go('budget')}>
               <span className="stat__label">{t('nav.budget')}</span>
               <span className="stat__value">
-                {H(budget.spent)} <small>/ {H(budget.budget)}</small>
+                {formatMoney(budget.spent)} <small>/ {formatMoney(budget.budget)}</small>
               </span>
               <Progress value={budget.spent} max={budget.budget} label={t('home.budgetUsage')} tone={budget.state === 'over' ? 'warn' : 'accent'} marker={budget.elapsedPct} />
             </button>
@@ -340,8 +315,8 @@ export function Home() {
           <section className="card" aria-labelledby="debt-h">
             <SectionHead id="debt-h" title={t('people.title')} action={<button className="link" onClick={() => go('people')}>{t('common.all')} <ChevronRight size={16} /></button>} />
             <div className="debt-mini">
-              <span>{t('home.owedToYou')} <b className="tone-pos">{H(debts.receivable)}</b></span>
-              <span>{t('home.youOwe')} <b>{H(debts.owed)}</b></span>
+              <span>{t('home.owedToYou')} <b className="tone-pos">{formatMoney(debts.receivable)}</b></span>
+              <span>{t('home.youOwe')} <b>{formatMoney(debts.owed)}</b></span>
             </div>
             <ul className="acc-list">
               {people.filter((p) => p.balance !== 0).slice(0, 4).map((p) => (
@@ -349,14 +324,13 @@ export function Home() {
                   <button className="acc-row" onClick={() => go('people')}>
                     <HandCoins size={18} aria-hidden />
                     <span className="acc-row__name">{p.account.name}<small>{p.balance > 0 ? t('people.owesYou') : t('people.youOweThem')}</small></span>
-                    <span className={p.balance > 0 ? 'tone-pos amount' : 'amount'}>{H(Math.abs(p.balance))}</span>
+                    <span className={p.balance > 0 ? 'tone-pos amount' : 'amount'}>{formatMoney(Math.abs(p.balance))}</span>
                   </button>
                 </li>
               ))}
             </ul>
           </section>
         )}
-        </>}
 
         <section className="card" aria-labelledby="recent-h">
           <SectionHead id="recent-h" title={t('home.recent')} action={data.txs.length > 0 && <button className="link" onClick={() => go('tx', { filter: {} })}>{t('common.all')} <ChevronRight size={16} /></button>} />
@@ -370,11 +344,6 @@ export function Home() {
             </ul>
           )}
         </section>
-      </div>
-      <div className="home-foot">
-        <button className="link link--small" onClick={() => commit((x) => A.updateSettings(x, { simpleHome: !simple }))}>
-          {t(simple ? 'simple.switchOff' : 'simple.switchOn')}
-        </button>
       </div>
     </div>
   );

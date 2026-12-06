@@ -43,29 +43,19 @@ export function pct(n: number, form: PctForm): string {
   return `%${n}'${suf}`;
 }
 
-/** Sayı + iyelik eki: 1 → "1'i", 2 → "2'si", 6 → "6'sı", 10 → "10'u" (ör. "her ayın 15'i"). */
-export function numPoss(n: number): string {
-  const w = lastWord(n);
-  const endsVowel = VOWELS.includes(w[w.length - 1]);
-  return `${n}'${(endsVowel ? 's' : '') + v4(lastVowel(w))}`;
-}
-
-/** Adın son harflerine göre çözümleme: son ünlü, ünlüyle bitiyor mu, sert ünsüzle mi. */
-function nameShape(name: string) {
-  const w = name.trim().toLocaleLowerCase('tr').replace(/[^a-zçğıöşüâîû0-9]+$/u, '');
-  const digits = /\d$/.test(w) ? lastWord(Number(w.match(/\d+$/)![0])) : w;
-  const last = digits[digits.length - 1] ?? 'e';
-  return { lv: lastVowel(digits.replace(/[âîû]/g, (c) => ({ â: 'a', î: 'i', û: 'u' })[c]!)), endsVowel: VOWELS.includes(last), hard: 'çfhkpsşt'.includes(last) };
-}
-
-/** Özel ada yönelme eki: "Ali'ye", "Mert'e", "Can'a", "Ayşe'ye". */
-export function nameDat(name: string): string {
-  const s = nameShape(name);
-  return `${name.trim()}'${s.endsVowel ? 'y' : ''}${v2(s.lv)}`;
-}
-
-/** Özel ada ayrılma eki: "Ali'den", "Mert'ten", "Can'dan", "Burak'tan". */
-export function nameAbl(name: string): string {
-  const s = nameShape(name);
-  return `${name.trim()}'${s.hard ? 't' : 'd'}${v2(s.lv)}n`;
+/**
+ * Özel isme kesme işaretiyle hâl eki: "Ekim'de", "Kasım'a", "Pamuk'tan", "Bilge'den", "Mayıs'ta".
+ * loc: -da/-de/-ta/-te; dat: -a/-e (ünlüden sonra -ya/-ye); abl: -dan/-den/-tan/-ten.
+ * Ünsüz benzeşmesi (fıstıkçı şahap) son harfe göre; kısaltma ve sayı okunuşu desteklenmez.
+ */
+export function properSuffix(word: string, kind: 'loc' | 'dat' | 'abl'): string {
+  const w = word.trim();
+  const low = w.toLocaleLowerCase('tr');
+  const last = low[low.length - 1] ?? 'e';
+  const a = v2(lastVowel(low));
+  const hard = 'fstkçşhp'.includes(last);
+  const vowelEnd = VOWELS.includes(last);
+  if (kind === 'dat') return `${w}'${vowelEnd ? 'y' : ''}${a}`;
+  const d = hard ? 't' : 'd';
+  return `${w}'${d}${a}${kind === 'abl' ? 'n' : ''}`;
 }

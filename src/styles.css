@@ -1323,7 +1323,8 @@ fieldset.block {
   /* Uzun adlar heceden bölünür ("Subscrip-tions"), kelime ortasından değil */
   hyphens: auto;
   -webkit-hyphens: auto;
-  overflow-wrap: break-word;
+  /* Heceleme sözlüğü olmayan tarayıcıda yedek: kutudan taşmak yerine kelime içinden bölünür. */
+  overflow-wrap: anywhere;
 }
 .cat-btn.is-on {
   border-color: var(--cat);
@@ -1561,22 +1562,6 @@ fieldset.block {
 }
 .banner span {
   flex: 1;
-}
-.crash {
-  max-width: 480px;
-  margin: 15vh auto 0;
-  padding: 24px;
-  text-align: center;
-}
-.crash p {
-  margin: 12px 0 20px;
-}
-.banner__detail {
-  display: block;
-  margin-top: 4px;
-  font-size: 0.8em;
-  opacity: 0.8;
-  overflow-wrap: anywhere;
 }
 .banner--demo {
   background: repeating-linear-gradient(-45deg, var(--warn-soft), var(--warn-soft) 10px, color-mix(in srgb, var(--warn-soft) 70%, var(--surface)) 10px, color-mix(in srgb, var(--warn-soft) 70%, var(--surface)) 20px);
@@ -2000,10 +1985,33 @@ fieldset.block {
 .inv-ev {
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr) auto 36px;
+  grid-template-areas: 'date main amt act';
   align-items: center;
   gap: 8px;
   min-height: 52px;
   border-bottom: 1px solid var(--line);
+}
+.inv-ev__date { grid-area: date; }
+.inv-ev__main { grid-area: main; min-width: 0; overflow-wrap: anywhere; }
+.inv-ev__amt { grid-area: amt; }
+.inv-ev > .icon-btn { grid-area: act; }
+/* Dar ekranda tarih üstte; açıklama ve tutar yan yana tam genişlik kullanır (tutar yazının üstüne binmez). */
+@media (max-width: 520px) {
+  .inv-ev {
+    grid-template-columns: minmax(0, 1fr) auto 36px;
+    grid-template-areas:
+      'date date act'
+      'main amt act';
+    row-gap: 2px;
+    padding: 8px 0;
+    align-items: start;
+  }
+  .inv-ev__amt {
+    align-self: start;
+  }
+  .inv-ev > .icon-btn {
+    align-self: center;
+  }
 }
 .inv-ev:last-child {
   border-bottom: 0;
@@ -2084,6 +2092,14 @@ fieldset.block {
 .cmp-table td:last-child {
   color: var(--ink-3);
   font-weight: 600;
+}
+/* Dar telefonda (≤ 360 px) rakamlar sığsın: dolgu ve yazı biraz küçülür. */
+@media (max-width: 360px) {
+  .cmp-table th,
+  .cmp-table td {
+    padding: 8px 2px;
+    font-size: 14px;
+  }
 }
 .bars {
   display: flex;
@@ -2314,23 +2330,6 @@ fieldset.block {
   border-color: var(--accent);
   background: var(--accent-soft);
   box-shadow: inset 0 0 0 1px var(--accent);
-}
-.stage-pick {
-  grid-template-columns: 1fr;
-}
-.stage-pick .lang-pick__btn {
-  text-align: start;
-  padding-block: 12px;
-}
-.stage-pick .lang-pick__btn span {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.stage-pick .lang-pick__btn small {
-  font-family: var(--font-body);
-  font-size: 14px;
-  color: var(--ink-2);
 }
 .onboard__alt {
   display: flex;
@@ -2740,6 +2739,67 @@ fieldset.block {
   font-size: 13.5px;
   color: var(--ink-3);
 }
+/* Abonelik avcısı (Bütçe ekranı) */
+.rec-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.rec-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.rec-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.rec-row__icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--cat, var(--ink-2));
+  background: color-mix(in srgb, var(--cat, var(--ink-3)) 16%, transparent);
+}
+.rec-row__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.rec-row__main b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rec-row__main small {
+  color: var(--ink-3);
+}
+.rec-row__amt {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.rec-row__actions {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Bütçe dışı gider anahtarı (işlem formu) */
+.off-budget {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  margin: 4px 0;
+}
+
 .split {
   display: flex;
   flex-direction: column;
@@ -2883,6 +2943,33 @@ fieldset.block {
 @media (max-width: 420px) {
   .icon-only-phone span {
     display: none;
+  }
+}
+
+/* Dar telefonlar (≤ 360 px, ör. 320 px genişlik): yazı sütunu sıkışmasın. */
+@media (max-width: 360px) {
+  /* Yaklaşan ödeme: açıklama + tutar üst satırda tam genişlik, "Ödendi" düğmesi altta sağda */
+  .due-list li {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .due-list__open {
+    flex: 1 1 100%;
+  }
+  .due-list li > .btn {
+    margin-left: auto;
+  }
+  /* Hesap satırı: tutar adın altına iner, ad tam genişliği kullanır */
+  .acc-row {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .acc-row__name {
+    flex: 1 1 calc(100% - 60px);
+  }
+  .acc-row > .amount,
+  .acc-row > [class*='amount'] {
+    margin-left: auto;
   }
 }
 
@@ -3155,356 +3242,4 @@ fieldset.block {
   align-items: center;
   gap: 8px;
   justify-content: space-between;
-}
-
-/* Halka başlığı */
-.rings__side {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.rings__title {
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 700;
-  margin: 0;
-}
-.rings__sub {
-  margin: 0;
-  font-size: 12.5px;
-  color: var(--ink-3);
-  line-height: 1.35;
-}
-
-/* ───────── Haftalık görünüm (src/ui/WeekCard.tsx) ───────── */
-.week__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-}
-.week__nums {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 8px 0 4px;
-}
-.week__nums > div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--surface-2);
-  min-width: 0;
-}
-.week__nums dt {
-  font-size: 13px;
-  color: var(--ink-2);
-}
-.week__nums dd {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 18px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.week__bars {
-  position: relative;
-  list-style: none;
-  margin: 8px 0 6px;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
-  height: 92px;
-  align-items: end;
-}
-.week__bars li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  height: 100%;
-}
-.week__bar {
-  flex: 1;
-  width: 100%;
-  max-width: 30px;
-  display: flex;
-  align-items: flex-end;
-  border-radius: 6px;
-  background: var(--surface-2);
-  overflow: hidden;
-}
-.week__bar i {
-  display: block;
-  width: 100%;
-  height: calc(var(--h, 0) * 100%);
-  min-height: 2px;
-  background: var(--accent);
-  border-radius: 6px 6px 0 0;
-  transition: height 0.4s var(--ease-out);
-}
-.week__bars li.is-over .week__bar i {
-  background: var(--warn);
-}
-.week__bars li.is-future .week__bar i {
-  opacity: 0;
-}
-.week__bars li.is-today .week__day {
-  color: var(--ink);
-  font-weight: 800;
-}
-.week__day {
-  font-size: 12px;
-  color: var(--ink-3);
-}
-/* Günlük tutar çizgisi: çubuk alanının (gün adları hariç ~ 92 − 20px) yüksekliğine göre */
-.week__line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(20px + var(--y, 0) * (100% - 20px));
-  border-top: 1.5px dashed var(--ink-3);
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .week__bar i {
-    transition: none;
-  }
-}
-
-/* ───────── Özet: birikim hedefleri ve gece bekleyenleri (src/ui/HomeCards.tsx) ───────── */
-.goal-cta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 1.5px dashed var(--line-strong);
-  color: var(--ink-2);
-  font-weight: 650;
-  text-align: left;
-}
-.goal-cta span {
-  flex: 1;
-}
-.goal-cta svg:first-child {
-  color: var(--accent);
-  flex: none;
-}
-.goal-cta:hover {
-  background: var(--surface-2);
-}
-.goal-row__name {
-  text-align: left;
-  font-weight: 650;
-  min-width: 0;
-}
-.goal-row__nums {
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-2);
-  white-space: nowrap;
-}
-.goal-row__foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.goal-row__actions {
-  display: flex;
-  gap: 6px;
-}
-.wish {
-  border: 1px solid var(--accent-line);
-  background: var(--accent-soft);
-}
-.wish__title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 6px;
-  font-family: var(--font-display);
-  font-size: 16px;
-}
-.wish__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 10px;
-}
-.wish__item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.wish__what {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.wish__what > span {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.wish__what small {
-  color: var(--ink-2);
-}
-.wish__actions {
-  display: flex;
-  gap: 6px;
-  margin-left: auto;
-}
-.receipt__runout {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  font-size: 14.5px;
-  color: var(--ink-2);
-}
-.receipt__runout.is-short {
-  color: var(--warn);
-  font-weight: 650;
-}
-.receipt__runout > svg {
-  flex: none;
-  margin-top: 2px;
-}
-.receipt__link {
-  font-size: 13.5px;
-  color: var(--ink-3);
-  margin: -2px 0 0;
-}
-.home-foot {
-  display: flex;
-  justify-content: center;
-  padding: 4px 0 8px;
-}
-
-/* ───────── CSV içe aktarma (src/sheets/ImportSheet.tsx) ───────── */
-.imp-paste {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 13px;
-  min-height: 96px;
-  resize: vertical;
-}
-.imp-map {
-  display: grid;
-  gap: 8px;
-  margin: 8px 0;
-}
-@media (min-width: 600px) {
-  .imp-map {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.imp-map__row {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 13.5px;
-  color: var(--ink-2);
-  min-width: 0;
-}
-.imp-map__row .input {
-  width: 100%;
-}
-.imp-preview {
-  display: grid;
-  gap: 8px;
-  margin-top: 8px;
-}
-.imp-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 2px;
-}
-.imp-list li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 14px;
-}
-.imp-list__date {
-  flex: none;
-  width: 64px;
-  color: var(--ink-3);
-  font-size: 13px;
-}
-.imp-list__what {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.imp-list__what small {
-  color: var(--ink-3);
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.imp-list__amt {
-  font-variant-numeric: tabular-nums;
-  font-weight: 650;
-  white-space: nowrap;
-}
-.imp-skips {
-  margin: 6px 0 0;
-  padding-left: 18px;
-  font-size: 13.5px;
-  color: var(--ink-2);
-  display: grid;
-  gap: 2px;
-}
-.period-select {
-  width: auto;
-  max-width: 52%;
-}
-.per-day-link {
-  border-left: 3px solid var(--accent-line);
-  padding-left: 10px;
-}
-
-/* ───────── Gece dürtü molası (TxSheet) ───────── */
-.night-pause {
-  display: grid;
-  gap: 12px;
-}
-.night-pause__what {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 16px;
-}
-.night-actions {
-  display: grid;
-  gap: 8px;
-  width: 100%;
-}
-@media (min-width: 600px) {
-  .night-actions {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }

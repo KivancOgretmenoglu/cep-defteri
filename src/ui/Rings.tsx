@@ -3,14 +3,13 @@ import { ringValues, type Ring } from '../domain/rings';
 import { formatMoney, hiddenMoney } from '../i18n/format';
 import { useT } from '../i18n';
 import { useData } from './hooks';
-import { periodStartDay } from '../domain/ledger';
 
 const RADII = [46, 35, 24]; // dıştan içe yarıçaplar
 const circ = (r: number) => 2 * Math.PI * r;
 // Açılış dolumu oturumda bir kez: ana ekrana her dönüşte yeniden oynamasın.
 let introPlayed = false;
 
-/** Dönem ilerlemesi halkaları: dış ince halka zamanın akışı, içtekiler bütçe ve hedef. Başlıklı; veri yoksa hiçbir şey çizilmez. */
+/** Ay ilerlemesi halkaları: dış ince halka ayın akışı, içtekiler bütçe ve hedef. Veri yoksa hiçbir şey çizilmez. */
 export function Rings() {
   const t = useT();
   const { data, today } = useData();
@@ -50,11 +49,10 @@ export function Rings() {
     if (r.state === 'done') return t('rings.goalDone', { goal: r.title! });
     return hide ? t('rings.goalAlt', { goal: r.title!, pct: r.pct }) : t('rings.goalAltAmt', { goal: r.title!, pct: r.pct, cur: M(r.amount!), target: M(r.of!) });
   };
-  const payday = periodStartDay(data) !== 1;
-  const name = (r: Ring) => (r.kind === 'goal' ? r.title ?? t('rings.goal') : r.kind === 'elapsed' ? t(payday ? 'rings.elapsedPeriod' : 'rings.elapsed') : t('rings.budget'));
+  const name = (r: Ring) => (r.kind === 'goal' ? r.title ?? t('rings.goal') : t(r.kind === 'elapsed' ? 'rings.elapsed' : 'rings.budget'));
 
   return (
-    <section className="rings card" data-tour="rings" aria-labelledby="rings-h">
+    <section className="rings card" data-tour="rings" aria-label={t('rings.label')}>
       <svg className={`rings__svg ${settled ? 'is-settled' : ''}`} viewBox="0 0 100 100" aria-hidden focusable="false">
         {rings.map((r, i) => (
           <g key={r.kind} className={`ring ring--${r.kind} ring--${r.state}`} transform="rotate(-90 50 50)">
@@ -70,19 +68,15 @@ export function Rings() {
           </g>
         ))}
       </svg>
-      <div className="rings__side">
-        <h2 id="rings-h" className="rings__title">{t(payday ? 'rings.titlePeriod' : 'rings.title')}</h2>
-        <ul className="rings__legend">
-          {rings.map((r) => (
-            <li key={r.kind} className={`ring-key ring-key--${r.kind} ring-key--${r.state}`} aria-label={alt(r)}>
-              <span className="ring-key__dot" aria-hidden />
-              <span className="ring-key__name" aria-hidden>{name(r)}</span>
-              <b aria-hidden>{t('rings.pctShort', { pct: r.pct })}</b>
-            </li>
-          ))}
-        </ul>
-        <p className="rings__sub">{t('rings.sub')}</p>
-      </div>
+      <ul className="rings__legend">
+        {rings.map((r) => (
+          <li key={r.kind} className={`ring-key ring-key--${r.kind} ring-key--${r.state}`} aria-label={alt(r)}>
+            <span className="ring-key__dot" aria-hidden />
+            <span className="ring-key__name" aria-hidden>{name(r)}</span>
+            <b aria-hidden>{t('rings.pctShort', { pct: r.pct })}</b>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

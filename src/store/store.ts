@@ -18,6 +18,8 @@ export interface Toast {
   text: string;
   undo?: boolean;
   tone?: 'ok' | 'error';
+  /** Geri al yerine özel bir düğme (ör. güncellemeden sonra "Yeniden başlat"). */
+  action?: { label: string; run: () => void };
 }
 
 interface State {
@@ -26,8 +28,6 @@ interface State {
   today: ISODate;
   /** Uyarının sözlük anahtarı (arayüzde çevrilir) */
   warning: Key | null;
-  /** Uyarının ayrıntısı (ör. doğrulamanın hata metni) */
-  warningDetail: string | null;
   saveFailed: boolean;
   toast: Toast | null;
   /** Maskotun kısa onay hareketi için sayaç */
@@ -43,7 +43,7 @@ const listeners = new Set<() => void>();
 function init(): State {
   const mode = storage.loadMode();
   const loaded = storage.load(mode);
-  return { data: loaded.data, mode, today: todayISO(), warning: loaded.warning, warningDetail: loaded.detail, saveFailed: false, toast: null, pulse: 0, isNew: loaded.isNew };
+  return { data: loaded.data, mode, today: todayISO(), warning: loaded.warning, saveFailed: false, toast: null, pulse: 0, isNew: loaded.isNew };
 }
 
 let state: State = init();
@@ -68,9 +68,9 @@ function persist(data: Data): boolean {
   return ok;
 }
 
-export function showToast(text: string, opts: { undo?: boolean; tone?: Toast['tone']; ms?: number } = {}) {
+export function showToast(text: string, opts: { undo?: boolean; tone?: Toast['tone']; ms?: number; action?: Toast['action'] } = {}) {
   clearTimeout(toastTimer);
-  const t: Toast = { id: ++toastSeq, text, undo: opts.undo, tone: opts.tone ?? 'ok' };
+  const t: Toast = { id: ++toastSeq, text, undo: opts.undo, tone: opts.tone ?? 'ok', action: opts.action };
   emit({ toast: t });
   toastTimer = setTimeout(() => {
     if (state.toast?.id === t.id) {
@@ -129,7 +129,7 @@ export function replaceData(data: Data, opts: { stash?: boolean } = {}) {
   if (opts.stash) storage.stashPreRestore(state.data);
   const ok = persist(data);
   undoPrev = null;
-  emit({ data, saveFailed: !ok, isNew: false, warning: null, warningDetail: null });
+  emit({ data, saveFailed: !ok, isNew: false, warning: null });
 }
 
 export function setMode(mode: storage.Mode, demoData?: Data) {
@@ -138,11 +138,11 @@ export function setMode(mode: storage.Mode, demoData?: Data) {
   if (mode === 'real') storage.clearDemo();
   const loaded = storage.load(mode);
   undoPrev = null;
-  emit({ mode, data: loaded.data, isNew: loaded.isNew, toast: null, warning: loaded.warning, warningDetail: loaded.detail });
+  emit({ mode, data: loaded.data, isNew: loaded.isNew, toast: null, warning: loaded.warning });
 }
 
 export function dismissWarning() {
-  emit({ warning: null, warningDetail: null });
+  emit({ warning: null });
 }
 
 // Başka bir sekmede yapılan değişiklikleri al.

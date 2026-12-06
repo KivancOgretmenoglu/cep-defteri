@@ -14,11 +14,8 @@ export interface TxSnap {
   categoryId: ID | null;
   personId: ID;
   split: boolean;
-  /** Bölüşülen arkadaşlar (birden çok olabilir) */
-  splitPeople: ID[];
-  splitMode: 'equal' | 'custom';
-  /** Payları ben yazayım: kişi → tutar metni */
-  splitShares: Record<ID, string>;
+  splitPerson: ID;
+  splitShare: string;
   tags: string[];
   tagInput: string;
   accountId: ID;
@@ -28,6 +25,8 @@ export interface TxSnap {
   note: string;
   showNote: boolean;
   planRef?: PlanRef;
+  /** Gider bütçe dışı mı (eski taslaklarda yok). */
+  offBudget?: boolean;
   /** Yeni hesap açılırsa hangi alana yerleşeceği */
   target: 'accountId' | 'toAccountId' | 'personId' | 'splitPerson' | 'invId';
   /** Sayfa açılmadan önceki kimlikler: yeni olanı bulmak için */

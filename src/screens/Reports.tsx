@@ -162,7 +162,6 @@ export function Reports() {
 
             <section className="card" aria-labelledby="cat-h">
               <SectionHead id="cat-h" title={t('rep.spendCats')} />
-              {c.meaningful && spendRows.length > 0 && <p className="note-line">{t('rep.deltaLegend', { range: rangeText(c.previous) })}</p>}
               {spendRows.length === 0 ? <p className="muted">{t('rep.noSpend')}</p> : (
                 <ul className="bars">
                   {spendRows.map(([id, v]) => {
@@ -177,7 +176,7 @@ export function Reports() {
                             </span>
                             <span className="bar-row__val">
                               {formatMoney(v)}
-                              {c.meaningful && <small className="bar-row__delta">{prev === 0 && v > 0 ? t('rep.prevZero') : v === prev ? t('rep.deltaSame') : formatMoney(v - prev, { sign: true })}</small>}
+                              {c.meaningful && <small className="bar-row__delta">{prev === 0 ? t('rep.prevZero') : `${formatMoney(v - prev, { sign: true })}`}</small>}
                             </span>
                           </span>
                           <span className="bar"><span className="bar__fill" style={{ width: `${(Math.max(v, 0) / maxSpend) * 100}%`, background: cat?.color }} /></span>

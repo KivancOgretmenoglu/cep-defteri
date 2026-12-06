@@ -86,7 +86,7 @@ public class CepWidgetProvider extends AppWidgetProvider {
     static final int POSE_WRITING = 1;
     static final int POSE_NOTED = 2;
 
-    // Sıra: AppIconPlugin.KEYS ile aynı (fistik, bilge, ceviz, diken, karamel, pamuk).
+    // Sıra: AppIconPlugin.KEYS ile aynı (fistik, bilge, ceviz, diken, karamel, pamuk, karafatma, dora).
     /** Maskotun tek başına simgesi (eski düzen; görsel hâlâ üretiliyor, mascotDrawable ile erişilir). */
     static final int[] MASCOT = {
         R.drawable.widget_mascot_fistik,
@@ -95,6 +95,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_mascot_diken,
         R.drawable.widget_mascot_karamel,
         R.drawable.widget_mascot_pamuk,
+        R.drawable.widget_mascot_karafatma,
+        R.drawable.widget_mascot_dora,
     };
     /** Sahne zeminleri, her düzenin en/boy oranında (scripts/gen-android-icons.ts SCENE_SIZES). */
     static final int[] SCENE_MINI = {
@@ -104,6 +106,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_scene_diken_mini,
         R.drawable.widget_scene_karamel_mini,
         R.drawable.widget_scene_pamuk_mini,
+        R.drawable.widget_scene_karafatma_mini,
+        R.drawable.widget_scene_dora_mini,
     };
     static final int[] SCENE_STRIP = {
         R.drawable.widget_scene_fistik_strip,
@@ -112,6 +116,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_scene_diken_strip,
         R.drawable.widget_scene_karamel_strip,
         R.drawable.widget_scene_pamuk_strip,
+        R.drawable.widget_scene_karafatma_strip,
+        R.drawable.widget_scene_dora_strip,
     };
     static final int[] SCENE_SQUARE = {
         R.drawable.widget_scene_fistik_square,
@@ -120,6 +126,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_scene_diken_square,
         R.drawable.widget_scene_karamel_square,
         R.drawable.widget_scene_pamuk_square,
+        R.drawable.widget_scene_karafatma_square,
+        R.drawable.widget_scene_dora_square,
     };
     static final int[] SCENE_WIDE = {
         R.drawable.widget_scene_fistik_wide,
@@ -128,6 +136,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_scene_diken_wide,
         R.drawable.widget_scene_karamel_wide,
         R.drawable.widget_scene_pamuk_wide,
+        R.drawable.widget_scene_karafatma_wide,
+        R.drawable.widget_scene_dora_wide,
     };
     static final int[] SCENE_TALL = {
         R.drawable.widget_scene_fistik_tall,
@@ -136,6 +146,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_scene_diken_tall,
         R.drawable.widget_scene_karamel_tall,
         R.drawable.widget_scene_pamuk_tall,
+        R.drawable.widget_scene_karafatma_tall,
+        R.drawable.widget_scene_dora_tall,
     };
     /** Saydam maskot pozları: "yazmaya gidiyorum" ve "Not aldım! ✓" (sade / gizli ajan). */
     static final int[] WRITE_IMG = {
@@ -145,6 +157,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_anim_diken_write,
         R.drawable.widget_anim_karamel_write,
         R.drawable.widget_anim_pamuk_write,
+        R.drawable.widget_anim_karafatma_write,
+        R.drawable.widget_anim_dora_write,
     };
     static final int[] WRITE_IMG_SPY = {
         R.drawable.widget_anim_fistik_spy_write,
@@ -153,6 +167,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_anim_diken_spy_write,
         R.drawable.widget_anim_karamel_spy_write,
         R.drawable.widget_anim_pamuk_spy_write,
+        R.drawable.widget_anim_karafatma_spy_write,
+        R.drawable.widget_anim_dora_spy_write,
     };
     static final int[] NOTED_IMG = {
         R.drawable.widget_anim_fistik_noted,
@@ -161,6 +177,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_anim_diken_noted,
         R.drawable.widget_anim_karamel_noted,
         R.drawable.widget_anim_pamuk_noted,
+        R.drawable.widget_anim_karafatma_noted,
+        R.drawable.widget_anim_dora_noted,
     };
     static final int[] NOTED_IMG_SPY = {
         R.drawable.widget_anim_fistik_spy_noted,
@@ -169,6 +187,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_anim_diken_spy_noted,
         R.drawable.widget_anim_karamel_spy_noted,
         R.drawable.widget_anim_pamuk_spy_noted,
+        R.drawable.widget_anim_karafatma_spy_noted,
+        R.drawable.widget_anim_dora_spy_noted,
     };
     /** Küçük araç: alttan bakan büst (sabit, yazıyor, not aldı; sade / gizli ajan). */
     static final int[] BUST = {
@@ -178,6 +198,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_bust_diken,
         R.drawable.widget_bust_karamel,
         R.drawable.widget_bust_pamuk,
+        R.drawable.widget_bust_karafatma,
+        R.drawable.widget_bust_dora,
     };
     static final int[] BUST_SPY = {
         R.drawable.widget_bust_fistik_spy,
@@ -186,6 +208,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_bust_diken_spy,
         R.drawable.widget_bust_karamel_spy,
         R.drawable.widget_bust_pamuk_spy,
+        R.drawable.widget_bust_karafatma_spy,
+        R.drawable.widget_bust_dora_spy,
     };
     static final int[] BUST_WRITE = {
         R.drawable.widget_bust_fistik_write,
@@ -194,6 +218,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_bust_diken_write,
         R.drawable.widget_bust_karamel_write,
         R.drawable.widget_bust_pamuk_write,
+        R.drawable.widget_bust_karafatma_write,
+        R.drawable.widget_bust_dora_write,
     };
     static final int[] BUST_WRITE_SPY = {
         R.drawable.widget_bust_fistik_spy_write,
@@ -202,6 +228,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_bust_diken_spy_write,
         R.drawable.widget_bust_karamel_spy_write,
         R.drawable.widget_bust_pamuk_spy_write,
+        R.drawable.widget_bust_karafatma_spy_write,
+        R.drawable.widget_bust_dora_spy_write,
     };
     static final int[] BUST_NOTED = {
         R.drawable.widget_bust_fistik_noted,
@@ -210,6 +238,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_bust_diken_noted,
         R.drawable.widget_bust_karamel_noted,
         R.drawable.widget_bust_pamuk_noted,
+        R.drawable.widget_bust_karafatma_noted,
+        R.drawable.widget_bust_dora_noted,
     };
     static final int[] BUST_NOTED_SPY = {
         R.drawable.widget_bust_fistik_spy_noted,
@@ -218,6 +248,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_bust_diken_spy_noted,
         R.drawable.widget_bust_karamel_spy_noted,
         R.drawable.widget_bust_pamuk_spy_noted,
+        R.drawable.widget_bust_karafatma_spy_noted,
+        R.drawable.widget_bust_dora_spy_noted,
     };
     /** Maskot renginde düğmeler ve çerçeve (üretilir: values/widget_mascot_colors.xml + drawable/widget_*_<anahtar>.xml). */
     static final int[] BTN = {
@@ -227,6 +259,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_btn_diken,
         R.drawable.widget_btn_karamel,
         R.drawable.widget_btn_pamuk,
+        R.drawable.widget_btn_karafatma,
+        R.drawable.widget_btn_dora,
     };
     static final int[] BTN_INK = {
         R.color.widget_btn_ink_fistik,
@@ -235,6 +269,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.color.widget_btn_ink_diken,
         R.color.widget_btn_ink_karamel,
         R.color.widget_btn_ink_pamuk,
+        R.color.widget_btn_ink_karafatma,
+        R.color.widget_btn_ink_dora,
     };
     static final int[] BTN_SOFT = {
         R.drawable.widget_btn_soft_fistik,
@@ -243,6 +279,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_btn_soft_diken,
         R.drawable.widget_btn_soft_karamel,
         R.drawable.widget_btn_soft_pamuk,
+        R.drawable.widget_btn_soft_karafatma,
+        R.drawable.widget_btn_soft_dora,
     };
     static final int[] CHIP_BG = {
         R.drawable.widget_chip_fistik,
@@ -251,6 +289,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_chip_diken,
         R.drawable.widget_chip_karamel,
         R.drawable.widget_chip_pamuk,
+        R.drawable.widget_chip_karafatma,
+        R.drawable.widget_chip_dora,
     };
     static final int[] FAB = {
         R.drawable.widget_fab_fistik,
@@ -259,6 +299,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_fab_diken,
         R.drawable.widget_fab_karamel,
         R.drawable.widget_fab_pamuk,
+        R.drawable.widget_fab_karafatma,
+        R.drawable.widget_fab_dora,
     };
     static final int[] FRAME_BG = {
         R.drawable.widget_frame_fistik,
@@ -267,6 +309,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_frame_diken,
         R.drawable.widget_frame_karamel,
         R.drawable.widget_frame_pamuk,
+        R.drawable.widget_frame_karafatma,
+        R.drawable.widget_frame_dora,
     };
     /** Canlandırma kareleri, saydam (scripts/gen-android-icons.ts, ANIM_FRAMES = 6). İlki aynı zamanda sabit kare. */
     static final int[][] FRAMES = {
@@ -294,6 +338,14 @@ public class CepWidgetProvider extends AppWidgetProvider {
             R.drawable.widget_anim_pamuk_0, R.drawable.widget_anim_pamuk_1, R.drawable.widget_anim_pamuk_2,
             R.drawable.widget_anim_pamuk_3, R.drawable.widget_anim_pamuk_4, R.drawable.widget_anim_pamuk_5,
         },
+        {
+            R.drawable.widget_anim_karafatma_0, R.drawable.widget_anim_karafatma_1, R.drawable.widget_anim_karafatma_2,
+            R.drawable.widget_anim_karafatma_3, R.drawable.widget_anim_karafatma_4, R.drawable.widget_anim_karafatma_5,
+        },
+        {
+            R.drawable.widget_anim_dora_0, R.drawable.widget_anim_dora_1, R.drawable.widget_anim_dora_2,
+            R.drawable.widget_anim_dora_3, R.drawable.widget_anim_dora_4, R.drawable.widget_anim_dora_5,
+        },
     };
     static final int[][] FRAMES_SPY = {
         {
@@ -320,6 +372,14 @@ public class CepWidgetProvider extends AppWidgetProvider {
             R.drawable.widget_anim_pamuk_spy_0, R.drawable.widget_anim_pamuk_spy_1, R.drawable.widget_anim_pamuk_spy_2,
             R.drawable.widget_anim_pamuk_spy_3, R.drawable.widget_anim_pamuk_spy_4, R.drawable.widget_anim_pamuk_spy_5,
         },
+        {
+            R.drawable.widget_anim_karafatma_spy_0, R.drawable.widget_anim_karafatma_spy_1, R.drawable.widget_anim_karafatma_spy_2,
+            R.drawable.widget_anim_karafatma_spy_3, R.drawable.widget_anim_karafatma_spy_4, R.drawable.widget_anim_karafatma_spy_5,
+        },
+        {
+            R.drawable.widget_anim_dora_spy_0, R.drawable.widget_anim_dora_spy_1, R.drawable.widget_anim_dora_spy_2,
+            R.drawable.widget_anim_dora_spy_3, R.drawable.widget_anim_dora_spy_4, R.drawable.widget_anim_dora_spy_5,
+        },
     };
     static final int[] FRAME_IDS = {
         R.id.widget_frame_0, R.id.widget_frame_1, R.id.widget_frame_2,
@@ -337,11 +397,16 @@ public class CepWidgetProvider extends AppWidgetProvider {
         String expense;
         String income;
         String today = "";
+        /** Büyük araç: "Yatırım: 41.857 TL" ("" = gizli) */
+        String portfolio = "";
         String note = "";
         String noted;
         String writing;
         String queued;
         int mascot = 0;
+        /** Maskot anahtarı (AppIconPlugin.KEYS[mascot]) ve dolaptan seçilen kıyafet ("plain" = sade). */
+        String key = "fistik";
+        String outfit = "plain";
         boolean negative = false;
         boolean animate = true;
         /** Tutarlar gizli (toplamları gizle ya da araçta gizle): "•••• TL" + gizli ajan maskot. */
@@ -373,8 +438,6 @@ public class CepWidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        // Simgesi bozulan (başlatıcı girişi kalmayan) uygulama araçla da onarılsın.
-        AppIconPlugin.ensureLauncher(context);
         String action = intent == null ? null : intent.getAction();
         if (ACTION_QUICK.equals(action)) {
             quickAdd(context, intent.getStringExtra(EXTRA_CHIP_ID));
@@ -459,11 +522,15 @@ public class CepWidgetProvider extends AppWidgetProvider {
                 st.expense = o.optString("expense", st.expense);
                 st.income = o.optString("income", st.income);
                 st.today = o.optString("today", "");
+                st.portfolio = o.optString("portfolio", "");
                 st.note = o.optString("note", "");
                 st.noted = o.optString("notedText", st.noted);
                 st.writing = o.optString("writingText", st.writing);
                 st.queued = o.optString("queuedText", st.queued);
                 st.mascot = mascotIndex(o.optString("mascot", "fistik"));
+                st.key = AppIconPlugin.KEYS[st.mascot];
+                String outfit = o.optString("outfit", "plain");
+                st.outfit = outfit.matches("[a-z0-9]{1,24}") ? outfit : "plain";
                 st.negative = o.optBoolean("negative", false);
                 st.animate = o.optBoolean("animate", true);
                 st.hidden = o.optBoolean("hidden", false);
@@ -581,6 +648,12 @@ public class CepWidgetProvider extends AppWidgetProvider {
         return "en".equals(lang) ? "₺••••" : "•••• TL";
     }
 
+    /** Adı verilen görselin kimliği (scripts/gen-android-icons.ts üretir); yoksa `fallback` (sade görsel). */
+    static int drawable(Context context, String name, int fallback) {
+        int id = context.getResources().getIdentifier(name, "drawable", context.getPackageName());
+        return id != 0 ? id : fallback;
+    }
+
     static int mascotIndex(String key) {
         switch (key == null ? "" : key) {
             case "bilge":
@@ -593,6 +666,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
                 return 4;
             case "pamuk":
                 return 5;
+            case "karafatma":
+                return 6;
+            case "dora":
+                return 7;
             default:
                 return 0;
         }
@@ -693,7 +770,7 @@ public class CepWidgetProvider extends AppWidgetProvider {
      *   küçük          + widget_mascot (büst)
      *   geniş, kare    + widget_mascot, widget_body, widget_title, widget_label, widget_note, widget_add
      *   orta           + widget_mascot, widget_body, widget_title, widget_label, widget_note, widget_btn_expense/income
-     *   büyük          + widget_body, widget_title, widget_label, widget_note, widget_today, widget_btn_expense/income,
+     *   büyük          + widget_body, widget_title, widget_label, widget_note, widget_today, widget_portfolio, widget_btn_expense/income,
      *                    widget_flipper, widget_frame_0..5, widget_static, widget_chips, widget_chip_0..2
      * w, h: aracın dp boyutu (0 = bilinmiyor; o zaman XML varsayılanları kalır).
      */
@@ -704,6 +781,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         boolean known = w > 0 && h > 0;
         int m = st.mascot;
         boolean spy = st.hidden;
+        // Kıyafetli görseller adla aranır: widget_anim_<anahtar>_o_<kıyafet>[_spy]_*, widget_bust_<anahtar>_o_<kıyafet>[_spy]*
+        String dressed = "plain".equals(st.outfit) ? null : st.key + "_o_" + st.outfit + (spy ? "_spy" : "");
 
         // Çerçeve: kök zemini maskot renginin koyusu (içerik 2 dp içeride).
         views.setInt(R.id.widget_root, "setBackgroundResource", FRAME_BG[m]);
@@ -749,6 +828,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         if (st.pose == POSE_WRITING) bust = spy ? BUST_WRITE_SPY[m] : BUST_WRITE[m];
         else if (st.pose == POSE_NOTED) bust = spy ? BUST_NOTED_SPY[m] : BUST_NOTED[m];
         else bust = spy ? BUST_SPY[m] : BUST[m];
+        if (dressed != null) {
+            String poseSfx = st.pose == POSE_WRITING ? "_write" : st.pose == POSE_NOTED ? "_noted" : "";
+            bust = drawable(context, "widget_bust_" + dressed + poseSfx, bust);
+        }
         // Dar geniş araçta (3×1) tam boy maskot çok küçülür: onun yerine büst (yüksekliğin ≈ %90'ı).
         boolean narrowWide = size == SIZE_WIDE && known && w < 280f;
 
@@ -763,10 +846,17 @@ public class CepWidgetProvider extends AppWidgetProvider {
         }
 
         int[] frames = spy ? FRAMES_SPY[m] : FRAMES[m];
+        if (dressed != null) {
+            int[] f = new int[frames.length];
+            for (int i = 0; i < frames.length; i++) f[i] = drawable(context, "widget_anim_" + dressed + "_" + i, frames[i]);
+            frames = f;
+        }
         int still;
         if (st.pose == POSE_WRITING) still = spy ? WRITE_IMG_SPY[m] : WRITE_IMG[m];
         else if (st.pose == POSE_NOTED) still = spy ? NOTED_IMG_SPY[m] : NOTED_IMG[m];
         else still = frames[0];
+        if (dressed != null && st.pose == POSE_WRITING) still = drawable(context, "widget_anim_" + dressed + "_write", still);
+        if (dressed != null && st.pose == POSE_NOTED) still = drawable(context, "widget_anim_" + dressed + "_noted", still);
         if (size != SIZE_LARGE) views.setImageViewResource(R.id.widget_mascot, narrowWide ? bust : still);
 
         views.setOnClickPendingIntent(R.id.widget_body, openPi);
@@ -832,6 +922,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
         // ── Büyük ──
         views.setTextViewText(R.id.widget_today, st.today);
         views.setViewVisibility(R.id.widget_today, st.today.isEmpty() ? View.GONE : View.VISIBLE);
+        views.setTextViewText(R.id.widget_portfolio, st.portfolio);
+        views.setViewVisibility(R.id.widget_portfolio, st.portfolio.isEmpty() ? View.GONE : View.VISIBLE);
 
         for (int i = 0; i < FRAME_IDS.length; i++) {
             views.setImageViewResource(FRAME_IDS[i], frames[i]);

@@ -4,7 +4,7 @@
 
 ## 1. Android APK (önerilen: gerçek uygulama)
 
-**APK'yı indir:** telefonda <https://github.com/KivancOgretmenoglu/cep-defteri/releases/latest> adresini aç, `CepDefteri-1.0.N.apk` dosyasına dokun.
+**APK'yı indir:** telefonda <https://github.com/KivancOgretmenoglu/cep-defteri/releases/latest> adresini aç, `CepDefteri-1.1.N.apk` dosyasına dokun.
 
 **Kur:** indirilen dosyayı aç. Android "bilinmeyen uygulamaları yükleme" izni isterse tarayıcına (Chrome) bu izni ver ve **Yükle**'ye dokun. Play Protect uyarısı çıkarsa *Yine de yükle* de: uygulama Play Store'dan gelmediği için bu uyarı normal.
 
@@ -48,7 +48,6 @@ Tasarım "önce sahne"dir: maskotun kendi sahnesi (kedi: sıcak oda + kilim, bay
 - Bazı başlatıcılar (ör. Samsung One UI, bazı Xiaomi sürümleri) değişiklikte **ana ekrandaki kısayolu kaldırır**; uygulama çekmecesinden yeniden sürüklemek gerekir. Ana ekran aracı etkilenmez.
 - Değişiklik anında açık olan görev bazı sürümlerde kapanabilir; veri kaybı olmaz (her şey cihaza yazılmıştır).
 - Tarayıcı / PWA sürümünde simge değiştirilemez; web simgesi her zaman Fıstık'tır.
-- **Simge onarımı**: hiçbir takma ad etkin kalmazsa Android başlatıcıda yalnız "Uygulama bilgileri"ni açan yapay bir simge gösterir ("Aç" düğmesi de çıkmaz), uygulama simgeden açılamaz (bir kullanıcı telefonunda görüldü). `AppIconPlugin.ensureLauncher` bu durumda son seçilen simgeyi (`app_icon` tercihlerinde; yoksa Fıstık) yeniden etkinleştirir. Uygulama açılınca (`MainActivity`), araç bir yayın alınca (`CepWidgetProvider.onReceive`), güncelleme (`MY_PACKAGE_REPLACED`) ve yeniden başlatma (`BOOT_COMPLETED`) sonrasında (`IconRepairReceiver`) çalışır. Simge bozukken uygulamaya araçtaki Gider/Gelir düğmeleriyle girilebilir (açık niyetle doğrudan `MainActivity`'yi açarlar).
 Bildirime dokunma, ana ekran aracı ve `://add` derin bağlantısı takma adlardan bağımsız çalışır: derin bağlantı doğrudan `MainActivity`'ye gider, araç ve bildirimler etkin takma adın başlatma niyetini kullanır.
 
 **Aracı / kutucuğu uygulamadan ekleme**: `ShortcutsPlugin.java` (eklenti adı `Shortcuts`) sistemin ekleme pencerelerini açar; JS tarafı `src/native/shortcuts.ts` (`pinWidgetSupported()`, `addTileSupported()`, `requestPinWidget()`, `requestAddTile()`; destek bayrakları açılışta `initShortcuts()` ile bir kez okunur, o zamana dek ve tarayıcıda `false`).
@@ -71,7 +70,7 @@ Betik tarayıcı gerektirmez (PNG'yi kendisi kodlar); maskot pikselleri keskin k
 
 ### APK nasıl üretiliyor?
 
-`.github/workflows/android.yml` her gönderimde testleri çalıştırır, web uygulamasını derler, Capacitor ile Android projesine gömer ve `assembleRelease` ile APK üretir. Varsayılan daldaki her derleme *Releases* sayfasına `v1.0.<çalıştırma no>` olarak eklenir.
+`.github/workflows/android.yml` her gönderimde testleri çalıştırır, web uygulamasını derler, Capacitor ile Android projesine gömer ve `assembleRelease` ile APK üretir. Varsayılan daldaki her derleme *Releases* sayfasına `v1.1.<çalıştırma no>` olarak eklenir.
 
 ### Kalıcı imza anahtarı (bir kez yapılır)
 
@@ -102,7 +101,7 @@ cd android && ./gradlew assembleDebug   # app/build/outputs/apk/debug/app-debug.
 
 ## 2. Tarayıcıdan "uygulama olarak yükle" (Android ve iPhone)
 
-Bunun için uygulamanın bir adreste yayında olması gerekir. Depo ayarlarında **Settings → Pages → Source: GitHub Actions** seçilince `.github/workflows/pages.yml` uygulamayı <https://cepdefteri.com.tr/uygulama/> adresinde yayınlar (alan adının kökü tanıtım sayfasıdır).
+Bunun için uygulamanın bir adreste yayında olması gerekir. Depo ayarlarında **Settings → Pages → Source: GitHub Actions** seçilince `.github/workflows/pages.yml` uygulamayı <https://kivancogretmenoglu.github.io/cep-defteri/> adresinde yayınlar.
 
 - **Android (Chrome):** adresi aç, ⋮ menüsünden **Uygulamayı yükle / Ana ekrana ekle**'ye dokun.
 - **iPhone (Safari):** adresi aç, Paylaş düğmesinden **Ana Ekrana Ekle**'ye dokun. iPhone'a APK kurulamaz; bu yol iPhone için tek seçenek.

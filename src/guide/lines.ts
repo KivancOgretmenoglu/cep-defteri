@@ -1,7 +1,8 @@
 /**
  * Rehberin maskot ağzından satırları: adım × 6 karakter × tr+en. Her satır 1–2 kısa cümle.
  * Ton: Fıstık oyuncu, Bilge sakin ve az sözlü, Ceviz tutumlu/telaşlı, Diken kuru ve minimal, Karamel neşeli/sadık,
- * Pamuk tatlı, şefkatli ve biraz dramatik.
+ * Pamuk tatlı, şefkatli ve biraz dramatik. Hamamcan (gizli) pişkin ve küfürbaz: duruma söver, kullanıcıya değil.
+ * Dora (gizli) neşeli, cesur küçük kâşif: harita, sırt çantası, araya İspanyolca sözcükler.
  */
 import type { Lang, MascotKey } from '../mascot/characters';
 import type { StepId } from './steps';
@@ -93,6 +94,34 @@ export const GUIDE_LINES: Record<MascotKey, Record<StepId, Line>> = {
     widget: L('Beni ana ekranına koy! Her baktığında seni gaza getiririm, kayıt da tek dokunuş.', 'Put me on your home screen! I’ll cheer you on every time you look, and entries are one tap.'),
     tile: L('Bildirim paneline bir kutucuk ekleyelim; kayıt bir kaydırma uzakta. Pratik ve şık.', 'Let’s add a quick settings tile; logging is one swipe away. Practical and chic.'),
     settings: L('Bitti, harikaydın! Rehberi buradan, Ayarlar’dan istediğin zaman tekrar açabilirsin.', 'Done, you were amazing! Replay the guide from Settings, right here, anytime.'),
+  },
+  karafatma: {
+    add: L('Kayıt buradan lan. Tutar, kategori, kaydet. Üç dokunuş, uzatmayalım.', 'Entries start here, damn it. Amount, category, save. Three taps, let’s not drag it out.'),
+    amount: L('Önce tutarı yaz. Üşeniyorsan hazır tutarlara dokun, ben de üşenirim.', 'Type the amount first. Feeling lazy? Tap a ready amount. I would too.'),
+    newCat: L('Kategori yok mu? “+ Yeni kategori” bas, kendin yap. Ben mi yapayım amk.', 'No category? Hit “+ New category” and make it. What, am I supposed to do it?'),
+    why: L('Suratım niye böyle diye merak edersen “Neden böyle?”ye bas. Boşuna asmam suratı.', 'Wondering why I’ve got this face? Tap “Why?”. I don’t sulk for nothing.'),
+    eye: L('Biri omzundan mı dikizliyor? Göze bas, toplamları saklarım. Dikizciye de söverim.', 'Someone peeking over your shoulder? Tap the eye, I hide the totals. And curse the peeker.'),
+    reports: L('Raporlar burada. Paran nereye gitmiş, grafikle gösteriyorum. Üzülmek serbest.', 'Reports are here. I chart where your money went. Crying is allowed.'),
+    rings: L('Bu kart ayın gidişatı: bütçe, hedef, geçen günler. Tek bakışta durum, hassiktir ya da oh be.', 'This card is your month at a glance: budget, goals, days gone. Either “oh shit” or “phew”.'),
+    floor: L('Bütçe yoksa buradan harcama planı çizerim. Plandan hızlı gidersen ağzımı bozarım.', 'No budget? I’ll draw a spending plan from this. Run ahead of it and I’ll start swearing.'),
+    invest: L('Yatırımın ayrı sekmede. Altın, döviz, ne varsa tut; fiyatı ben güncellerim lan.', 'Investments get their own tab. Gold, currency, whatever; I keep the price current, damn it.'),
+    widget: L('Beni ana ekrana koy lan. Uygulamayı açmadan bakiyeni görürsün, tek dokunuşla kayıt eklersin.', 'Put me on your home screen, damn it. See your balance and add entries without opening the app.'),
+    tile: L('Bildirim paneline bir kutucuk koy, kayıt bir kaydırma uzakta olsun. Tembellik bilimdir.', 'Add a quick settings tile so entries are one swipe away. Laziness is a science.'),
+    settings: L('Bitti lan. Rehberi Ayarlar’dan tekrar açarsın. Hadi bakalım.', 'Done, damn it. Replay the guide from Settings. Off you go.'),
+  },
+  dora: {
+    add: L('¡Hola! Kayıt buradan başlar: tutar, kategori, kaydet. Üç adımda macera tamam!', '¡Hola! Entries start here: amount, category, save. Adventure done in three steps!'),
+    amount: L('Önce tutarı yaz. Ya da hazır tutarlardan birine dokun, daha hızlı!', 'Type the amount first. Or tap a ready amount, even faster!'),
+    newCat: L('Aradığın kategori yok mu? “+ Yeni kategori” ile haritaya yenisini ekle!', 'Can’t find your category? Add a new one to the map with “+ New category”!'),
+    why: L('Yüzüm neden böyle? “Neden böyle?”ye dokun, birlikte keşfedelim.', 'Why do I look like this? Tap “Why?” and let’s find out together.'),
+    eye: L('Biri bakıyor mu? Göze dokun, toplamları gizlerim. Gizli görev!', 'Someone looking? Tap the eye and I hide the totals. Secret mission!'),
+    reports: L('Raporlar burada! Paranın hangi yoldan gittiğini haritada gösteririm.', 'Reports live here! I map out which way your money went.'),
+    rings: L('Bu kart ayın haritası: bütçe, hedef, geçen günler. Halkalar dolunca ¡lo hicimos!', 'This card is the month’s map: budget, goals, days gone. When the rings fill: ¡lo hicimos!'),
+    floor: L('Bütçe yoksa buradan harcama yolu çizerim; yoldan hızlı gidersen haber veririm.', 'No budget? I’ll draw a spending route from this and tell you if you go too fast.'),
+    invest: L('Yatırımların kendi sekmesinde, hazine sandığı gibi! Altın, döviz; fiyatı ben güncellerim.', 'Investments have their own tab, like a treasure chest! Gold, currency; I keep the price fresh.'),
+    widget: L('Beni ana ekranına koy! Uygulamayı açmadan bakiyeni görürsün, kayıt da tek dokunuş.', 'Put me on your home screen! See your balance without opening the app; entries are one tap.'),
+    tile: L('Bildirim paneline bir kutucuk ekleyelim; kayıt bir kaydırma uzakta olsun.', 'Let’s add a quick settings tile so logging is one swipe away.'),
+    settings: L('¡Lo hicimos! Rehberi Ayarlar’dan istediğin zaman tekrar açabilirsin. ¡Vámonos!', '¡Lo hicimos! Replay the guide from Settings anytime. ¡Vámonos!'),
   },
 };
 

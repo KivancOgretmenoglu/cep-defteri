@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ArrowLeftRight, Sprout, RotateCcw, CalendarCheck, HandCoins, Trash2, CopyPlus } from 'lucide-react';
+import { ArrowLeftRight, Sprout, RotateCcw, CalendarCheck, HandCoins, Trash2, CopyPlus, PiggyBank } from 'lucide-react';
 import type { Account, Category, Data, ID, Tx } from '../domain/types';
 import { catName, formatMoney } from '../i18n/format';
 import { t as tr_, useT } from '../i18n';
@@ -80,7 +80,7 @@ export function duplicateTx(tx: Tx, data: Data, accounts: Map<ID, Account>, toda
   openTxPrefilled(
     {
       tab, dir, amount: inputFromMoney(tx.amount), categoryId: tx.categoryId ?? null, personId,
-      split: false, splitPeople: [], splitMode: 'equal', splitShares: {}, tags: tx.tags ?? [], tagInput: '',
+      split: false, splitPerson: firstPerson, splitShare: '', tags: tx.tags ?? [], tagInput: '',
       accountId, toAccountId, invId: '', date: today, note: tx.note ?? '', showNote: !!tx.note || !!tx.tags?.length,
     },
     { catIds: data.categories.map((c) => c.id), accIds: data.accounts.map((a) => a.id) },
@@ -221,6 +221,13 @@ export function TxRow({ t, data, lookups, showDate }: { t: Tx; data: Data; looku
           <span className="tx-row__title">{v.title}</span>
           <span className="tx-row__sub">
             {showDate && <>{showDate} · </>}
+            {/* Bütçe dışı etiketi başta: alt satır uzunsa kırpılan kısımda kalmasın. */}
+            {t.offBudget && (
+              <span className="tag" title={tt('ob.tagTitle')}>
+                <PiggyBank size={12} aria-hidden /> {tt('ob.tag')}
+              </span>
+            )}
+            {t.offBudget && ' '}
             {v.sub}
             {t.planRef && (
               <span className="tag" title={tt('tx.plannedItem')}>

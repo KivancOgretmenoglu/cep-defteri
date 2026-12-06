@@ -65,13 +65,13 @@ export function People() {
                   </button>
                   <div className="person__actions">
                     <button className="btn btn--small btn--ghost" onClick={() => openSheet({ kind: 'add', preset: { type: 'debt', direction: 'out', personId: account.id } })}>
-                      <ArrowUpRight size={15} /> {t('people.iGaveTo', { name: account.name })}
+                      <ArrowUpRight size={15} /> {t('people.iGave')}
                     </button>
                     <button className="btn btn--small btn--ghost" onClick={() => openSheet({ kind: 'add', preset: { type: 'debt', direction: 'in', personId: account.id } })}>
-                      <ArrowDownLeft size={15} /> {t('people.iGotFrom', { name: account.name })}
+                      <ArrowDownLeft size={15} /> {t('people.iGot')}
                     </button>
                     <button className="btn btn--small btn--ghost" onClick={() => openSheet({ kind: 'add', preset: { type: 'expense', paidByPerson: true, personId: account.id } })}>
-                      <Receipt size={15} /> {t('people.paidForMe', { name: account.name })}
+                      <Receipt size={15} /> {t('people.theyPaid')}
                     </button>
                   </div>
                 </li>

@@ -13,8 +13,8 @@ import { pct, type PctForm } from './tr';
  */
 import type { Data, Lang } from './types';
 import { formatMoney, hiddenMoney } from './money';
-import { diffDays, monthOf, shortDate, type ISODate } from './dates';
-import { availability, goalProgress, isDaily, monthSummary, periodBudget, runOut, upcomingOutflows } from './ledger';
+import { daysInMonth, dayOfMonth, diffDays, monthOf, shortDate, type ISODate } from './dates';
+import { availability, budgetStatus, goalProgress, isDaily, monthSummary, upcomingOutflows } from './ledger';
 import { categoryName } from './defaults';
 import { translator } from '../i18n/core';
 import { spendingImprovement } from './rings';
@@ -50,7 +50,7 @@ export function mascotMood(data: Data, today: ISODate, lang: Lang = 'tr'): MoodR
   const av = availability(data, today);
   // Bakiye gizliyken toplam bakiyeden türeyen tutarlar notta da gizlenir.
   const tlb = (k: number) => (data.settings.hideTotals ? hiddenMoney(lang) : tl(k));
-  const budget = periodBudget(data, today);
+  const budget = budgetStatus(data, month, today);
   const goals = data.goals.map((g) => goalProgress(data, g)).filter((g) => g !== null);
 
   // 1) Bekleyen ödemeler bakiyeyi aşıyor.
@@ -84,7 +84,7 @@ export function mascotMood(data: Data, today: ISODate, lang: Lang = 'tr'): MoodR
 
   // 3) Bütçe aşımı / sıkışma.
   if (budget.state === 'over' && budget.budget !== null) {
-    const left = budget.daysLeft - 1; // bugünden sonra dönemde kalan gün
+    const left = daysInMonth(month) - dayOfMonth(today);
     return {
       mood: 'thoughtful',
       text: t('mood.over.text', { amount: tl(budget.spent - budget.budget) }),
@@ -130,7 +130,7 @@ export function mascotMood(data: Data, today: ISODate, lang: Lang = 'tr'): MoodR
   // 4) Yaklaşan ödemeler ayrılınca kullanılabilir para daralıyor (bütçe tanımlıysa ölçülebilir).
   //    Yalnız bekleyen ödeme varsa tetiklenir; yapılmış yatırım katkısı tek başına bu uyarıyı doğurmaz.
   if (budget.budget !== null && av.paymentsTotal > 0) {
-    const typicalDaily = Math.floor(budget.budget / (diffDays(budget.to, budget.from) + 1));
+    const typicalDaily = Math.floor(budget.budget / daysInMonth(month));
     if (av.perDay < typicalDaily / 2) {
       const up = upcomingOutflows(data, today, 7);
       return {
@@ -146,18 +146,6 @@ export function mascotMood(data: Data, today: ISODate, lang: Lang = 'tr'): MoodR
       };
     }
   }
-
-  // Bu harcama hızıyla para dönem sonundan önce bitiyor ve beklenen gelir de yetirmiyorsa, aşağıdaki
-  // "bütçe yolunda" / "ay sonu ferah" cümleleri Özet'teki bitiş tahminiyle çelişir: bütçe eldeki paradan
-  // büyük olabilir. O zaman maskot sakin kalır ama ikisini birlikte söyler. Bütçe yoksa yargı yine yok.
-  const ro = runOut(data, today, av);
-  const short = ro && !ro.enough && !ro.withExpected?.enough ? ro : null;
-  const runOutWhy = () =>
-    !short ? ''
-    : data.settings.hideTotals ? t('mood.runOut.whyHidden', { n: short.basisDays })
-    : t('mood.runOut.why', { n: short.basisDays, pace: tl(short.pace), available: tl(av.available), date: sd(short.date), end: sd(av.periodEnd), perDay: tl(av.perDay) })
-      + (short.withExpected ? t('mood.runOut.whyExpected', { amount: tl(short.withExpected.amount), date2: sd(short.withExpected.date) }) : '');
-  const planShort = (why: string): MoodResult => ({ mood: 'calm', text: t('mood.planShort.text'), why: `${why} ${runOutWhy()}`, focus: 'available' });
 
   // 5) İyi giden durumlar.
   const near = goals.filter((g) => !g.reached && g.pct >= 80).sort((a, b) => b.pct - a.pct)[0];
@@ -180,13 +168,15 @@ export function mascotMood(data: Data, today: ISODate, lang: Lang = 'tr'): MoodR
     };
   }
   if (budget.state === 'on-track' && budget.flexUsedPct !== null) {
-    const why = t('mood.onTrack.why', { used: p(budget.flexUsedPct, 'acc'), elapsed: p(budget.elapsedPct, 'poss') });
-    if (short) return planShort(why);
-    return { mood: 'happy', text: t('mood.onTrack.text'), why, focus: 'budget' };
+    return {
+      mood: 'happy',
+      text: t('mood.onTrack.text'),
+      why: t('mood.onTrack.why', { used: p(budget.flexUsedPct, 'acc'), elapsed: p(budget.elapsedPct, 'poss') }),
+      focus: 'budget',
+    };
   }
   // Bütçe temposu (yüzdeli) daha bilgilendirici olduğundan harcama planı mutlu satırı ondan sonra gelir.
   if (gap && gap.sp.reachable && gap.state === 'under') {
-    if (short) return planShort(gapWhy('mood.spendUnder.why'));
     return { mood: 'happy', text: t('mood.spendUnder.text'), why: gapWhy('mood.spendUnder.why'), focus: 'none' };
   }
   if (budget.state === 'watch' && budget.flexUsedPct !== null) {

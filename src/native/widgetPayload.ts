@@ -5,12 +5,13 @@
  * Boyuta göre düzeni ve `mascot` anahtarına göre görselleri Java seçer; `hidden` ise maskot gizli ajan kıyafetindedir.
  */
 import type { Data, ID, Lang } from '../domain/types';
-import { availability, periodStartDay, rangeSummary } from '../domain/ledger';
+import { availability, rangeSummary } from '../domain/ledger';
 import { dayOfMonth, monthName, monthOf, type ISODate, type MonthKey } from '../domain/dates';
 import { formatMoney, hiddenMoney, type Money } from '../domain/money';
 import { categoryName } from '../domain/defaults';
 import { frequentTemplates } from '../ui/hooks';
-import { DEFAULT_MASCOT, MASCOT_KEYS, type MascotKey } from '../mascot/characters';
+import { ANDROID_KEYS, DEFAULT_MASCOT, type MascotKey } from '../mascot/characters';
+import { wardrobeFor } from '../mascot/render';
 
 /**
  * Büyük araçtaki tek dokunuşla kayıt çipi. Dokununca uygulama açılmadan kuyruğa eklenir
@@ -47,6 +48,11 @@ export interface WidgetPayload {
   add: string;
   /** Seçili maskot anahtarı (drawable-nodpi/widget_mascot_<anahtar>.png) */
   mascot: MascotKey;
+  /**
+   * Maskotun dolaptan seçilen kıyafeti ("plain" = sade). Araç görselleri widget_anim_<anahtar>_o_<kıyafet>[_spy]_*.png;
+   * gizliyken ajan kılığı bu kıyafetin üstüne giyilir (_spy).
+   */
+  outfit: string;
   lang: Lang;
   updatedAt: number;
   /** Orta/büyük araç düğmeleri: "Gider" / "Gelir" */
@@ -75,6 +81,8 @@ export interface WidgetPayload {
   queuedText: string;
   /** En fazla 3; örnek veri modunda ve hesap yokken boş */
   chips: WidgetChip[];
+  /** Büyük araç: "Yatırım: 41.857 TL" ("" = gösterme; tercih kapalı ya da yatırım hesabı yok) */
+  portfolio: string;
 }
 
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -87,6 +95,7 @@ const STR = {
     expense: 'Gider',
     income: 'Gelir',
     today: (m: string) => `Bugün: ${m}`,
+    portfolio: (m: string) => `Yatırım: ${m}`,
     monthEndShort: (m: MonthKey) => `${monthName(m)} sonu`,
     untilShort: (d: ISODate) => `${dayOfMonth(d)} ${monthName(monthOf(d))}`,
     noted: 'Not aldım! ✓',
@@ -104,6 +113,7 @@ const STR = {
     expense: 'Expense',
     income: 'Income',
     today: (m: string) => `Today: ${m}`,
+    portfolio: (m: string) => `Investments: ${m}`,
     monthEndShort: (m: MonthKey) => `end of ${MONTHS_EN[Number(m.slice(5, 7)) - 1].slice(0, 3)}`,
     untilShort: (d: ISODate) => `to ${dayOfMonth(d)} ${MONTHS_EN[Number(d.slice(5, 7)) - 1].slice(0, 3)}`,
     noted: 'Got it! ✓',
@@ -121,21 +131,27 @@ export function widgetLang(data: Data): Lang {
   return data.settings.lang === 'en' ? 'en' : 'tr';
 }
 
+/** Araçta giyilen kıyafet: maskotun dolabındaki bir kıyafetse o, değilse sade. */
+export function widgetOutfit(data: Data): string {
+  const o = data.settings.mascot?.outfit ?? 'plain';
+  return wardrobeFor(widgetMascot(data)).includes(o) ? o : 'plain';
+}
+
 export function widgetMascot(data: Data): MascotKey {
   const k = data.settings.mascot?.key;
-  return (MASCOT_KEYS as string[]).includes(k ?? '') ? (k as MascotKey) : DEFAULT_MASCOT;
+  return (ANDROID_KEYS as string[]).includes(k ?? '') ? (k as MascotKey) : DEFAULT_MASCOT;
 }
 
 export function periodLabel(data: Data, today: ISODate, periodEnd: ISODate, lang: Lang = widgetLang(data)): string {
   const s = STR[lang];
-  if (periodStartDay(data) === 1) return s.monthEnd(monthOf(today));
+  if (data.settings.periodMode === 'month') return s.monthEnd(monthOf(today));
   return s.until(periodEnd);
 }
 
 /** Dar araç için kısa dönem: "Ekim sonu" / "13 Kasım" (en: "end of Oct" / "to 13 Nov"). */
 export function periodLabelShort(data: Data, today: ISODate, periodEnd: ISODate, lang: Lang = widgetLang(data)): string {
   const s = STR[lang];
-  if (periodStartDay(data) === 1) return s.monthEndShort(monthOf(today));
+  if (data.settings.periodMode === 'month') return s.monthEndShort(monthOf(today));
   return s.untilShort(periodEnd);
 }
 
@@ -146,6 +162,8 @@ export interface WidgetOpts {
   hideAmount?: boolean;
   /** İşlenmiş kuyruk qid'leri (widgetSeen.ts) */
   seen?: string[];
+  /** Portföy değeri (kuruş; güncel fiyatlarla, widget.ts hesaplar). null/verilmezse satır gösterilmez. */
+  portfolio?: Money | null;
 }
 
 /** Kategori simgesi → çip emojisi (ui/icons.tsx'teki adlar). */
@@ -172,9 +190,21 @@ export function widgetChips(data: Data, today: ISODate, lang: Lang = widgetLang(
     });
 }
 
+/** Maskotun kendi ağzından araç yazıları (kayıt sonrası "Not aldım" vb.); yoksa ortak yazılar. */
+const VOICE: Partial<Record<MascotKey, Record<Lang, { noted: string; writing: string; queued: string }>>> = {
+  karafatma: {
+    tr: { noted: 'Yazdım lan! ✓', writing: 'Yazıyorum, bekle lan…', queued: 'Yazdım lan ✓' },
+    en: { noted: 'Logged, damn it! ✓', writing: 'Hold on, writing it…', queued: 'Logged ✓' },
+  },
+  dora: {
+    tr: { noted: '¡Lo hicimos! ✓', writing: 'Haritaya işliyorum…', queued: '¡Lo hicimos! ✓' },
+    en: { noted: '¡Lo hicimos! ✓', writing: 'Marking the map…', queued: '¡Lo hicimos! ✓' },
+  },
+};
+
 export function widgetPayload(data: Data, today: ISODate, mode: 'real' | 'demo', now = Date.now(), opts: WidgetOpts = {}): WidgetPayload {
   const lang = widgetLang(data);
-  const s = STR[lang];
+  const s = { ...STR[lang], ...VOICE[widgetMascot(data)]?.[lang] };
   const demo = mode === 'demo';
   const hidden = !!data.settings.hideTotals || !!opts.hideAmount;
   const masked = hiddenMoney(lang, '••••');
@@ -183,6 +213,7 @@ export function widgetPayload(data: Data, today: ISODate, mode: 'real' | 'demo',
     title: s.title,
     add: s.add,
     mascot: widgetMascot(data),
+    outfit: widgetOutfit(data),
     lang,
     updatedAt: now,
     expense: s.expense,
@@ -196,6 +227,7 @@ export function widgetPayload(data: Data, today: ISODate, mode: 'real' | 'demo',
     real: !demo,
     todayISO: today,
     seen: demo ? [] : (opts.seen ?? []),
+    portfolio: opts.portfolio != null && data.accounts.some((a) => a.kind === 'investment' && !a.archived) ? s.portfolio(money(opts.portfolio)) : '',
   };
   const av = availability(data, today);
   if (av.confidence === 'none') {

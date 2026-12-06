@@ -86,6 +86,11 @@ export interface Tx {
   qty?: number;
   /** Varlık hesabı transferinde işlem anındaki birim fiyat (kuruş). amount ≈ qty × unitPrice. */
   unitPrice?: Money;
+  /**
+   * Yalnız gider: aylık bütçeye ve kategori limitlerine sayılmaz (ör. biriktirip alınan gitar, tek seferlik
+   * büyük alışveriş). Bakiyeden düşer; raporlardaki toplam harcamada yer alır. İadesi de bütçe dışıdır.
+   */
+  offBudget?: true;
   createdAt: number;
 }
 
@@ -122,42 +127,17 @@ export interface Plan {
   createdAt: number;
 }
 
-/**
- * Birikim hedefi. İki türü vardır:
- *  - Yatırım hedefi (accountId var): o yatırım hesabına koyduğun net parayla ölçülür (takip öncesi katkı dahil;
- *    piyasa değeriyle değil).
- *  - Kumbara (accountId yok): para günlük hesabında durur ama bu hedef için ayrılır (`saved`); ayrılan tutar
- *    kullanılabilir paradan düşülür. Yatırım hesabı gerektirmez.
- */
 export interface Goal {
   id: ID;
   title: string;
   target: Money;
-  accountId?: ID;
-  /** Yalnız kumbara: hedef için ayrılmış tutar (≥ 0). */
-  saved?: Money;
-  createdAt: number;
-}
-
-export type ThemePref = 'system' | 'light' | 'dark';
-/** İlk açılışta sorulan durum: kategorileri ve bazı kelimeleri belirler (lise / üniversite / çalışıyorum). */
-export type LifeStage = 'school' | 'uni' | 'work';
-
-/**
- * Gece dürtü molasında "Yarın sor" denen harcama: henüz gider değildir, ertesi gün sorulur.
- * Onaylanırsa o günün tarihiyle gider olarak kaydedilir; vazgeçilirse silinir.
- */
-export interface Wish {
-  id: ID;
-  amount: Money;
+  /** Hedef, bu yatırım hesabına yapılan net katkıyla ölçülür (piyasa değeriyle değil). */
   accountId: ID;
-  categoryId: ID;
-  note?: string;
-  tags?: string[];
-  /** Bekletmeye alındığı gün (ertesi günden itibaren sorulur). */
-  date: ISODate;
   createdAt: number;
 }
+
+export type PeriodMode = 'month' | 'days30';
+export type ThemePref = 'system' | 'light' | 'dark';
 
 export interface MascotPrefs {
   /** Seçili maskot (src/mascot/characters.ts) */
@@ -175,11 +155,7 @@ export interface Settings {
   monthlyBudget: Money | null;
   /** Günlük hesaplarda dokunulmadan tutulan birikim payı (stok tutar). */
   reserve: Money;
-  /**
-   * Bütçe döneminin başladığı gün (1–28). 1 = takvim ayı; ör. 15 → her ayın 15'inden ertesi ayın 14'üne
-   * (maaş/harçlık günü). Bütçe, grafik, kullanılabilir para ve halkalar hep bu dönemi kullanır.
-   */
-  periodStartDay: number;
+  periodMode: PeriodMode;
   theme: ThemePref;
   mascot: MascotPrefs;
   /** Arayüz dili */
@@ -205,16 +181,10 @@ export interface Settings {
   monthEndFloor: Money | null;
   /** Tamamlanan/geçilen spot ışıklı rehberin sürümü; null = hiç görülmedi. */
   guideVersion?: number | null;
-  /** Haftalık görünüm: Özet'te ve Bütçe'de "Bu hafta" kartı, günlük yerine haftalık pay. */
-  weeklyView: boolean;
-  /** Sade Özet: ana ekranda yalnız maskot, kullanılabilir para, hedef, yaklaşanlar ve son kayıtlar. */
-  simpleHome: boolean;
-  /** Lise / üniversite / çalışıyorum; null = sorulmadı ya da atlandı (üniversite dili). */
-  lifeStage: LifeStage | null;
-  /** Gece (23.00–05.00) yemek/eğlence/giyim gideri girilirken maskot "yarın sabah da ister misin?" diye sorar. */
-  nightPause: boolean;
-  /** Gece molasında "Yarın sor" denen harcamalar. */
-  waitlist: Wish[];
+  /** Gizli kodla açılmış maskotlar (src/mascot/secret.ts). */
+  unlockedMascots?: string[];
+  /** Kullanıcının doğum günü "MM-DD" (isteğe bağlı; maskot o gün kutlar). Yıl sorulmaz. */
+  birthday?: string | null;
 }
 
 export interface Data {

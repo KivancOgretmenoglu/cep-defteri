@@ -137,27 +137,26 @@ describe('harcama planı', () => {
     expect(sp.plan.at(-1)!.value).toBe(0);
   });
 
-  it('maaş günü dönemi: 15’inden ertesi ayın 14’üne kadar', () => {
+  it('30 günlük mod: ilk hesaptan itibaren 30 günlük dilim', () => {
     let { d } = setup();
-    d = A.updateSettings(d, { periodStartDay: 15, monthlyBudget: TL(3100) });
+    d = A.updateSettings(d, { periodMode: 'days30', monthlyBudget: TL(3000) });
     const sp = spendingPlan(d, TODAY)!;
-    expect(sp.from).toBe('2026-10-15');
-    expect(sp.to).toBe('2026-11-14');
-    expect(sp.plan).toHaveLength(31);
+    expect(sp.from).toBe('2026-10-01');
+    expect(sp.to).toBe('2026-10-30');
+    expect(sp.plan).toHaveLength(30);
     expect(sp.plan[0].value).toBe(TL(100));
-    expect(sp.plan.at(-1)!.value).toBe(TL(3100));
+    expect(sp.plan.at(-1)!.value).toBe(TL(3000));
   });
 
-  it('ay ortasında başlayan takip: grafik yine ayın 1’inden başlar, bütçe bütün aya yayılır', () => {
+  it('ay ortasında başlayan takip: ilk günden başlar, esnek pay kapsanan günlere oranlanır', () => {
     let { d } = setup('2026-10-11');
     d = A.updateSettings(d, { monthlyBudget: TL(3100) });
     const sp = spendingPlan(d, TODAY)!;
-    expect(sp.from).toBe('2026-10-01');
-    expect(sp.spending).toHaveLength(15);
-    expect(sp.spending[0].value).toBe(0);
-    expect(sp.plan).toHaveLength(31);
+    expect(sp.from).toBe('2026-10-11');
+    expect(sp.spending).toHaveLength(5);
+    expect(sp.plan).toHaveLength(21);
     expect(sp.plan[0].value).toBe(TL(100));
-    expect(sp.plan.at(-1)!.value).toBe(TL(3100));
+    expect(sp.plan.at(-1)!.value).toBe(TL(2100));
   });
 });
 

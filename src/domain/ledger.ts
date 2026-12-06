@@ -4,10 +4,10 @@
  */
 import type { Account, Category, Data, Goal, ID, Plan, Tx, Valuation } from './types';
 import { sum, type Money } from './money';
-import { roundQty, unitOrder, valueOf, type AssetUnit } from './assets';
+import { isFundUnit, roundQty, stockMarket, unitKind, unitOrder, valueOf, type AssetUnit, type StockUnit } from './assets';
 import type { PriceBook, PriceSource } from './prices';
 import {
-  addDays, addMonths, dayInMonth, weekStart, dayOfMonth, daysInMonth, diffDays, inRange, maxDate, minDate, monthEnd, monthOf, monthStart,
+  addDays, addMonths, dayInMonth, weekStart, dayOfMonth, daysInMonth, diffDays, inRange, monthEnd, monthOf, monthStart,
   type ISODate, type MonthKey,
 } from './dates';
 
@@ -133,6 +133,21 @@ export interface AssetPosition {
   priceSource: PriceSource | 'last-tx' | null;
   /** qty × price (fiyat yoksa 0). */
   value: Money;
+  /**
+   * Eldeki miktarın maliyeti (ağırlıklı ortalama yöntemi): açılış kalemi qty × fiyat, alımlarda ödenen TL
+   * eklenir; satışta ortalama maliyet × satılan miktar düşülür. TL katkı tutarı (makas/komisyon dahil) esas alınır.
+   */
+  cost: Money;
+  /** cost ÷ qty (kuruş/birim). */
+  avgCost: number;
+  /** Gerçekleşmemiş kâr/zarar = value − cost. Yalnız güncel fiyat varken (son işlem fiyatıyla anlamsız). */
+  pnl: Money | null;
+  /** pnl ÷ cost (%, ondalıklı). */
+  pnlPct: number | null;
+  /** Satışlardan gerçekleşen kâr/zarar: satış tutarı − satılanın ortalama maliyeti. */
+  realized: Money;
+  /** Son günlük değişim (TL): qty × (alış − önceki kapanış). Önceki kapanış bilinmiyorsa null. */
+  dayChange: Money | null;
 }
 
 export interface AssetHolding {
@@ -140,6 +155,41 @@ export interface AssetHolding {
   positions: AssetPosition[];
   /** Σ pozisyon değeri. */
   value: Money;
+  /** Güncel fiyatı olan pozisyonların maliyeti ve gerçekleşmemiş kâr/zararı (yoksa null). */
+  pricedCost: Money;
+  pnl: Money | null;
+  /** Önceki kapanışı bilinen pozisyonların günlük değişimi ve o pozisyonların önceki değeri (yüzde için). */
+  dayChange: Money | null;
+  dayBase: Money;
+}
+
+/** Bir birimin maliyet yürüyüşü (ağırlıklı ortalama). */
+export interface CostState {
+  qty: number;
+  cost: Money;
+  realized: Money;
+}
+
+/**
+ * Varlık hesabındaki her birimin maliyeti: kronolojik yürüyüş (açılış → işlemler). Satışta ortalama
+ * maliyet düşer, kalan maliyet değişmez oranda kalır; miktar sıfırlanınca maliyet de sıfırlanır.
+ */
+export function assetCosts(data: Data, account: Account): Map<AssetUnit, CostState> {
+  const m = new Map<AssetUnit, CostState>();
+  const get = (u: AssetUnit) => m.get(u) ?? { qty: 0, cost: 0, realized: 0 };
+  for (const l of account.asset?.opening ?? []) m.set(l.unit, { qty: l.qty, cost: valueOf(l.qty, l.price), realized: 0 });
+  for (const t of assetTxsOf(data, account.id)) {
+    const s = get(t.unit!);
+    if (t.toAccountId === account.id) {
+      m.set(t.unit!, { qty: s.qty + t.qty!, cost: s.cost + t.amount, realized: s.realized });
+    } else {
+      const sold = Math.min(t.qty!, s.qty);
+      const removed = s.qty > 0 ? Math.round((s.cost * sold) / s.qty) : 0;
+      const left = roundQty(s.qty - t.qty!, t.unit!);
+      m.set(t.unit!, { qty: left, cost: left > 0 ? s.cost - removed : 0, realized: s.realized + t.amount - removed });
+    }
+  }
+  return m;
 }
 
 const byTime = (a: Point, b: Point) => (a.date === b.date ? a.seq - b.seq : a.date < b.date ? -1 : 1);
@@ -203,18 +253,42 @@ export function assetHolding(data: Data, account: Account, prices?: PriceBook): 
   const last = new Map<AssetUnit, { date: ISODate; seq: number; price: Money }>();
   for (const l of account.asset.opening) last.set(l.unit, { date: account.openingDate, seq: 0, price: l.price });
   for (const t of assetTxsOf(data, account.id)) if (t.unitPrice) last.set(t.unit!, { date: t.date, seq: t.seq, price: t.unitPrice });
+  const costs = assetCosts(data, account);
   const positions: AssetPosition[] = [];
   for (const [unit, qty] of assetQuantities(data, account)) {
     if (!(qty > 0)) continue;
     const live = prices?.[unit];
     const l = last.get(unit);
-    const p: Omit<AssetPosition, 'value'> = live
+    const base = live
       ? { unit, qty, price: live.buy, priceAt: live.at, priceSource: live.source }
-      : { unit, qty, price: l?.price ?? null, priceAt: l?.date ?? null, priceSource: l ? 'last-tx' : null };
-    positions.push({ ...p, value: p.price === null ? 0 : valueOf(qty, p.price) });
+      : { unit, qty, price: l?.price ?? null, priceAt: l?.date ?? null, priceSource: l ? ('last-tx' as const) : null };
+    const value = base.price === null ? 0 : valueOf(qty, base.price);
+    const c = costs.get(unit) ?? { qty, cost: 0, realized: 0 };
+    const priced = !!live;
+    const pnl = priced && c.cost > 0 ? value - c.cost : null;
+    const prev = live?.prevBuy;
+    positions.push({
+      ...base,
+      value,
+      cost: c.cost,
+      avgCost: qty > 0 ? c.cost / qty : 0,
+      pnl,
+      pnlPct: pnl !== null ? (pnl / c.cost) * 100 : null,
+      realized: c.realized,
+      dayChange: priced && prev && prev > 0 && live!.source === 'live' ? value - valueOf(qty, prev) : null,
+    });
   }
   positions.sort((a, b) => unitOrder(a.unit, b.unit));
-  return { positions, value: sum(positions.map((p) => p.value)) };
+  const withPnl = positions.filter((p) => p.pnl !== null);
+  const withDay = positions.filter((p) => p.dayChange !== null);
+  return {
+    positions,
+    value: sum(positions.map((p) => p.value)),
+    pricedCost: sum(withPnl.map((p) => p.cost)),
+    pnl: withPnl.length ? sum(withPnl.map((p) => p.pnl!)) : null,
+    dayChange: withDay.length ? sum(withDay.map((p) => p.dayChange!)) : null,
+    dayBase: sum(withDay.map((p) => p.value - p.dayChange!)),
+  };
 }
 
 /**
@@ -244,9 +318,8 @@ export function investmentState(data: Data, accountId: ID, prices?: PriceBook): 
   }
 
   const opening: ValuationPoint = { date: account.openingDate, seq: 0, value: account.openingBalance, isOpening: true };
-  // Açılış değeri 0 ise takip öncesi katkı da yok sayılabilir. Altın/döviz hesabında açılış kalemlerinin hepsinin
-  // alış maliyeti girilmişse (ve takip öncesi katkı ayrıca yazılmadıysa) takip öncesi katkı bu maliyetlerin toplamıdır.
-  const prior = account.priorContribution ?? openingLotCost(account) ?? (account.openingBalance === 0 ? 0 : null);
+  // Açılış değeri 0 ise takip öncesi katkı da yok sayılabilir.
+  const prior = account.priorContribution ?? (account.openingBalance === 0 ? 0 : null);
   const netContribution = contributed - withdrawn;
   const basis = prior === null ? null : prior + netContribution;
 
@@ -304,13 +377,6 @@ export function investmentState(data: Data, accountId: ID, prices?: PriceBook): 
   };
 }
 
-/** Açılış kalemlerinin hepsinin alış maliyeti biliniyorsa toplamı; değilse null. Kalem yoksa null. */
-export function openingLotCost(account: Account): Money | null {
-  const lots = account.asset?.opening ?? [];
-  if (lots.length === 0 || !lots.every((l) => l.cost !== undefined)) return null;
-  return sum(lots.map((l) => l.cost!));
-}
-
 export function investmentAccounts(data: Data): Account[] {
   return data.accounts.filter(isInvestment);
 }
@@ -329,6 +395,62 @@ export function investmentTotal(data: Data, prices?: PriceBook): Money {
   return sum(investmentAccounts(data).filter((a) => !a.archived).map((a) => investmentState(data, a.id, prices)?.currentValue ?? 0));
 }
 
+// ───────────────────────── Portföy ─────────────────────────
+
+export type MixKey = 'tl' | 'gold' | 'fx' | 'BIST' | 'US' | 'FON';
+export const MIX_ORDER: MixKey[] = ['tl', 'gold', 'fx', 'BIST', 'US', 'FON'];
+
+/**
+ * Arşivlenmemiş yatırım hesaplarının dağılımı: TL hesaplar, altın, döviz, BIST, ABD, fon. Değer 0 olanlar
+ * atlanır; sıra sabittir. Toplam investmentTotal ile aynıdır (TL hesap değeri negatif olamaz).
+ */
+export function portfolioMix(data: Data, prices?: PriceBook): { key: MixKey; value: Money }[] {
+  const m = new Map<MixKey, Money>();
+  const add = (k: MixKey, v: Money) => m.set(k, (m.get(k) ?? 0) + v);
+  for (const a of investmentAccounts(data)) {
+    if (a.archived) continue;
+    const st = investmentState(data, a.id, prices)!;
+    if (!st.asset) {
+      add('tl', st.currentValue);
+      continue;
+    }
+    for (const p of st.asset.positions) {
+      const kind = unitKind(p.unit);
+      add(kind === 'stock' ? stockMarket(p.unit as StockUnit) : kind, p.value);
+    }
+  }
+  return MIX_ORDER.filter((k) => (m.get(k) ?? 0) > 0).map((key) => ({ key, value: m.get(key)! }));
+}
+
+/** Portföyün günlük değişimi: önceki kapanışı bilinen pozisyonlar üzerinden (yoksa null). */
+export function portfolioDayChange(data: Data, prices?: PriceBook): { change: Money; base: Money } | null {
+  let change = 0, base = 0, any = false;
+  for (const a of investmentAccounts(data)) {
+    if (a.archived || !a.asset) continue;
+    const h = investmentState(data, a.id, prices)!.asset!;
+    if (h.dayChange === null) continue;
+    any = true;
+    change += h.dayChange;
+    base += h.dayBase;
+  }
+  return any ? { change, base } : null;
+}
+
+/**
+ * Fiyatı eskimiş fonlar: güncel (elle) fiyatı ya da yoksa son işlem fiyatı `days` günden eski olan fon
+ * pozisyonları. Fon fiyatı otomatik gelmediği için kullanıcıya hatırlatılır.
+ */
+export function staleFunds(holding: AssetHolding, now: number, days = 7): { unit: AssetUnit; ageDays: number }[] {
+  const out: { unit: AssetUnit; ageDays: number }[] = [];
+  for (const p of holding.positions) {
+    if (!isFundUnit(p.unit) || p.priceAt === null) continue;
+    const at = typeof p.priceAt === 'number' ? p.priceAt : Date.parse(p.priceAt + 'T12:00:00');
+    const age = Math.floor((now - at) / 86_400_000);
+    if (age >= days) out.push({ unit: p.unit, ageDays: age });
+  }
+  return out;
+}
+
 /** Bir değerlemenin, o hesap için hangi hareketleri kapsadığını açıklamak için: değerlemeden sonraki net akış. */
 export function flowsAfter(data: Data, accountId: ID, v: Valuation): Money {
   const accounts = accountIndex(data);
@@ -343,124 +465,6 @@ export function flowsAfter(data: Data, accountId: ID, v: Valuation): Money {
         return t.toAccountId === accountId ? t.amount : -t.amount;
       }),
   );
-}
-
-// ───────────────────────── Maliyet ve getiri ─────────────────────────
-
-/** Bir alım kaydı: takip öncesi açılış kalemi ya da yatırım hesabına giren altın/döviz. */
-export interface Purchase {
-  date: ISODate;
-  qty: number;
-  /** Ödenen TL (açılışta maliyet bilinmiyorsa null). */
-  paid: Money | null;
-  unitPrice: Money | null;
-  opening: boolean;
-  txId?: ID;
-}
-
-export interface UnitPerformance {
-  unit: AssetUnit;
-  /** Elde kalan miktar. */
-  qty: number;
-  /** Elde kalanın maliyeti (ortalama maliyet yöntemi). */
-  cost: Money;
-  /** false: takip öncesi kalemin alış maliyeti girilmemiş; onun yerine açılış değeri kullanıldı. */
-  costKnown: boolean;
-  /** Birim başına ortalama maliyet. */
-  avgCost: Money | null;
-  /** Güncel birim fiyat (alış) ve değer. */
-  price: Money | null;
-  value: Money;
-  /** value − cost (fiyat yoksa null). */
-  pl: Money | null;
-  /** pl ÷ cost (maliyet 0 ya da fiyat yoksa null). */
-  plPct: number | null;
-  /** Satışlarda gerçekleşen kâr/zarar. */
-  realized: Money;
-  purchases: Purchase[];
-}
-
-export interface AssetPerformance {
-  units: UnitPerformance[];
-  cost: Money;
-  costKnown: boolean;
-  value: Money;
-  pl: Money | null;
-  plPct: number | null;
-  realized: Money;
-}
-
-/**
- * Altın/döviz hesabında birim birim ortalama maliyet ve kâr/zarar. Alım maliyeti işlemin TL tutarıdır (ödenen
- * para); takip öncesi kalemde girilmişse `cost`, girilmemişse açılış değeri. Satışta, satılan miktarın ortalama
- * maliyeti maliyetten düşer; satış tutarı ile o maliyetin farkı gerçekleşen kâr/zarardır.
- */
-export function assetPerformance(data: Data, account: Account, prices?: PriceBook): AssetPerformance | null {
-  if (!account.asset || account.kind !== 'investment') return null;
-  const run = new Map<AssetUnit, { qty: number; cost: number; known: boolean; realized: number; purchases: Purchase[] }>();
-  const get = (u: AssetUnit) => {
-    let r = run.get(u);
-    if (!r) run.set(u, (r = { qty: 0, cost: 0, known: true, realized: 0, purchases: [] }));
-    return r;
-  };
-  for (const l of account.asset.opening) {
-    const r = get(l.unit);
-    r.qty += l.qty;
-    r.cost += l.cost ?? valueOf(l.qty, l.price);
-    if (l.cost === undefined) r.known = false;
-    r.purchases.push({ date: account.openingDate, qty: l.qty, paid: l.cost ?? null, unitPrice: l.cost !== undefined ? Math.round(l.cost / l.qty) : null, opening: true });
-  }
-  for (const t of assetTxsOf(data, account.id)) {
-    const r = get(t.unit!);
-    if (t.toAccountId === account.id) {
-      r.qty += t.qty!;
-      r.cost += t.amount;
-      r.purchases.push({ date: t.date, qty: t.qty!, paid: t.amount, unitPrice: t.unitPrice ?? null, opening: false, txId: t.id });
-    } else {
-      const removed = r.qty > 0 ? Math.round((r.cost * t.qty!) / r.qty) : 0;
-      r.cost -= removed;
-      r.realized += t.amount - removed;
-      r.qty = roundQty(r.qty - t.qty!, t.unit!);
-      if (!(r.qty > 0)) {
-        r.qty = 0;
-        r.cost = 0;
-      }
-    }
-  }
-  const holding = assetHolding(data, account, prices);
-  const units: UnitPerformance[] = [];
-  for (const [unit, r] of run) {
-    const qty = roundQty(r.qty, unit);
-    if (!(qty > 0) && r.realized === 0) continue;
-    const pos = holding?.positions.find((p) => p.unit === unit);
-    const price = pos?.price ?? null;
-    const value = pos?.value ?? 0;
-    const cost = Math.round(r.cost);
-    const pl = qty > 0 && price !== null ? value - cost : null;
-    units.push({
-      unit, qty, cost, costKnown: r.known, avgCost: qty > 0 ? Math.round(cost / qty) : null, price, value, pl,
-      plPct: pl !== null && cost > 0 ? pl / cost : null, realized: Math.round(r.realized), purchases: r.purchases,
-    });
-  }
-  units.sort((a, b) => unitOrder(a.unit, b.unit));
-  const held = units.filter((u) => u.qty > 0);
-  const cost = sum(held.map((u) => u.cost));
-  const value = sum(held.map((u) => u.value));
-  const priced = held.every((u) => u.price !== null);
-  const pl = held.length && priced ? value - cost : null;
-  return {
-    units, cost, costKnown: units.every((u) => u.costKnown), value, pl,
-    plPct: pl !== null && cost > 0 ? pl / cost : null, realized: sum(units.map((u) => u.realized)),
-  };
-}
-
-/**
- * TL yatırım hesabında maliyet (takip öncesi katkı + net katkı) ve basit getiri. Basit oran: paranın ne zaman
- * konduğu hesaba katılmaz. Takip öncesi katkı bilinmiyorsa null.
- */
-export function investmentReturn(st: InvestmentState): { basis: Money; value: Money; pl: Money; plPct: number | null } | null {
-  if (st.basis === null || st.valueDiff === null) return null;
-  return { basis: st.basis, value: st.currentValue, pl: st.valueDiff, plPct: st.basis > 0 ? st.valueDiff / st.basis : null };
 }
 
 // ───────────────────────── Dönem özetleri ─────────────────────────
@@ -483,8 +487,13 @@ export interface RangeSummary {
   /** Tüketim harcaması = giderler − iadeler. Transfer ve yatırım katkısı hariç. */
   spending: Money;
   spendingByCategory: Map<ID, Money>;
-  /** Bu aralıkta planlı ödemelere bağlı harcama (iadeleri düşülmüş). */
+  /** Bu aralıkta planlı ödemelere bağlı harcama (iadeleri düşülmüş; bütçe dışı olanlar hariç). */
   plannedSpending: Money;
+  /** Bütçe dışı işaretli giderler − onların iadeleri (spending'in içindedir). */
+  offBudget: Money;
+  offBudgetByCategory: Map<ID, Money>;
+  /** Bütçe dışı gider sayısı. */
+  offBudgetCount: number;
   refunds: Money;
   contributions: Money;
   withdrawals: Money;
@@ -497,6 +506,8 @@ export function rangeSummary(data: Data, from: ISODate, to: ISODate): RangeSumma
   const txById = new Map(data.txs.map((t) => [t.id, t]));
   const incomeBySource = new Map<ID, Money>();
   const spendingByCategory = new Map<ID, Money>();
+  const offBudgetByCategory = new Map<ID, Money>();
+  let offBudget = 0, offBudgetCount = 0;
   const add = (m: Map<ID, Money>, k: ID | undefined, v: Money) => {
     const key = k ?? 'none';
     m.set(key, (m.get(key) ?? 0) + v);
@@ -513,14 +524,21 @@ export function rangeSummary(data: Data, from: ISODate, to: ISODate): RangeSumma
       case 'expense':
         spending += t.amount;
         add(spendingByCategory, t.categoryId, t.amount);
-        if (t.planRef) plannedSpending += t.amount;
+        if (t.offBudget) {
+          offBudget += t.amount;
+          offBudgetCount++;
+          add(offBudgetByCategory, t.categoryId, t.amount);
+        } else if (t.planRef) plannedSpending += t.amount;
         break;
       case 'refund': {
         spending -= t.amount;
         refunds += t.amount;
         add(spendingByCategory, refundCategory(t, txById), -t.amount);
         const orig = t.refundOf ? txById.get(t.refundOf) : undefined;
-        if (orig?.planRef) plannedSpending -= t.amount;
+        if (orig?.offBudget) {
+          offBudget -= t.amount;
+          add(offBudgetByCategory, refundCategory(t, txById), -t.amount);
+        } else if (orig?.planRef) plannedSpending -= t.amount;
         break;
       }
       case 'transfer': {
@@ -531,7 +549,7 @@ export function rangeSummary(data: Data, from: ISODate, to: ISODate): RangeSumma
       }
     }
   }
-  return { from, to, income, incomeBySource, spending, spendingByCategory, plannedSpending, refunds, contributions, withdrawals, txCount };
+  return { from, to, income, incomeBySource, spending, spendingByCategory, plannedSpending, offBudget, offBudgetByCategory, offBudgetCount, refunds, contributions, withdrawals, txCount };
 }
 
 export const monthSummary = (data: Data, m: MonthKey) => rangeSummary(data, monthStart(m), monthEnd(m));
@@ -649,50 +667,7 @@ export function pendingUntil(data: Data, to: ISODate): Occurrence[] {
   return occurrences(data, from, to).filter((o) => o.status === 'pending');
 }
 
-// ───────────────────────── Bütçe dönemi ─────────────────────────
-
-/** Bütçe dönemi: [from, to] (ikisi de dahil). */
-export interface Period {
-  from: ISODate;
-  to: ISODate;
-}
-
-/** Dönemin başladığı gün (1–28); geçersiz ya da tanımsızsa 1 (takvim ayı). */
-export function periodStartDay(data: Data): number {
-  const d = data.settings.periodStartDay;
-  return Number.isInteger(d) && d >= 1 && d <= 28 ? d : 1;
-}
-
-/**
- * `date`i içeren dönem. Başlangıç günü 1 ise takvim ayı; değilse o günden ertesi ayın aynı gününün bir öncesine
- * (15 → 15 Kas – 14 Ara). Gün 28'i geçmediği için her ayda tam o güne denk gelir.
- */
-export function periodAt(startDay: number, date: ISODate): Period {
-  const m = monthOf(date);
-  if (startDay <= 1) return { from: monthStart(m), to: monthEnd(m) };
-  const startMonth = dayOfMonth(date) >= startDay ? m : addMonths(m, -1);
-  return { from: dayInMonth(startMonth, startDay), to: addDays(dayInMonth(addMonths(startMonth, 1), startDay), -1) };
-}
-
-/**
- * Bugünün bütçe dönemi. Bütçe sekmesi, harcama grafiği, kullanılabilir para ve halkalar hep bunu kullanır;
- * böylece hepsi aynı günden (ayın 1'i ya da maaş günü) başlar. Takibin ne zaman başladığı dönemi kaydırmaz.
- */
-export const currentPeriod = (data: Data, today: ISODate): Period => periodAt(periodStartDay(data), today);
-
-/** Dönemin toplam ve kalan (bugün dahil) gün sayısı. */
-export function periodDays(p: Period, today: ISODate) {
-  const total = diffDays(p.to, p.from) + 1;
-  const left = today < p.from ? total : today > p.to ? 0 : diffDays(p.to, today) + 1;
-  return { total, left, elapsed: total - left };
-}
-
 // ───────────────────────── Kullanılabilir para ─────────────────────────
-
-/** Kumbara hedeflerine ayrılmış toplam (para günlük hesapta durur ama harcanabilir sayılmaz). */
-export function kumbaraTotal(data: Data): Money {
-  return sum(data.goals.filter((g) => !g.accountId).map((g) => Math.max(g.saved ?? 0, 0)));
-}
 
 export interface Availability {
   dailyBalance: Money;
@@ -706,13 +681,11 @@ export interface Availability {
   transfersTotal: Money;
   /** Hesapta tutulan birikim payı. */
   reserve: Money;
-  /** Kumbara hedeflerine ayrılan toplam. */
-  savings: Money;
   /** Arkadaşlara olan toplam borcun (tarihsiz ödeme gibi ayrılır). */
   debtsOwed: Money;
   /** Sana olan alacaklar: gelene kadar eklenmez (bilgi). */
   debtsReceivable: Money;
-  /** dailyBalance − ödemeler − planlı aktarımlar − birikim payı − kumbara − borçların */
+  /** dailyBalance − ödemeler − planlı aktarımlar − birikim payı − borçların */
   available: Money;
   /** Bilgi amaçlı: dönem içinde beklenen ama henüz gelmemiş para. Hesaba katılmaz. */
   expected: Occurrence[];
@@ -723,7 +696,7 @@ export interface Availability {
 }
 
 export function periodEndFor(data: Data, today: ISODate): ISODate {
-  return currentPeriod(data, today).to;
+  return data.settings.periodMode === 'days30' ? addDays(today, 29) : monthEnd(monthOf(today));
 }
 
 export function availability(data: Data, today: ISODate): Availability {
@@ -737,9 +710,8 @@ export function availability(data: Data, today: ISODate): Availability {
   const paymentsTotal = sum(payments.map((o) => o.amount));
   const transfersTotal = sum(transfers.map((o) => o.amount));
   const reserve = data.settings.reserve;
-  const savings = kumbaraTotal(data);
   const debts = debtTotals(data);
-  const available = balance - paymentsTotal - transfersTotal - reserve - savings - debts.owed;
+  const available = balance - paymentsTotal - transfersTotal - reserve - debts.owed;
   const daysLeft = diffDays(periodEnd, today) + 1;
   const hasDaily = data.accounts.some(isDaily);
   return {
@@ -751,7 +723,6 @@ export function availability(data: Data, today: ISODate): Availability {
     transfers,
     transfersTotal,
     reserve,
-    savings,
     debtsOwed: debts.owed,
     debtsReceivable: debts.receivable,
     available,
@@ -794,13 +765,13 @@ export interface CategoryLimitStatus {
 }
 
 export interface BudgetStatus {
-  /** Dönemin başladığı ay (takvim ayında ayın kendisi). */
   month: MonthKey;
-  from: ISODate;
-  to: ISODate;
   budget: Money | null;
-  /** Ayın toplam tüketim harcaması (iadeler düşülmüş). */
+  /** Bütçeye sayılan harcama: ayın tüketim harcaması − bütçe dışı giderler (iadeler düşülmüş). */
   spent: Money;
+  /** Bütçe dışı tutulan harcama (bilgi; spent'e dahil değil). */
+  offBudget: Money;
+  offBudgetCount: number;
   /** Planlı ödemelere bağlı gerçekleşen harcama. */
   plannedSpent: Money;
   /** Bu ay vadesi gelen ama henüz ödenmemiş planlı ödemeler. */
@@ -813,50 +784,36 @@ export interface BudgetStatus {
   remaining: Money | null;
   usedPct: number | null;
   flexUsedPct: number | null;
-  /** Dönemin geçen kısmı (%) */
+  /** Ayın geçen kısmı (%) */
   elapsedPct: number;
-  /** Dönemde kalan gün (bugün dahil); geçmiş dönemde 0. */
-  daysLeft: number;
-  /** Kalan bütçeden günlük pay: kalan ÷ kalan gün (aşağı yuvarlı); bütçe yoksa ya da kalmadıysa 0. */
-  perDay: Money;
   state: BudgetState;
   categories: CategoryLimitStatus[];
 }
 
-/** Takvim ayının bütçe durumu (raporlar ve ay karnesi). */
 export function budgetStatus(data: Data, month: MonthKey, today: ISODate): BudgetStatus {
-  return budgetStatusFor(data, { from: monthStart(month), to: monthEnd(month) }, today);
-}
-
-/** Bugünün bütçe döneminin durumu (Bütçe sekmesi, Özet, halkalar, maskot). */
-export function periodBudget(data: Data, today: ISODate): BudgetStatus {
-  return budgetStatusFor(data, currentPeriod(data, today), today);
-}
-
-export function budgetStatusFor(data: Data, period: Period, today: ISODate): BudgetStatus {
-  const { from, to } = period;
-  const month = monthOf(from);
-  const s = rangeSummary(data, from, to);
-  const isCurrent = from <= today && today <= to;
-  const days = periodDays(period, today);
-  const elapsedPct = isCurrent ? Math.round(((days.elapsed + 1) / days.total) * 100) : to < today ? 100 : 0;
-  const daysLeft = isCurrent ? days.left : to < today ? 0 : days.total;
+  const s = monthSummary(data, month);
+  const current = monthOf(today);
+  const isCurrent = month === current;
+  const elapsedPct = isCurrent ? Math.round((dayOfMonth(today) / daysInMonth(month)) * 100) : month < current ? 100 : 0;
   const accounts = accountIndex(data);
   const plannedPending =
-    to >= today
+    month >= current
       ? sum(
-          occurrences(data, from, to)
+          occurrences(data, monthStart(month), monthEnd(month))
             .filter((o) => o.status === 'pending' && o.plan.kind === 'expense' && planIsOutflow(o.plan, accounts))
             .map((o) => o.amount),
         )
       : 0;
   const plannedSpent = s.plannedSpending;
-  const flexibleSpent = s.spending - plannedSpent;
+  // Bütçe dışı giderler (biriktirip alınan gitar gibi) bütçe, tempo ve kategori limitlerine sayılmaz.
+  const spent = s.spending - s.offBudget;
+  const flexibleSpent = spent - plannedSpent;
+  const off = { offBudget: s.offBudget, offBudgetCount: s.offBudgetCount };
 
   const categories: CategoryLimitStatus[] = data.categories
     .filter((c) => c.kind === 'expense' && c.limit && c.limit > 0 && !c.archived)
     .map((c) => {
-      const used = s.spendingByCategory.get(c.id) ?? 0;
+      const used = (s.spendingByCategory.get(c.id) ?? 0) - (s.offBudgetByCategory.get(c.id) ?? 0);
       const pct = Math.round((used / (c.limit as Money)) * 100);
       return { category: c, limit: c.limit as Money, used, pct, level: pct >= 100 ? 'over' : pct >= 70 ? 'near' : 'ok' };
     });
@@ -864,171 +821,29 @@ export function budgetStatusFor(data: Data, period: Period, today: ISODate): Bud
   const B = data.settings.monthlyBudget;
   if (B === null || B <= 0) {
     return {
-      month, from, to, budget: null, spent: s.spending, plannedSpent, plannedPending, flexibleSpent,
-      flexibleBudget: null, remaining: null, usedPct: null, flexUsedPct: null, elapsedPct, daysLeft, perDay: 0, state: 'none', categories,
+      month, budget: null, spent, ...off, plannedSpent, plannedPending, flexibleSpent,
+      flexibleBudget: null, remaining: null, usedPct: null, flexUsedPct: null, elapsedPct, state: 'none', categories,
     };
   }
   const flexibleBudget = B - plannedSpent - plannedPending;
-  const remaining = B - s.spending - plannedPending;
-  const usedPct = Math.round((s.spending / B) * 100);
+  const remaining = B - spent - plannedPending;
+  const usedPct = Math.round((spent / B) * 100);
   const flexUsedPct = flexibleBudget > 0 ? Math.round((Math.max(flexibleSpent, 0) / flexibleBudget) * 100) : null;
   let state: BudgetState;
   // Planlı ödemeler bütçeyi tek başına dolduruyorsa bu bir aşım değil, bilgidir.
-  if (from > today) state = 'future';
+  if (month > current) state = 'future';
   else if (flexibleBudget <= 0) state = 'planned-full';
-  else if (s.spending > B) state = 'over';
+  else if (spent > B) state = 'over';
   else if (!isCurrent) state = 'closed-within';
   else if ((flexUsedPct ?? 0) > 100) state = 'tight';
   else {
     const lead = (flexUsedPct ?? 0) - elapsedPct;
     state = lead <= 10 ? 'on-track' : lead <= 25 ? 'watch' : 'tight';
   }
-  const perDay = remaining > 0 && daysLeft > 0 ? Math.floor(remaining / daysLeft) : 0;
   return {
-    month, from, to, budget: B, spent: s.spending, plannedSpent, plannedPending, flexibleSpent,
-    flexibleBudget, remaining, usedPct, flexUsedPct, elapsedPct, daysLeft, perDay, state, categories,
+    month, budget: B, spent, ...off, plannedSpent, plannedPending, flexibleSpent,
+    flexibleBudget, remaining, usedPct, flexUsedPct, elapsedPct, state, categories,
   };
-}
-
-/**
- * Harcarken esas alınacak günlük tutar: kullanılabilir paradan günlük pay ile (bütçe varsa) kalan bütçeden günlük
- * payın küçüğü. İkisi de doğrudur ama farklı soruları cevaplar; küçük olan ikisini de korur.
- */
-export function safePerDay(av: Availability, b: BudgetStatus): { perDay: Money; source: 'available' | 'budget' } {
-  if (b.budget !== null && b.daysLeft > 0 && b.perDay < av.perDay) return { perDay: b.perDay, source: 'budget' };
-  return { perDay: av.perDay, source: 'available' };
-}
-
-// ───────────────────────── Harcama hızı ─────────────────────────
-
-/** Bir günün esnek (planlı olmayan) harcaması: planlı ödemeye bağlı olmayan giderler − onların iadeleri. */
-function flexibleSpendingByDay(data: Data, from: ISODate, to: ISODate): Map<ISODate, Money> {
-  const txById = new Map(data.txs.map((t) => [t.id, t]));
-  const m = new Map<ISODate, Money>();
-  for (const t of data.txs) {
-    if (t.date < from || t.date > to) continue;
-    if (t.type === 'expense' && !t.planRef) m.set(t.date, (m.get(t.date) ?? 0) + t.amount);
-    else if (t.type === 'refund') {
-      const orig = t.refundOf ? txById.get(t.refundOf) : undefined;
-      if (!orig?.planRef) m.set(t.date, (m.get(t.date) ?? 0) - t.amount);
-    }
-  }
-  return m;
-}
-
-/** İlk günlük hesabın açıldığı gün (yoksa null). */
-function dailyStart(data: Data): ISODate | null {
-  const daily = data.accounts.filter(isDaily);
-  return daily.length ? daily.map((a) => a.openingDate).reduce((a, b) => (a < b ? a : b)) : null;
-}
-
-export const PACE_WINDOW = 14;
-export const PACE_MIN_DAYS = 3;
-
-/**
- * Son günlerdeki ortalama esnek harcama (günlük). Bugün yarım gün olduğu için sayılmaz: dün dahil en çok
- * 14 tam gün. Takip 3 tam günden kısaysa ya da hiç esnek harcama yoksa null.
- */
-export function spendingPace(data: Data, today: ISODate): { pace: Money; days: number; total: Money } | null {
-  const start = dailyStart(data);
-  if (!start) return null;
-  const to = addDays(today, -1);
-  const from = maxDate(start, addDays(today, -PACE_WINDOW));
-  if (from > to) return null;
-  const days = diffDays(to, from) + 1;
-  if (days < PACE_MIN_DAYS) return null;
-  const total = sum([...flexibleSpendingByDay(data, from, to).values()]);
-  if (total <= 0) return null;
-  return { pace: Math.round(total / days), days, total };
-}
-
-export interface RunOut {
-  /** Günlük ortalama esnek harcama. */
-  pace: Money;
-  /** Ortalamanın dayandığı gün sayısı. */
-  basisDays: number;
-  /** Kullanılabilir paranın bu hızla yettiği tam gün sayısı (bugün dahil). */
-  days: number;
-  /** Bu hızla paranın biteceği gün. */
-  date: ISODate;
-  /** true: dönem sonuna kadar yetiyor. */
-  enough: boolean;
-  /**
-   * Para dönem sonundan önce bitiyorsa: dönem içinde beklenen gelir gelirse ne olur. Beklenen gelir
-   * kullanılabilir paraya hiç eklenmez (gelene kadar sayılmaz); yalnız tahmin cümlesinde ayrıca söylenir.
-   * Para bitmeden (o gün dahil) gelecek gelirler sayılır. Yetiyorsa ya da hesaba katılacak gelir yoksa null.
-   */
-  withExpected: ExpectedRunOut | null;
-}
-
-export interface ExpectedRunOut {
-  /** Hesaba katılan beklenen gelir toplamı. */
-  amount: Money;
-  /** Kullanılabilir para + bu gelirler. */
-  total: Money;
-  days: number;
-  date: ISODate;
-  enough: boolean;
-}
-
-/**
- * "Bu hızla para X'inde biter": kullanılabilir para ÷ son günlerin günlük esnek harcaması. Planlı ödemeler,
- * birikim payı ve borçlar kullanılabilir paradan zaten düşülmüş olduğundan ikinci kez sayılmaz.
- * Kullanılabilir para yoksa (≤ 0) ya da hız hesaplanamıyorsa null.
- */
-export function runOut(data: Data, today: ISODate, av: Availability = availability(data, today)): RunOut | null {
-  if (av.confidence === 'none' || av.available <= 0) return null;
-  const p = spendingPace(data, today);
-  if (!p) return null;
-  const days = Math.floor(av.available / p.pace);
-  const date = addDays(today, days);
-  const enough = date > av.periodEnd;
-  return { pace: p.pace, basisDays: p.days, days, date, enough, withExpected: enough ? null : runOutWithExpected(av, today, p.pace) };
-}
-
-/** Beklenen gelirler vade sırasıyla: para bitmeden (o gün dahil) gelen her gelir bitiş gününü ileri taşır. */
-function runOutWithExpected(av: Availability, today: ISODate, pace: Money): ExpectedRunOut | null {
-  let total = av.available, amount = 0;
-  let date = addDays(today, Math.floor(total / pace));
-  for (const o of [...av.expected].sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0))) {
-    if (o.due > date) break; // para bu gelirden önce bitiyor
-    amount += o.amount;
-    total += o.amount;
-    date = addDays(today, Math.floor(total / pace));
-  }
-  if (amount === 0) return null;
-  return { amount, total, days: Math.floor(total / pace), date, enough: date > av.periodEnd };
-}
-
-// ───────────────────────── Haftalık görünüm ─────────────────────────
-
-export interface WeekView {
-  /** Pazartesi */
-  from: ISODate;
-  /** Pazar */
-  to: ISODate;
-  /** Haftanın her günü için esnek harcama (gelecek günler 0). */
-  days: { date: ISODate; spent: Money }[];
-  /** Bu hafta bugüne kadarki esnek harcama. */
-  spent: Money;
-  /** Esas alınan günlük tutar. */
-  perDay: Money;
-  /** Bu hafta (bugün dahil, dönem sonunu geçmeden) kalan gün. */
-  daysLeft: number;
-  /** Bu hafta rahat harcanabilecek tutar: günlük tutar × kalan gün. */
-  left: Money;
-}
-
-export function weekView(data: Data, today: ISODate, perDay: Money, periodEnd: ISODate): WeekView {
-  const from = weekStart(today);
-  const to = addDays(from, 6);
-  const byDay = flexibleSpendingByDay(data, from, minDate(to, today));
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const date = addDays(from, i);
-    return { date, spent: date > today ? 0 : byDay.get(date) ?? 0 };
-  });
-  const daysLeft = Math.max(diffDays(minDate(to, periodEnd), today) + 1, 0);
-  return { from, to, days, spent: sum(days.map((d) => d.spent)), perDay, daysLeft, left: perDay * daysLeft };
 }
 
 // ───────────────────────── Hedefler ─────────────────────────
@@ -1044,14 +859,7 @@ export interface GoalProgress {
   priorKnown: boolean;
 }
 
-const goalPct = (current: Money, target: Money) => (target > 0 ? Math.min(100, Math.round((Math.max(current, 0) / target) * 100)) : 100);
-
 export function goalProgress(data: Data, goal: Goal): GoalProgress | null {
-  if (!goal.accountId) {
-    // Kumbara: ayrılan tutar.
-    const current = Math.max(goal.saved ?? 0, 0);
-    return { goal, current, pct: goalPct(current, goal.target), reached: current >= goal.target, reachedAt: null, priorKnown: true };
-  }
   const st = investmentState(data, goal.accountId);
   if (!st) return null;
   const accounts = accountIndex(data);
@@ -1078,7 +886,7 @@ export function goalProgress(data: Data, goal: Goal): GoalProgress | null {
   return {
     goal,
     current: running,
-    pct: goalPct(running, goal.target),
+    pct: goal.target > 0 ? Math.min(100, Math.round((Math.max(running, 0) / goal.target) * 100)) : 100,
     reached,
     reachedAt: reached ? reachedAt : null,
     priorKnown: st.priorContribution !== null,

@@ -1,21 +1,22 @@
 import { useMemo, useState } from 'react';
 import { Plus, Pencil, Repeat } from 'lucide-react';
 import type { Plan } from '../domain/types';
-import { addDays, monthOf } from '../domain/dates';
+import { addDays, daysInMonth, dayOfMonth, monthOf } from '../domain/dates';
 import { catName, formatMoney, monthLabel, moneyUnit, parseMoney, pctForm, pctPlain, shortDate } from '../i18n/format';
 import { t as tNow, useT } from '../i18n';
 import type { Key } from '../i18n/core';
-import { accountIndex, availability, currentPeriod, occurrences, pendingUntil, periodBudget, periodStartDay, trackingStart, type BudgetState } from '../domain/ledger';
+import { accountIndex, availability, budgetStatus, occurrences, pendingUntil, type BudgetState } from '../domain/ledger';
 import * as A from '../domain/actions';
 import { commit } from '../store/store';
-import { Chip, Progress, SectionHead, inputFromMoney } from '../ui/kit';
-import { WeekCard } from '../ui/WeekCard';
+import { Chip, Progress, SectionHead, Segmented, inputFromMoney } from '../ui/kit';
 import { go, openSheet } from '../ui/nav';
 import { useData, useLookups } from '../ui/hooks';
 import { MascotNote, EmptyState, SceneEmpty } from '../mascot/MascotNote';
 import { CatIcon } from '../ui/icons';
 import { DueRow } from '../ui/DueRow';
+import { PixelWallet, walletState } from '../ui/Wallet';
 import type { Mood } from '../domain/mood';
+import { recurringSuggestions, RECURRING_DISMISS_PREFIX, type RecurringSuggestion } from '../domain/recurring';
 
 export const FREQ_LABEL: Record<Plan['freq'], Key> = { once: 'freq.once', weekly: 'freq.weekly', monthly: 'freq.monthly', yearly: 'freq.yearly' };
 
@@ -35,17 +36,15 @@ export function Budget() {
   const { data, today } = useData();
   const { accounts, cats } = useLookups(data);
   const month = monthOf(today);
-  // Bütçe dönemi: ayın 1'i ya da maaş günü (Özet, grafik ve halkalarla aynı).
-  const b = useMemo(() => periodBudget(data, today), [data, today]);
+  const b = useMemo(() => budgetStatus(data, month, today), [data, month, today]);
   const av = useMemo(() => availability(data, today), [data, today]);
-  const payday = periodStartDay(data) !== 1;
-  const start = trackingStart(data);
   const upcoming = useMemo(() => pendingUntil(data, addDays(today, 45)), [data, today]);
   const accIdx = accountIndex(data);
   const doneThisMonth = useMemo(
-    () => occurrences(data, b.from, today).filter((o) => o.status === 'done' || o.status === 'skipped').reverse().slice(0, 6),
-    [data, b.from, today],
+    () => occurrences(data, `${month}-01`, today).filter((o) => o.status === 'done' || o.status === 'skipped').reverse().slice(0, 6),
+    [data, month, today],
   );
+  const left = daysInMonth(month) - dayOfMonth(today) + 1;
   const sortedPlans = [...data.plans].sort((a, b) => a.title.localeCompare(b.title, 'tr'));
   const activePlans = sortedPlans.filter((p) => !p.endDate || p.endDate >= today);
   const endedPlans = sortedPlans.filter((p) => p.endDate && p.endDate < today);
@@ -65,6 +64,8 @@ export function Budget() {
     </li>
   );
 
+  // Maskotun cüzdanı: kalan bütçeye göre (yalnız bu ay).
+  const wallet = walletState(b.remaining, b.budget);
   let note: { text: string; why: string; mood: Mood } | null = null;
   if (b.budget !== null) {
     const st = STATE_TEXT[b.state];
@@ -72,7 +73,7 @@ export function Budget() {
       note = {
         mood: st.mood,
         // Balonda tek kısa cümle (kalan + günlük pay); tempo yüzdeleri "Neden böyle?" içinde.
-        text: b.remaining !== null && b.remaining > 0 ? t(payday ? 'bud.note.leftPeriod' : 'bud.note.left', { amount: formatMoney(b.remaining), perDay: formatMoney(b.perDay) }) : t('bud.note.pace', { elapsed: pctForm(b.elapsedPct, 'poss'), used: pctForm(b.flexUsedPct ?? 0, 'acc') }),
+        text: b.remaining !== null && b.remaining > 0 ? t('bud.note.left', { amount: formatMoney(b.remaining), perDay: formatMoney(Math.floor(b.remaining / left)) }) : t('bud.note.pace', { elapsed: pctForm(b.elapsedPct, 'poss'), used: pctForm(b.flexUsedPct ?? 0, 'acc') }),
         why: t('bud.note.paceWhy', { pace: t('bud.note.pace', { elapsed: pctForm(b.elapsedPct, 'poss'), used: pctForm(b.flexUsedPct ?? 0, 'acc') }) }),
       };
     else if (b.state === 'over')
@@ -81,17 +82,11 @@ export function Budget() {
       note = { mood: 'calm', text: t('bud.note.full'), why: t('bud.note.fullWhy', { planned: formatMoney(b.plannedSpent + b.plannedPending), budget: formatMoney(b.budget) }) };
   }
 
-  // İki günlük rakamı birbirine bağla: Özet'teki (cebindeki paradan) ve buradaki (kalan bütçeden).
-  const perDayLink =
-    b.budget !== null && b.remaining !== null && b.remaining > 0 && b.daysLeft > 0 && av.confidence !== 'none' && av.available > 0
-      ? av.perDay === b.perDay ? t('bud.perDayLinkSame') : t('bud.perDayLink', { amount: formatMoney(av.perDay) })
-      : null;
-
   return (
     <div className="screen">
       <header className="screen-head">
         <div>
-          <p className="eyebrow">{payday ? t('period.range', { from: shortDate(b.from), to: shortDate(b.to) }) : monthLabel(month)}</p>
+          <p className="eyebrow">{monthLabel(month)}</p>
           <h1>{t('bud.title')}</h1>
         </div>
       </header>
@@ -114,6 +109,7 @@ export function Budget() {
             <span className="budget-head__spent">{formatMoney(b.spent)}</span>
             <span className="budget-head__of">/ {formatMoney(b.budget)}</span>
             {STATE_TEXT[b.state].label && <span className={`badge badge--${b.state}`}>{t(STATE_TEXT[b.state].label!)}</span>}
+            {wallet && <PixelWallet state={wallet} />}
           </div>
           <BudgetBar spentPlanned={b.plannedSpent} spentFlex={Math.max(b.flexibleSpent, 0)} pending={b.plannedPending} budget={b.budget} elapsed={b.elapsedPct} />
           <dl className="legend">
@@ -122,15 +118,12 @@ export function Budget() {
             <div><dt><i className="sw sw--flex" />{t('bud.otherSpending')}</dt><dd>{formatMoney(b.flexibleSpent)}</dd></div>
             <div><dt><i className="sw sw--left" />{t('bud.remaining')}</dt><dd>{formatMoney(Math.max(b.remaining ?? 0, 0))}</dd></div>
           </dl>
-          <p className="note-line">{t(payday ? 'bud.lineNotePeriod' : 'bud.lineNote', { pct: pctPlain(b.elapsedPct) })}</p>
-          {start && start > b.from && <p className="note-line">{t('period.partial', { date: shortDate(start, today) })}</p>}
+          <p className="note-line">{t('bud.lineNote', { pct: pctPlain(b.elapsedPct) })}</p>
+          {b.offBudget > 0 && <p className="note-line">{t('ob.budgetLine', { amount: formatMoney(b.offBudget) })}</p>}
           {note && <MascotNote compact mood={note.mood} text={note.text} why={note.why} outfit="planner" size={64} />}
-          {perDayLink && <p className="note-line per-day-link">{perDayLink}</p>}
           <FloorRow />
         </section>
       )}
-
-      {data.settings.weeklyView && av.confidence !== 'none' && <WeekCard data={data} today={today} av={av} budget={b} hide={data.settings.hideTotals} />}
 
       <section className="card" aria-labelledby="lim-h">
         <SectionHead id="lim-h" title={t('bud.limits')} action={<button className="link" onClick={() => openSheet({ kind: 'limit' })}><Plus size={16} /> {t('bud.limit')}</button>} />
@@ -161,6 +154,8 @@ export function Budget() {
           </ul>
         )}
       </section>
+
+      <RecurringCard />
 
       <section className="card" aria-labelledby="plans-h">
         <SectionHead id="plans-h" title={t('bud.upcomingTitle')} action={<button className="link" onClick={() => openSheet({ kind: 'plan' })}><Plus size={16} /> {t('bud.plan')}</button>} />
@@ -220,66 +215,28 @@ export function Budget() {
         )}
       </section>
 
-      <section className="card" aria-labelledby="period-set-h">
-        <SectionHead id="period-set-h" title={t('bud.periodTitle')} />
-        <PeriodRow />
-        <WeeklyRow />
-      </section>
-
       <section className="card" aria-labelledby="avail-set-h">
         <SectionHead id="avail-set-h" title={t('bud.howTitle')} />
         <p className="muted">
           {t('bud.howBody')}
         </p>
+        <div className="setting-row">
+          <span>{t('bud.period')}</span>
+          <Segmented
+            size="sm"
+            label={t('bud.period')}
+            value={data.settings.periodMode}
+            onChange={(v) => commit((d) => A.updateSettings(d, { periodMode: v }))}
+            options={[
+              { value: 'month', label: t('bud.periodMonth') },
+              { value: 'days30', label: t('bud.period30') },
+            ]}
+          />
+        </div>
         <ReserveRow />
         <button className="link" onClick={() => go('home')}>{t('common.backHome')}</button>
       </section>
     </div>
-  );
-}
-
-/** Dönem başlangıcı: ayın 1'i ya da maaşın / bursun / harçlığın geldiği gün (2–28). */
-function PeriodRow() {
-  const t = useT();
-  const { data, today } = useData();
-  const day = periodStartDay(data);
-  const cur = currentPeriod(data, today);
-  const label = (n: number) => (n === 1 ? t('period.day1') : t('period.dayN', { n }));
-  return (
-    <>
-      <div className="setting-row">
-        <span>
-          {t('period.startLabel')}
-          <small>{t('period.range', { from: shortDate(cur.from), to: shortDate(cur.to) })}</small>
-        </span>
-        <select
-          className="input input--small period-select"
-          value={day}
-          aria-label={t('period.startLabel')}
-          onChange={(e) => {
-            const n = Number(e.target.value);
-            commit((d) => A.updateSettings(d, { periodStartDay: n }), t('period.changed', { day: label(n) }));
-          }}
-        >
-          {Array.from({ length: 28 }, (_, i) => i + 1).map((n) => (
-            <option key={n} value={n}>{label(n)}</option>
-          ))}
-        </select>
-      </div>
-      <p className="note-line">{t('period.hint')}</p>
-    </>
-  );
-}
-
-/** Haftalık görünüm: Özet'te ve Bütçe'de "Bu hafta" kartı. */
-export function WeeklyRow() {
-  const t = useT();
-  const on = useData().data.settings.weeklyView;
-  return (
-    <label className="check-row">
-      <input type="checkbox" checked={on} onChange={(e) => { const v = e.target.checked; commit((d) => A.updateSettings(d, { weeklyView: v })); }} />
-      <span>{t('week.toggle')}<small>{t('week.toggleHint')}</small></span>
-    </label>
   );
 }
 
@@ -343,5 +300,44 @@ function BudgetBar({ spentPlanned, spentFlex, pending, budget, elapsed }: { spen
       {total > budget && <span className="budget-bar__limit" style={{ left: w(budget) }} />}
       <span className="budget-bar__marker" style={{ left: `${(elapsed / 100) * (budget / total) * 100}%` }} />
     </div>
+  );
+}
+
+/** Abonelik avcısı: düzenli tekrar eden ama plan olmayan giderler için "Plan yap / Abonelik değil". */
+function RecurringCard() {
+  const t = useT();
+  const { data, today } = useData();
+  const { cats } = useLookups(data);
+  const list = useMemo(() => recurringSuggestions(data, today), [data, today]);
+  if (list.length === 0) return null;
+  const titleOf = (s: RecurringSuggestion) => s.note ?? catName(cats.get(s.categoryId));
+  const dismiss = (s: RecurringSuggestion) =>
+    commit((d) => A.updateSettings(d, { hintsSeen: [...d.settings.hintsSeen, RECURRING_DISMISS_PREFIX + s.key] }), t('rec.dismissed'));
+  return (
+    <section className="card" aria-labelledby="rec-h">
+      <SectionHead id="rec-h" title={t('rec.title')} />
+      <p className="muted">{t('rec.intro')}</p>
+      <ul className="rec-list">
+        {list.slice(0, 4).map((s) => (
+          <li key={s.key} className="rec-row">
+            <span className="rec-row__icon" style={{ '--cat': cats.get(s.categoryId)?.color } as React.CSSProperties}><CatIcon icon={cats.get(s.categoryId)?.icon ?? 'other'} /></span>
+            <span className="rec-row__main">
+              <b>{titleOf(s)}</b>
+              <small>{t('rec.line', { day: String(s.day), months: String(s.months) })}</small>
+            </span>
+            <span className="rec-row__amt">{formatMoney(s.amount)}</span>
+            <span className="rec-row__actions">
+              <button
+                className="btn btn--secondary btn--small"
+                onClick={() => openSheet({ kind: 'plan', preset: 'expense', draft: { title: titleOf(s), amount: s.amount, categoryId: s.categoryId, accountId: s.accountId, startDate: s.nextDue } })}
+              >
+                <Repeat size={15} aria-hidden /> {t('rec.make')}
+              </button>
+              <button className="btn btn--ghost btn--small" onClick={() => dismiss(s)}>{t('rec.dismiss')}</button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

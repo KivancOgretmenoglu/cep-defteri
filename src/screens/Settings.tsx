@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Download, Plus, ChevronRight, ShieldCheck, FlaskConical, RotateCcw, Trash2, FileSpreadsheet, FileUp } from 'lucide-react';
-import type { Lang, LifeStage, Settings as SettingsT, ThemePref } from '../domain/types';
+import { Download, Plus, ChevronRight, ShieldCheck, FlaskConical, RotateCcw, Trash2, FileSpreadsheet } from 'lucide-react';
+import type { Lang, ThemePref } from '../domain/types';
 import { emptyData } from '../domain/defaults';
 import { valuationsCSV } from '../domain/backup';
 import * as A from '../domain/actions';
@@ -11,13 +11,14 @@ import { usePrices } from '../store/prices';
 import { PriceSettings } from './PriceSettings';
 import { commit, replaceData, setMode, showToast, useStore } from '../store/store';
 import * as storage from '../store/storage';
-import { Chip, SectionHead, Segmented } from '../ui/kit';
+import { SectionHead, Segmented } from '../ui/kit';
 import { go, openSheet } from '../ui/nav';
 import { useData } from '../ui/hooks';
 import { CatIcon, ACCOUNT_ICONS } from '../ui/icons';
 import { SecuritySettings, NotificationSettings, AutoBackupSettings, WidgetSettings } from '../native/NativeSettings';
 import { appIconSupported, setAppIcon } from '../native/appIcon';
 import { MascotSettings } from '../mascot/MascotSettings';
+import { SecretCode } from '../mascot/SecretCode';
 import { startGuide } from '../guide/state';
 import { characterOf } from '../mascot/characters';
 import { FeedbackSettings } from '../ui/Feedback';
@@ -67,7 +68,6 @@ export function Settings() {
 
         <section className="card" aria-labelledby="s-cat">
           <SectionHead id="s-cat" title={t('set.categories')} action={<button className="link" onClick={() => openSheet({ kind: 'category', catKind: catTab })}><Plus size={16} /> {t('common.add')}</button>} />
-          <StageRow />
           <Segmented size="sm" label={t('set.catKind')} value={catTab} onChange={setCatTab} options={[{ value: 'expense', label: t('tx.expense') }, { value: 'income', label: t('set.incomeSource') }]} />
           <ul className="cat-list">
             {data.categories.filter((c) => c.kind === catTab).map((c) => (
@@ -84,7 +84,6 @@ export function Settings() {
 
         <MascotSettings iconRow={appIconSupported() ? <IconFollowRow /> : undefined}>
           <TourReplay />
-          <SettingToggle k="nightPause" label={t('night.toggle')} hint={t('night.toggleHint')} />
           <details className="details">
             <summary>{t('set.rulesTitle')}</summary>
             <ul className="rules">
@@ -101,8 +100,6 @@ export function Settings() {
         <section className="card" aria-labelledby="s-look">
           <SectionHead id="s-look" title={t('set.look')} />
           <Segmented<ThemePref> label={t('set.theme')} value={data.settings.theme} onChange={(v) => commit((d) => A.updateSettings(d, { theme: v }))} options={[{ value: 'system', label: t('set.themeSystem') }, { value: 'light', label: t('set.themeLight') }, { value: 'dark', label: t('set.themeDark') }]} />
-          <SettingToggle k="simpleHome" label={t('simple.toggle')} hint={t('simple.hint')} />
-          <SettingToggle k="weeklyView" label={t('week.toggle')} hint={t('week.toggleHint')} />
         </section>
 
         <section className="card" aria-labelledby="s-lang">
@@ -118,7 +115,6 @@ export function Settings() {
             {persisted === true && t('set.persisted')}
             {persisted === false && t('set.notPersisted')}
           </p>
-          <UnreadableCopyRow />
           <p className="muted small">{lastBackup ? t('set.lastBackup', { date: new Date(lastBackup).toLocaleDateString(intlLocale()) }) : t('set.noBackup')}</p>
           <div className="btn-row">
             <button className="btn btn--primary" onClick={downloadBackup}><Download size={17} /> {t('set.downloadBackup')}</button>
@@ -127,7 +123,6 @@ export function Settings() {
           <div className="btn-row">
             <button className="btn btn--ghost" onClick={() => downloadCSV(data)}><FileSpreadsheet size={17} /> {t('set.txCsv')}</button>
             {data.valuations.length > 0 && <button className="btn btn--ghost" onClick={() => download(`cep-defteri-yatirim-degerleri-${today}.csv`, valuationsCSV(data, t.lang), 'text/csv;charset=utf-8')}><FileSpreadsheet size={17} /> {t('set.valCsv')}</button>}
-            <button className="btn btn--ghost" onClick={() => openSheet({ kind: 'import' })}><FileUp size={17} /> {t('imp.button')}</button>
           </div>
           {canUndoRestore && mode === 'real' && (
             <div className="callout callout--quiet">
@@ -186,7 +181,6 @@ export function Settings() {
                 const fresh = emptyData();
                 // Dil seçimi silmeden sonra da korunur.
                 replaceData({ ...fresh, settings: { ...fresh.settings, lang: data.settings.lang } }, { stash: true });
-                storage.dropUnreadableCopies();
                 setConfirmWipe('');
                 setCanUndoRestore(true);
                 showToast(t('set.wiped'));
@@ -199,67 +193,9 @@ export function Settings() {
         )}
       </div>
       <p className="app-foot">{t('set.foot')}</p>
+      {/* Gizli: en alttayken bir kez daha aşağı kaydırınca açılır */}
+      <SecretCode />
     </div>
-  );
-}
-
-type BoolSetting = { [K in keyof SettingsT]-?: NonNullable<SettingsT[K]> extends boolean ? K : never }[keyof SettingsT];
-
-/** Açık/kapalı ayar satırı (sade Özet, haftalık görünüm, gece molası). */
-function SettingToggle({ k, label, hint }: { k: BoolSetting; label: string; hint: string }) {
-  const on = useStore((s) => s.data.settings[k] === true);
-  return (
-    <label className="check-row">
-      <input type="checkbox" checked={on} onChange={(e) => { const v = e.target.checked; commit((d) => A.updateSettings(d, { [k]: v })); }} />
-      <span>{label}<small>{hint}</small></span>
-    </label>
-  );
-}
-
-/**
- * Eski sürümün okuyamayıp ayırdığı veri hâlâ duruyorsa (şimdiki veride kayıt olduğu için kendiliğinden
- * geri getirilmedi) geri yükleme önerilir. Şimdiki veri geri alınabilir şekilde saklanır.
- */
-function UnreadableCopyRow() {
-  const t = useT();
-  const [copy, setCopy] = useState(() => storage.unreadableCopy());
-  if (!copy) return null;
-  const when = new Date(copy.at).toLocaleString(intlLocale(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-  return (
-    <div className="callout" role="status">
-      <p>{t('storage.copyFound', { date: when, n: copy.data.txs.length })}</p>
-      <button
-        className="btn btn--primary btn--small"
-        onClick={() => {
-          replaceData(copy.data, { stash: true });
-          storage.markCopyRecovered(copy.key);
-          setCopy(null);
-          showToast(t('storage.restored'), { ms: 5000 });
-        }}
-      >
-        {t('storage.copyRestore')}
-      </button>
-    </div>
-  );
-}
-
-const STAGES: LifeStage[] = ['school', 'uni', 'work'];
-
-/** Durum (lise / üniversite / çalışıyorum): varsayılan kategorileri ve birkaç kelimeyi ayarlar; geri alınabilir. */
-function StageRow() {
-  const t = useT();
-  const stage = useStore((s) => s.data.settings.lifeStage ?? null);
-  const label = (x: LifeStage) => t(x === 'school' ? 'stage.school' : x === 'uni' ? 'stage.uni' : 'stage.work');
-  return (
-    <fieldset className="block stage-row">
-      <legend>{t('stage.label')}</legend>
-      <div className="chip-row">
-        {STAGES.map((x) => (
-          <Chip key={x} on={stage === x} onClick={() => stage !== x && commit((d) => A.setLifeStage(d, x), t('stage.changed', { stage: label(x) }))}>{label(x)}</Chip>
-        ))}
-      </div>
-      <p className="note-line">{t('stage.hint')}</p>
-    </fieldset>
   );
 }
 

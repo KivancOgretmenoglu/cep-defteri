@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, Eye, EyeOff, Pencil, Plus } from 'lucide-react';
 import type { ID } from '../domain/types';
-import { addDays, type ISODate } from '../domain/dates';
+import { addDays, monthEnd, monthOf, type ISODate } from '../domain/dates';
 import { formatMoney, hiddenMoney, shortDate } from '../i18n/format';
 import { useT } from '../i18n';
 import type { Key } from '../i18n/core';
@@ -61,8 +61,7 @@ export function Balance() {
     if (from < start) from = start;
     const ids = acc === 'all' ? undefined : [acc];
     const history = balanceSeries(data, from, today, ids);
-    // Tahmin, bütçe döneminin sonuna kadar (ayın 1'i ya da maaş günü).
-    const end = periodEndFor(data, today);
+    const end = data.settings.periodMode === 'days30' ? periodEndFor(data, today) : monthEnd(monthOf(today));
     const projection = balanceProjection(data, today, end, ids);
     const txCount = new Map<ISODate, number>();
     const idSet = new Set(ids ?? daily.map((a) => a.id));
@@ -117,7 +116,7 @@ export function Balance() {
         ))}
       </div>
 
-      {mode === 'spend' && sp && <SpendingCard sp={sp} gap={spendingGap(data, today, sp)} hide={hide} today={today} floor={data.settings.monthEndFloor ?? null} start={start} />}
+      {mode === 'spend' && sp && <SpendingCard sp={sp} gap={spendingGap(data, today, sp)} hide={hide} today={today} floor={data.settings.monthEndFloor ?? null} />}
 
       {mode === 'balance' && <>
       <div className="chip-row" role="group" aria-label={t('csv.account')}>
@@ -187,7 +186,7 @@ export function Balance() {
 }
 
 /** Harcama görünümü: birikimli harcama eğrisi, plan çizgisi ve bugünkü farkın metin özeti. */
-function SpendingCard({ sp, gap, hide, today, floor, start }: { sp: SpendingPlan; gap: SpendingGap | null; hide: boolean; today: ISODate; floor: number | null; start: ISODate | null }) {
+function SpendingCard({ sp, gap, hide, today, floor }: { sp: SpendingPlan; gap: SpendingGap | null; hide: boolean; today: ISODate; floor: number | null }) {
   const t = useT();
   const total = sp.spending[sp.spending.length - 1]?.value ?? 0;
   const money = (v: number) => (hide ? hiddenMoney() : formatMoney(v));
@@ -204,7 +203,6 @@ function SpendingCard({ sp, gap, hide, today, floor, start }: { sp: SpendingPlan
         <span><i className="bchart__key" /> {t('spend.actual')}</span>
         {sp.plan.length > 0 && <span><i className="bchart__key schart__key is-plan" /> {t('spend.legendPlan')}</span>}
       </div>
-      {start && start > sp.from && <p className="note-line">{t('period.partial', { date: shortDate(start, today) })}</p>}
       {gap ? <SpendSummary gap={gap} hide={hide} floor={floor} /> : (
         <div className="plan-cta">
           <p className="note-line">{t('spend.ctaHint')}</p>

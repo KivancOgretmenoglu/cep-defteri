@@ -2,7 +2,7 @@
 import { useRef, useState } from 'react';
 import { Upload } from 'lucide-react';
 import type { Data } from '../domain/types';
-import { parseStored, serializeBackup, transactionsCSV } from '../domain/backup';
+import { parseBackup, serializeBackup, transactionsCSV } from '../domain/backup';
 import * as A from '../domain/actions';
 import { intlLocale } from '../i18n/format';
 import { t as tNow, useT } from '../i18n';
@@ -37,7 +37,7 @@ export async function downloadBackup() {
 /** Yedek dosyası seçme + önizleme + onay. Ayarlar ve ilk açılış ekranında kullanılır. */
 export function RestorePicker({ compact = false }: { compact?: boolean }) {
   const ref = useRef<HTMLInputElement>(null);
-  const [pending, setPending] = useState<{ data: Data; exportedAt: string | null; name: string; issue: string | null } | null>(null);
+  const [pending, setPending] = useState<{ data: Data; exportedAt: string | null; name: string } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const mode = useStore((s) => s.mode);
   const t = useT();
@@ -45,10 +45,9 @@ export function RestorePicker({ compact = false }: { compact?: boolean }) {
     setErr(null);
     if (!f) return;
     const text = await f.text();
-    // Uygulamanın kendi yedeği tam doğrulamayı geçmese de açılır (tutarsızlık aşağıda gösterilir).
-    const r = parseStored(text, getLang());
+    const r = parseBackup(text, getLang());
     if (!r.ok) return setErr(r.error);
-    setPending({ data: r.data, exportedAt: exportedAtOf(text), name: f.name, issue: r.issue });
+    setPending({ data: r.data, exportedAt: r.exportedAt, name: f.name });
   }
   function apply() {
     if (!pending) return;
@@ -74,7 +73,6 @@ export function RestorePicker({ compact = false }: { compact?: boolean }) {
             <br />
             {t('set.restoreCounts', { a: pending.data.accounts.length, tx: pending.data.txs.length, p: pending.data.plans.length, v: pending.data.valuations.length })}
           </p>
-          {pending.issue && <p className="note-line">{t('storage.detail', { detail: pending.issue })}</p>}
           <p>{mode === 'demo' ? t('set.restoreReplaceReal') : t('set.restoreReplaceCurrent')}</p>
           <div className="btn-row">
             <button className="btn btn--ghost" onClick={() => setPending(null)}>{t('common.cancel')}</button>
@@ -85,16 +83,6 @@ export function RestorePicker({ compact = false }: { compact?: boolean }) {
       {err && <p className="form-error" role="alert">{err}</p>}
     </div>
   );
-}
-
-/** Yedek dosyasının dışa aktarım zamanı (varsa). */
-function exportedAtOf(text: string): string | null {
-  try {
-    const v = (JSON.parse(text) as { exportedAt?: unknown }).exportedAt;
-    return typeof v === 'string' ? v : null;
-  } catch {
-    return null;
-  }
 }
 
 export async function startDemo(today: string) {

@@ -1,13 +1,13 @@
 import { CalendarClock } from 'lucide-react';
 import type { Account, ID } from '../domain/types';
 import type { ISODate } from '../domain/dates';
-import { dueLabel, formatMoney, hiddenMoney, shortDate } from '../i18n/format';
+import { dueLabel, formatMoney, shortDate } from '../i18n/format';
 import { useT } from '../i18n';
 import { installmentNo, planIsInflow, type Occurrence } from '../domain/ledger';
 import { openSheet } from './nav';
 
-/** Bekleyen planlı kalem satırı. Satıra dokununca menü (gerçekleşti/atla/düzenle/iptal), düğme hızlı onay. `hide`: tutar gizli. */
-export function DueRow({ o, today, accounts, reserved, hide = false }: { o: Occurrence; today: ISODate; accounts: Map<ID, Account>; reserved?: boolean; hide?: boolean }) {
+/** Bekleyen planlı kalem satırı. Satıra dokununca menü (gerçekleşti/atla/düzenle/iptal), düğme hızlı onay. */
+export function DueRow({ o, today, accounts, reserved }: { o: Occurrence; today: ISODate; accounts: Map<ID, Account>; reserved?: boolean }) {
   const t = useT();
   const inflow = planIsInflow(o.plan, accounts);
   const n = installmentNo(o.plan, o.due);
@@ -27,8 +27,8 @@ export function DueRow({ o, today, accounts, reserved, hide = false }: { o: Occu
           </span>
         </span>
         <span className={`due-list__amt ${inflow ? 'tone-pos' : o.plan.kind === 'transfer' ? 'tone-invest' : ''}`}>
-          {inflow && !hide ? '+' : ''}
-          {hide ? hiddenMoney() : formatMoney(o.amount)}
+          {inflow ? '+' : ''}
+          {formatMoney(o.amount)}
         </span>
       </button>
       <button className="btn btn--small btn--secondary" onClick={() => openSheet({ kind: 'confirm', planId: o.plan.id, due: o.due })}>

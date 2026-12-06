@@ -1,18 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Trash2, RotateCcw, CalendarClock, Repeat, UserRound, Split, Tag, X, Check } from 'lucide-react';
+import { Trash2, RotateCcw, CalendarClock, Repeat, UserRound, Split, Tag, X, PiggyBank } from 'lucide-react';
+import { isAssetUnit } from '../domain/assets';
+import { maybeAskReview } from '../native/playStore';
+import { mascotMood } from '../domain/mood';
 import type { ID, PlanRef, Tx } from '../domain/types';
 import * as A from '../domain/actions';
 import { addDays, diffDays, type ISODate } from '../domain/dates';
-import { catName, dueLabel, formatMoney, lower, parseMoney, shortDate } from '../i18n/format';
+import { catName, dueLabel, formatMoney, lower, parseMoney, pctPlain, shortDate } from '../i18n/format';
 import { useT } from '../i18n';
 import type { Key } from '../i18n/core';
 import { AssetQtyFields, type AssetValue } from './AssetFields';
 import { allTags, cashBalance, isInvestment, isPerson, occurrences, planIsInflow, planIsOutflow, transferKind } from '../domain/ledger';
 import { mascotEvent, type MascotEvent } from '../mascot/events';
-import { commit, showToast } from '../store/store';
-import { shouldAskNight } from '../domain/nightPause';
-import { joinNames } from '../i18n/grammar';
-import { MascotNote } from '../mascot/MascotNote';
+import { commit, getState } from '../store/store';
 import { closeSheet, openSheet, type SheetState } from '../ui/nav';
 import { discardTxDraft, stashTxDraft, takeTxDraft, type TxSnap } from './txDraft';
 import { Chip, FormError, MoneyInput, Segmented, Sheet, inputFromMoney } from '../ui/kit';
@@ -36,7 +36,7 @@ function tabOf(tx: Tx, accounts: Map<ID, import('../domain/types').Account>): { 
   return { tab: tx.type === 'income' ? 'income' : 'expense', dir: 'in' };
 }
 
-export function TxSheet({ txId, preset }: { txId?: ID; preset?: { type?: string; direction?: 'in' | 'out'; accountId?: ID; personId?: ID; paidByPerson?: boolean } }) {
+export function TxSheet({ txId, preset }: { txId?: ID; preset?: { type?: string; direction?: 'in' | 'out'; accountId?: ID; personId?: ID; paidByPerson?: boolean; unit?: string } }) {
   const T = useT();
   const { data, today } = useData();
   const { accounts, cats } = useLookups(data);
@@ -74,15 +74,10 @@ export function TxSheet({ txId, preset }: { txId?: ID; preset?: { type?: string;
       pick('personId', editing && init.tab === 'debt' ? (init.dir === 'out' ? editing.toAccountId! : editing.accountId) : preset?.personId ?? persons[0]?.id ?? ''),
   );
   const [split, setSplit] = useState(pick('split', false));
-  // Bölüşme: birden çok arkadaş; eşit (sen dahil) ya da paylar elle.
-  const [splitPeople, setSplitPeople] = useState<ID[]>(() => {
-    const base = pick('splitPeople', persons.length === 1 ? [persons[0].id] : []);
-    return rs?.target === 'splitPerson' && newPerson && !base.includes(newPerson) ? [...base, newPerson] : base;
-  });
-  const [splitMode, setSplitMode] = useState<'equal' | 'custom'>(pick('splitMode', 'equal'));
-  const [splitShares, setSplitShares] = useState<Record<ID, string>>(pick('splitShares', {}));
-  // Gece dürtü molası: kaydetmeden önce bir kez sorulur.
-  const [nightAsk, setNightAsk] = useState<A.TxDraft | null>(null);
+  // Bütçe dışı gider: aylık bütçeye ve kategori limitine sayılmaz (biriktirip alınan gitar gibi).
+  const [offBudget, setOffBudget] = useState<boolean>(pick('offBudget', editing?.type === 'expense' && !!editing.offBudget) ?? false);
+  const [splitPerson, setSplitPerson] = useState<ID>((rs?.target === 'splitPerson' && newPerson) || pick('splitPerson', persons[0]?.id ?? ''));
+  const [splitShare, setSplitShare] = useState(pick('splitShare', ''));
   const [tags, setTags] = useState<string[]>(pick('tags', editing?.tags ?? []));
   const [tagInput, setTagInput] = useState(pick('tagInput', ''));
   const [accountId, setAccountId] = useState<ID>((newDaily && rs?.target !== 'toAccountId' && rs?.target !== 'invId' ? newDaily : undefined) ?? pick('accountId', initDaily));
@@ -106,7 +101,7 @@ export function TxSheet({ txId, preset }: { txId?: ID; preset?: { type?: string;
   function openNew(next: SheetState, target: TxSnap['target'] = 'accountId') {
     const back: SheetState = editing ? { kind: 'edit', txId: editing.id } : { kind: 'add', preset: preset as Extract<SheetState, { kind: 'add' }>['preset'] };
     stashTxDraft(
-      { tab, dir, amount, categoryId, personId, split, splitPeople, splitMode, splitShares, tags, tagInput, accountId, toAccountId, invId, date, note, showNote, planRef, target, catIds: data.categories.map((c) => c.id), accIds: data.accounts.map((a) => a.id) },
+      { tab, dir, amount, categoryId, personId, split, splitPerson, splitShare, offBudget, tags, tagInput, accountId, toAccountId, invId, date, note, showNote, planRef, target, catIds: data.categories.map((c) => c.id), accIds: data.accounts.map((a) => a.id) },
       back,
       next,
     );
@@ -191,7 +186,7 @@ export function TxSheet({ txId, preset }: { txId?: ID; preset?: { type?: string;
     if (tab === 'expense' || tab === 'income') {
       if (!categoryId) return T('err.pickCategory');
       if (!accountId) return T('err.pickAccount');
-      return { type: tab, amount: amt, date, accountId, categoryId, note, planRef, tags };
+      return { type: tab, amount: amt, date, accountId, categoryId, note, planRef, tags, ...(tab === 'expense' && offBudget ? { offBudget: true } : {}) };
     }
     if (tab === 'transfer') return { type: 'transfer', amount: amt, date, accountId, toAccountId, note, planRef, tags };
     if (tab === 'debt') {
@@ -223,81 +218,42 @@ export function TxSheet({ txId, preset }: { txId?: ID; preset?: { type?: string;
     setTagInput('');
   }
 
-  /** Bölüşme payları (kişi → tutar) ya da hata metni. */
-  function splitPlan(total: number): { id: ID; amount: number }[] | string {
-    if (!splitPeople.length) return T('txs.splitPickPerson');
-    let shares: { id: ID; amount: number }[];
-    if (splitMode === 'equal') shares = A.equalShares(total, splitPeople.length).map((amount, i) => ({ id: splitPeople[i], amount }));
-    else {
-      shares = [];
-      for (const id of splitPeople) {
-        const v = parseMoney(splitShares[id] ?? '');
-        if (!v) return T('txs.splitShareMissing', { name: accounts.get(id)?.name ?? '' });
-        shares.push({ id, amount: v });
-      }
-    }
-    const zero = shares.find((x) => x.amount <= 0);
-    if (zero) return T('txs.splitShareMissing', { name: accounts.get(zero.id)?.name ?? '' });
-    if (shares.reduce((a, x) => a + x.amount, 0) >= total) return T(shares.length > 1 ? 'txs.splitSharesTooBig' : 'txs.splitShareTooBig');
-    return shares;
-  }
-
-  function save(skipNight = false) {
+  function save() {
     if (tagInput.trim()) addTagFromInput();
     const built = buildDraft();
     if (typeof built === 'string') return setErr(built);
     const draft: A.TxDraft = { ...built, tags: A.normalizeTags([...(built.tags ?? []), ...tagInput.split(',')]) };
     const label = tab === 'invest' ? (dir === 'in' ? T('txs.savedInvestIn') : T('txs.savedInvestOut')) : tab === 'transfer' ? T('txs.savedTransfer') : tab === 'debt' ? T('txs.savedDebt') : T('txs.saved');
-    const splitting = !editing && split && tab === 'expense';
-    // Gece 23–05 arası yeni yemek/eğlence/giyim gideri: maskot bir kez "yarın sabah da ister misin?" diye sorar.
-    if (!skipNight && !editing && !splitting && !draft.planRef && !isPerson(accounts.get(draft.accountId)) && shouldAskNight(data, draft, today, new Date().getHours())) {
-      setErr(null);
-      setNightAsk(draft);
-      return;
-    }
     let e: string | null;
-    if (splitting) {
-      // Hesabı bölüş: toplamdan arkadaşların payı alacak olarak ayrılır, kalanı senin giderindir.
+    if (!editing && split && tab === 'expense') {
+      // Hesabı bölüş: toplamdan arkadaşın payı alacak olarak ayrılır, kalanı senin giderindir.
+      const share = parseMoney(splitShare);
+      if (!splitPerson) return setErr(T('txs.splitPickPerson'));
+      if (!share || share >= draft.amount) return setErr(T('txs.splitShareTooBig'));
       if (isPerson(accounts.get(draft.accountId))) return setErr(T('txs.splitOwnOnly'));
-      const shares = splitPlan(draft.amount);
-      if (typeof shares === 'string') return setErr(shares);
-      const owed = shares.reduce((a, x) => a + x.amount, 0);
-      const mine = draft.amount - owed;
-      const names = shares.map((x) => accounts.get(x.id)?.name ?? '');
+      const who = accounts.get(splitPerson)?.name ?? '';
       e = commit(
         (d, t) => {
-          let next = A.addTx(d, { ...draft, amount: mine, note: draft.note || undefined }, t).data;
-          for (const x of shares)
-            next = A.addTx(next, { type: 'transfer', amount: x.amount, date: draft.date, accountId: draft.accountId, toAccountId: x.id, note: `${draft.note?.trim() || T('txs.splitBill')} · ${T('txs.splitShareOf', { name: accounts.get(x.id)?.name ?? '' })}`, tags: draft.tags }, t).data;
-          return next;
+          const mine = A.addTx(d, { ...draft, amount: draft.amount - share, note: draft.note || undefined }, t).data;
+          return A.addTx(mine, { type: 'transfer', amount: share, date: draft.date, accountId: draft.accountId, toAccountId: splitPerson, note: `${draft.note?.trim() || T('txs.splitBill')} · ${T('txs.splitShareOf', { name: who })}`, tags: draft.tags }, t).data;
         },
-        shares.length === 1
-          ? T('txs.splitDone', { mine: formatMoney(mine), name: names[0], share: formatMoney(owed) })
-          : T('txs.splitDoneMany', { mine: formatMoney(mine), who: joinNames(names, T.lang), share: formatMoney(owed) }),
+        T('txs.splitDone', { mine: formatMoney(draft.amount - share), name: who, share: formatMoney(share) }),
         { pulse: true },
       );
     } else
       e = editing
         ? commit((d, t) => A.updateTx(d, editing.id, draft, t), T('txs.changesSaved'), { pulse: true })
         : commit((d, t) => A.addTx(d, draft, t).data, `${label} · ${formatMoney(draft.amount)}`, { pulse: true });
-    if (e) {
-      setNightAsk(null);
-      setErr(e);
-    } else {
+    if (e) setErr(e);
+    else {
       mascotEvent(eventFor(draft));
       closeSheet();
+      // İyi an: yeni kayıt kaydedildi ve maskot keyifli/sakin (bütçe sıkıntısı yokken) → puanlama isteği.
+      if (!editing) {
+        const st = getState();
+        if (mascotMood(st.data, st.today).mood !== 'thoughtful') void maybeAskReview(st.data, st.mode);
+      }
     }
-  }
-
-  /** Gece molası: "Yarın sor" — harcama bekleyen listeye yazılır, ertesi sabah Özet'te sorulur. */
-  function askTomorrow(d: A.TxDraft) {
-    const what = `${d.note?.trim() || catName(cats.get(d.categoryId ?? ''))} · ${formatMoney(d.amount)}`;
-    const e = commit((x, t) => A.addWish(x, { amount: d.amount, accountId: d.accountId, categoryId: d.categoryId!, note: d.note, tags: d.tags }, t).data, T('night.waited', { what }));
-    if (e) {
-      setNightAsk(null);
-      return setErr(e);
-    }
-    closeSheet();
   }
 
   function remove() {
@@ -356,32 +312,6 @@ export function TxSheet({ txId, preset }: { txId?: ID; preset?: { type?: string;
     </div>
   );
 
-  if (nightAsk) {
-    const d = nightAsk;
-    return (
-      <Sheet
-        title={T('txs.newTitle')}
-        onClose={closeSheet}
-        footer={
-          <div className="night-actions">
-            <button className="btn btn--primary" onClick={() => askTomorrow(d)}>{T('night.wait')}</button>
-            <button className="btn btn--secondary" onClick={() => save(true)}>{T('night.save')}</button>
-            <button className="btn btn--ghost" onClick={() => { showToast(T('night.dropped', { amount: formatMoney(d.amount) })); closeSheet(); }}>{T('night.cancel')}</button>
-          </div>
-        }
-      >
-        <div className="night-pause">
-          <MascotNote compact mood="thoughtful" text={T('night.q')} outfit="plain" size={72} />
-          <p className="night-pause__what">
-            <CatIcon icon={cats.get(d.categoryId ?? '')?.icon ?? 'dots'} /> <b>{d.note?.trim() || catName(cats.get(d.categoryId ?? ''))}</b> · {formatMoney(d.amount)}
-          </p>
-          <p className="note-line">{T('night.sub')}</p>
-          <FormError msg={err} />
-        </div>
-      </Sheet>
-    );
-  }
-
   const title = editing ? T('txs.editTitle') : T('txs.newTitle');
   const saveLabel = editing ? T('common.save') : tab === 'invest' ? (dir === 'in' ? T('txs.investIn') : T('txs.investOut')) : T('common.save');
 
@@ -401,7 +331,7 @@ export function TxSheet({ txId, preset }: { txId?: ID; preset?: { type?: string;
               <RotateCcw size={18} /> {T('txs.addRefund')}
             </button>
           )}
-          <button className="btn btn--primary btn--grow" onClick={() => save()}>
+          <button className="btn btn--primary btn--grow" onClick={save}>
             {saveLabel}
           </button>
         </div>
@@ -432,7 +362,7 @@ export function TxSheet({ txId, preset }: { txId?: ID; preset?: { type?: string;
         />
       )}
 
-      <MoneyInput big tour="amount" label={T('csv.amount')} value={amount} onChange={setAmount} autoFocus={!editing} onEnter={() => save()} />
+      <MoneyInput big tour="amount" label={T('csv.amount')} value={amount} onChange={setAmount} autoFocus={!editing} onEnter={save} />
 
 
       {(quick.length > 0 || templates.length > 0) && (
@@ -542,7 +472,12 @@ export function TxSheet({ txId, preset }: { txId?: ID; preset?: { type?: string;
 
       {tab === 'expense' && !editing && !planRef && !isPerson(accounts.get(accountId)) && (
         <div className="split">
-          <button type="button" className={`chip ${split ? 'is-on' : ''}`} aria-pressed={split} onClick={() => setSplit(!split)}>
+          <button type="button" className={`chip ${split ? 'is-on' : ''}`} aria-pressed={split} onClick={() => {
+            const next = !split;
+            setSplit(next);
+            const amt = parseMoney(amount);
+            if (next && amt && !splitShare) setSplitShare(inputFromMoney(Math.floor(amt / 2)));
+          }}>
             <Split size={15} aria-hidden /> {T('txs.split')}
           </button>
           {split && (
@@ -550,62 +485,35 @@ export function TxSheet({ txId, preset }: { txId?: ID; preset?: { type?: string;
               <p className="note-line">{T('txs.addPersonFirst')} <button type="button" className="link link--small" onClick={() => openNew({ kind: 'account', kindPreset: 'person' }, 'splitPerson')}>{T('people.addPerson')}</button></p>
             ) : (
               <div className="split__body">
-                <span className="paid-by__label">{T(persons.length > 1 ? 'txs.splitWithMany' : 'txs.splitWith')}</span>
-                <div className="chip-row" role="group" aria-label={T('txs.splitWith')}>
-                  {persons.map((p) => {
-                    const on = splitPeople.includes(p.id);
-                    return (
-                      <Chip key={p.id} on={on} onClick={() => setSplitPeople(on ? splitPeople.filter((x) => x !== p.id) : [...splitPeople, p.id])}>
-                        {on ? <Check size={15} aria-hidden /> : <UserRound size={15} aria-hidden />} {p.name}
-                      </Chip>
-                    );
-                  })}
-                  <Chip onClick={() => openNew({ kind: 'account', kindPreset: 'person' }, 'splitPerson')}>+ {T('people.person')}</Chip>
-                </div>
-                {splitPeople.length > 0 && (
-                  <Segmented
-                    size="sm"
-                    label={T('txs.split')}
-                    value={splitMode}
-                    onChange={setSplitMode}
-                    options={[
-                      { value: 'equal', label: T('txs.splitEqual') },
-                      { value: 'custom', label: T('txs.splitCustom') },
-                    ]}
-                  />
-                )}
-                {splitMode === 'custom' &&
-                  splitPeople.map((id) => (
-                    <MoneyInput
-                      key={id}
-                      label={splitPeople.length === 1 ? T('txs.theirShare') : T('txs.splitShareOf', { name: accounts.get(id)?.name ?? '' })}
-                      value={splitShares[id] ?? ''}
-                      onChange={(v) => setSplitShares({ ...splitShares, [id]: v })}
-                    />
-                  ))}
+                {personChips(splitPerson, setSplitPerson, T('txs.splitWith'), 'splitPerson')}
+                <MoneyInput label={T('txs.theirShare')} value={splitShare} onChange={setSplitShare} />
                 {(() => {
-                  const total = parseMoney(amount);
-                  if (!total || !splitPeople.length) return null;
-                  const shares = splitPlan(total);
-                  if (typeof shares === 'string') return null;
-                  const owed = shares.reduce((a, x) => a + x.amount, 0);
-                  const names = shares.map((x) => accounts.get(x.id)?.name ?? '');
-                  return (
-                    <>
-                      {splitMode === 'equal' && <p className="note-line"><b>{T('txs.splitEach', { amount: formatMoney(shares[0].amount), n: shares.length + 1 })}</b></p>}
-                      {shares.length === 1 ? (
-                        <p className="note-line">{T('txs.splitNote1')} <b>{formatMoney(total - owed)}</b>{T('txs.splitNote2', { name: names[0] })} <b>{formatMoney(owed)}</b>{T('txs.splitNote3', { total: formatMoney(total) })}</p>
-                      ) : (
-                        <p className="note-line">{T('txs.splitNoteMany', { mine: formatMoney(total - owed), who: joinNames(names, T.lang), share: formatMoney(owed), total: formatMoney(total) })}</p>
-                      )}
-                    </>
-                  );
+                  const total = parseMoney(amount), share = parseMoney(splitShare);
+                  return total && share && share < total ? (
+                    <p className="note-line">{T('txs.splitNote1')} <b>{formatMoney(total - share)}</b>{T('txs.splitNote2', { name: accounts.get(splitPerson)?.name ?? '' })} <b>{formatMoney(share)}</b>{T('txs.splitNote3', { total: formatMoney(total) })}</p>
+                  ) : null;
                 })()}
               </div>
             )
           )}
         </div>
       )}
+
+      {tab === 'expense' && (() => {
+        // Aylık bütçenin %30'unu aşan tek bir gider için "bütçe dışı tut" önerisi.
+        const amt = parseMoney(amount);
+        const B = data.settings.monthlyBudget;
+        const big = !offBudget && amt && B && B > 0 && amt >= B * 0.3 ? Math.round((amt / B) * 100) : null;
+        return (
+          <div className="off-budget">
+            <button type="button" className={`chip ${offBudget ? 'is-on' : ''}`} aria-pressed={offBudget} onClick={() => setOffBudget(!offBudget)} data-testid="off-budget">
+              <PiggyBank size={15} aria-hidden /> {T('ob.toggle')}
+            </button>
+            {offBudget && <p className="note-line">{T('ob.toggleHint')}</p>}
+            {big !== null && <p className="note-line">{T('ob.bigNudge', { pct: pctPlain(big) })}</p>}
+          </div>
+        );
+      })()}
 
       {tab === 'debt' && (
         <>
@@ -692,7 +600,9 @@ export function TxSheet({ txId, preset }: { txId?: ID; preset?: { type?: string;
                   amount={amount}
                   initial={editing?.qty !== undefined && editing.unit && editing.unitPrice && init.tab === 'invest' && init.dir === dir && (editing.toAccountId === invId || editing.accountId === invId) ? { unit: editing.unit, qty: editing.qty, unitPrice: editing.unitPrice } : undefined}
                   editingTxId={editing?.id}
+                  presetUnit={!editing && isAssetUnit(preset?.unit) ? preset.unit : undefined}
                   onChange={setAssetVal}
+                  onAmount={setAmount}
                 />
               )}
               <p className="note-line">
@@ -912,7 +822,7 @@ export function ConfirmSheet({ planId, due }: { planId: ID; due: ISODate }) {
         {plan.kind === 'transfer' && ` · ${accounts.get(plan.accountId)?.name} → ${accounts.get(plan.toAccountId!)?.name}`}
       </p>
       <MoneyInput big label={T('conf.actualAmount')} value={amount} onChange={setAmount} autoFocus onEnter={save} />
-      {assetAcc && <AssetQtyFields account={assetAcc} dir={assetAcc.id === plan.toAccountId ? 'in' : 'out'} amount={amount} onChange={setAssetVal} />}
+      {assetAcc && <AssetQtyFields account={assetAcc} dir={assetAcc.id === plan.toAccountId ? 'in' : 'out'} amount={amount} onChange={setAssetVal} onAmount={setAmount} />}
       {plan.kind !== 'transfer' && (
         <fieldset className="block">
           <legend>{T('csv.account')}</legend>

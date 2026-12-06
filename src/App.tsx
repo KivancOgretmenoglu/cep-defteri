@@ -29,11 +29,10 @@ const AccountSheet = lazyNamed(() => import('./sheets/OtherSheets'), 'AccountShe
 const BudgetSheet = lazyNamed(() => import('./sheets/OtherSheets'), 'BudgetSheet');
 const CategorySheet = lazyNamed(() => import('./sheets/OtherSheets'), 'CategorySheet');
 const GoalSheet = lazyNamed(() => import('./sheets/OtherSheets'), 'GoalSheet');
-const KumbaraSheet = lazyNamed(() => import('./sheets/OtherSheets'), 'KumbaraSheet');
-const ImportSheet = lazyNamed(() => import('./sheets/ImportSheet'), 'ImportSheet');
 const LimitSheet = lazyNamed(() => import('./sheets/OtherSheets'), 'LimitSheet');
 const PlanSheet = lazyNamed(() => import('./sheets/OtherSheets'), 'PlanSheet');
 const ValuationSheet = lazyNamed(() => import('./sheets/OtherSheets'), 'ValuationSheet');
+const PositionSheet = lazyNamed(() => import('./sheets/PositionSheet'), 'PositionSheet');
 const GuideHost = lazyNamed(() => import('./guide/Coach'), 'GuideHost');
 const CameoHost = lazyNamed(() => import('./mascot/cameo/Cameo'), 'CameoHost');
 const ScrollPeek = lazyNamed(() => import('./mascot/peek/ScrollPeek'), 'ScrollPeek');
@@ -44,6 +43,7 @@ const Settings = lazyNamed(() => import('./screens/Settings'), 'Settings');
 const OccurrenceSheet = lazyNamed(() => import('./sheets/PlanSheets'), 'OccurrenceSheet');
 const CancelPlanSheet = lazyNamed(() => import('./sheets/PlanSheets'), 'CancelPlanSheet');
 const ReportCardSheet = lazyNamed(() => import('./sheets/ReportCardSheet'), 'ReportCardSheet');
+const LetterSheet = lazyNamed(() => import('./sheets/LetterSheet'), 'LetterSheet');
 const FloorSheet = lazyNamed(() => import('./sheets/FloorSheet'), 'FloorSheet');
 
 const NAV: { screen: Screen; label: Key; icon: typeof House; phone: boolean }[] = [
@@ -127,18 +127,18 @@ function SheetBody() {
       return <CancelPlanSheet planId={sheet.planId} />;
     case 'reportCard':
       return <ReportCardSheet month={sheet.month} />;
+    case 'letter':
+      return <LetterSheet month={sheet.month} />;
     case 'account':
       return <AccountSheet key={sheet.accountId ?? 'new-' + sheet.kindPreset} accountId={sheet.accountId} kindPreset={sheet.kindPreset} />;
     case 'plan':
-      return <PlanSheet key={sheet.planId ?? 'new'} planId={sheet.planId} preset={sheet.preset} />;
+      return <PlanSheet key={sheet.planId ?? 'new'} planId={sheet.planId} preset={sheet.preset} draft={sheet.draft} />;
     case 'valuation':
-      return <ValuationSheet accountId={sheet.accountId} />;
+      return <ValuationSheet accountId={sheet.accountId} unit={sheet.unit} />;
+    case 'position':
+      return <PositionSheet accountId={sheet.accountId} unit={sheet.unit} />;
     case 'goal':
-      return <GoalSheet key={sheet.goalId ?? 'new'} goalId={sheet.goalId} accountId={sheet.accountId} kumbara={sheet.kumbara} />;
-    case 'kumbara':
-      return <KumbaraSheet key={sheet.goalId + sheet.mode} goalId={sheet.goalId} mode={sheet.mode} />;
-    case 'import':
-      return <ImportSheet />;
+      return <GoalSheet goalId={sheet.goalId} accountId={sheet.accountId} />;
     case 'category':
       return <CategorySheet categoryId={sheet.categoryId} catKind={sheet.catKind} />;
     case 'budget':
@@ -163,6 +163,11 @@ function Toast() {
             <Undo2 size={16} /> {t('common.undo')}
           </button>
         )}
+        {toast.action && (
+          <button className="toast__undo" onClick={() => { hideToast(); toast.action!.run(); }}>
+            {toast.action.label}
+          </button>
+        )}
         <button className="icon-btn icon-btn--small" onClick={hideToast} aria-label={t('common.close')}><X size={16} /></button>
       </div>
     </div>
@@ -180,7 +185,6 @@ export function App() {
   const { screen, sheet } = useNav();
   const mode = useStore((s) => s.mode);
   const warning = useStore((s) => s.warning);
-  const warningDetail = useStore((s) => s.warningDetail);
   const saveFailed = useStore((s) => s.saveFailed);
   const noAccounts = useStore((s) => s.data.accounts.length === 0);
   // Bugün hiç kayıt yoksa + düğmesinin parıltısı biraz daha belirgin
@@ -245,7 +249,7 @@ export function App() {
         {warning && (
           <div className="banner banner--warn" role="alert">
             <AlertTriangle size={18} aria-hidden />
-            <span>{t(warning)}{warningDetail && <small className="banner__detail">{t('storage.detail', { detail: warningDetail })}</small>}</span>
+            <span>{t(warning)}</span>
             <button className="icon-btn icon-btn--small" onClick={dismissWarning} aria-label={t('common.close')}><X size={16} /></button>
           </div>
         )}

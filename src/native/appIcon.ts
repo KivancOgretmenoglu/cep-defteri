@@ -5,7 +5,7 @@
  * Not: bazı başlatıcılar yeni simgeyi birkaç saniye sonra gösterir, ana ekrandaki kısayolu kaldırabilir (ANDROID.md).
  */
 import { Capacitor, registerPlugin } from '@capacitor/core';
-import { MASCOT_KEYS, type MascotKey } from '../mascot/characters';
+import { ANDROID_KEYS, type MascotKey } from '../mascot/characters';
 
 interface AppIconPlugin {
   setIcon(options: { key: MascotKey }): Promise<{ key: MascotKey; changed: boolean }>;
@@ -21,7 +21,7 @@ export function appIconSupported(): boolean {
 
 /** Simgeyi değiştirir. true: istenen simge artık etkin (zaten öyleyse de true). Tarayıcıda / hata olursa false. */
 export async function setAppIcon(key: MascotKey): Promise<boolean> {
-  if (!appIconSupported() || !MASCOT_KEYS.includes(key)) return false;
+  if (!appIconSupported() || !ANDROID_KEYS.includes(key)) return false;
   try {
     const r = await AppIcon.setIcon({ key });
     return r.key === key;
@@ -36,7 +36,7 @@ export async function getAppIcon(): Promise<MascotKey | null> {
   if (!appIconSupported()) return null;
   try {
     const { key } = await AppIcon.getIcon();
-    return (MASCOT_KEYS as string[]).includes(key) ? (key as MascotKey) : null;
+    return (ANDROID_KEYS as string[]).includes(key) ? (key as MascotKey) : null;
   } catch {
     return null;
   }
