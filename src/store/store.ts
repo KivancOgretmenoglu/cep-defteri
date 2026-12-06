@@ -145,6 +145,11 @@ export function dismissWarning() {
   emit({ warning: null });
 }
 
+/** Açılıştan sonra biten bir işin uyarısını gösterir (ör. otomatik yedekten onarım). */
+export function showWarning(warning: Key) {
+  emit({ warning });
+}
+
 // Başka bir sekmede yapılan değişiklikleri al.
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {

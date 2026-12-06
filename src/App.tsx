@@ -4,6 +4,7 @@ import { CelebrateHost } from './ui/Celebrate';
 import { resumeTxDraft } from './sheets/txDraft';
 import { Plus, House, ListOrdered, CalendarRange, ChartColumn, Sprout, Settings as Gear, AlertTriangle, FlaskConical, Undo2, X, HandCoins } from 'lucide-react';
 import { dismissWarning, hideToast, setMode, undo, useStore } from './store/store';
+import { finishCrossRepair } from './store/crossRepair';
 import { go, openSheet, useNav, closeSheet, type Screen } from './ui/nav';
 import { Home } from './screens/Home';
 import { LockGate } from './lock/LockGate';
@@ -182,6 +183,8 @@ export function App() {
   usePriceRefreshOnOpen();
   useHtmlLang(t.lang);
   useNativeSync();
+  // 1.0.181–184'ün düşürdüğü yatırım bilgisi cihazdaki kopyalarda yoksa otomatik yedeklerden geri konur (bir kez).
+  useEffect(() => void finishCrossRepair(), []);
   const { screen, sheet } = useNav();
   const mode = useStore((s) => s.mode);
   const warning = useStore((s) => s.warning);

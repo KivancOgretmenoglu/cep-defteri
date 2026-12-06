@@ -1559,6 +1559,10 @@ fieldset.block {
   border-radius: 14px;
   margin-bottom: 14px;
   font-size: 14.5px;
+  /* Özet'in gökyüzü bandı telefonda durum çubuğu kadar yukarı uzanır (sky.css): bant onun altında kalıp
+     son satırları örtülmesin diye üstte çizilir. */
+  position: relative;
+  z-index: 2;
 }
 .banner span {
   flex: 1;

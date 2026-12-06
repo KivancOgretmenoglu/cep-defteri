@@ -4,10 +4,10 @@ import type { Data, Lang, Tx } from './types';
 import { translator, type Key, type Vars } from '../i18n/core';
 import { categoryName } from './defaults';
 import { isMoney } from './money';
-import { isISODate } from './dates';
+import { isISODate, todayISO } from './dates';
 import { DEFAULT_SETTINGS } from './defaults';
 import { accountIndex, assetOverdraft, refundCategory, transferKind } from './ledger';
-import { isAssetAccount, isAssetUnit, isQty, isUnitPrice, priceDecimals, type AssetUnit } from './assets';
+import { isAssetAccount, isAssetLot, isAssetUnit, isQty, isUnitPrice, priceDecimals, type AssetUnit } from './assets';
 import { unitLabel } from '../i18n/units';
 import { migrateRawData } from './migrate';
 import { isBirthday } from './special';
@@ -129,6 +129,159 @@ export function parseBackup(text: string, lang: Lang = 'tr'): Result {
   };
   const data = { ...(d as unknown as Data), settings, nextSeq: Math.max(d.nextSeq as number, maxSeq + 1) };
   return { ok: true, data, exportedAt: isStr(raw.exportedAt) ? raw.exportedAt : null };
+}
+
+export type StoredResult = { ok: true; data: Data; issue: string | null; dropped: number } | { ok: false; error: string };
+
+/**
+ * Uygulamanın kendi kaydını (bu cihazdaki veri, kendi yedek dosyası) okur. Önce tam doğrulama yapılır; geçmezse
+ * veri yine de açılır: uygulamanın (ya da başka bir sürümünün) yazdığı veri, doğrulayıcıdaki bir eksik yüzünden
+ * kullanıcıdan saklanmamalı (Aralık 2026'da bir kullanıcının tüm verisi böyle "okunamadı" sayılıp boş ekranla açıldı).
+ * Bu durumda yalnız arayüzü bozabilecek kayıtlar ayıklanır (olmayan hesaba/kategoriye bağlı işlem, plan, değerleme;
+ * hesabı olmayan hedef, ör. başka sürümün kumbarası); geçersiz ayar varsayılana döner. Ayıklananların sayısı
+ * `dropped`; ham kayıt saklama katmanında ayrı bir kopyada tutulur. `issue`: tam doğrulamanın hata metni.
+ * JSON değilse ya da bu uygulamanın verisi değilse reddedilir.
+ */
+export function parseStored(text: string, lang: Lang = 'tr'): StoredResult {
+  const strict = parseBackup(text, lang);
+  if (strict.ok) return { ok: true, data: strict.data, issue: null, dropped: 0 };
+  try {
+    const r = salvage(text);
+    if (!r) return strict;
+    // "Yedek bozuk: …" ön eki burada yanıltıcı (veri açıldı); yalnız sebep kalır.
+    const prefix = translator(lang)('bk.corrupt', { detail: '' });
+    const issue = strict.error.startsWith(prefix) ? strict.error.slice(prefix.length) : strict.error;
+    return { ok: true, data: r.data, issue, dropped: r.dropped };
+  } catch {
+    return strict;
+  }
+}
+
+const KINDS = ['cash', 'bank', 'investment', 'person'];
+
+/** Tam doğrulamayı geçmeyen ama bu uygulamaya ait veriyi kullanılabilir hâle getirir (bkz. parseStored). */
+function salvage(text: string): { data: Data; dropped: number } | null {
+  const raw: unknown = JSON.parse(text);
+  if (!isObj(raw) || raw.app !== APP_ID || !isObj(raw.data)) return null;
+  const d = migrateRawData(raw.data);
+  let dropped = 0;
+  const list = (k: string): Record<string, unknown>[] => (Array.isArray(d[k]) ? (d[k] as unknown[]).filter(isObj) : []);
+  const keep = <T,>(xs: T[], ok: (x: T) => boolean) => {
+    const out = xs.filter(ok);
+    dropped += xs.length - out.length;
+    return out;
+  };
+  const uniq = (xs: Record<string, unknown>[]) => {
+    const seen = new Set<string>();
+    return keep(xs, (x) => isStr(x.id) && !seen.has(x.id) && !!seen.add(x.id));
+  };
+  const money = (v: unknown, def: number) => (isMoney(v) ? v : def);
+  const today = todayISO();
+
+  const accounts = keep(uniq(list('accounts')), (a) => KINDS.includes(a.kind as string)).map((a) => {
+    const x: Record<string, unknown> = { ...a, name: isStr(a.name) ? a.name : '?', openingBalance: money(a.openingBalance, 0), openingDate: isISODate(a.openingDate) ? a.openingDate : today };
+    if (x.priorContribution != null && !isMoney(x.priorContribution)) x.priorContribution = null;
+    delete x.openingQty;
+    delete x.openingPrice;
+    if (x.asset !== undefined) {
+      if (x.kind !== 'investment' || !isObj(x.asset)) delete x.asset;
+      else {
+        const units = new Set<unknown>();
+        const lots = (Array.isArray(x.asset.opening) ? x.asset.opening : []) as unknown[];
+        x.asset = { ...x.asset, opening: keep(lots, (l) => isAssetLot(l) && !units.has(l.unit) && !!units.add(l.unit)) };
+      }
+    }
+    return x;
+  });
+  const acc = new Map(accounts.map((a) => [a.id as string, a]));
+  const isAssetAcc = (id: unknown) => isStr(id) && acc.get(id)?.kind === 'investment' && isObj(acc.get(id)!.asset);
+
+  const categories = keep(uniq(list('categories')), (c) => ['expense', 'income'].includes(c.kind as string)).map((c) => {
+    const x: Record<string, unknown> = { ...c, name: isStr(c.name) ? c.name : '?', icon: isStr(c.icon) ? c.icon : 'dots', color: isStr(c.color) ? c.color : '#8A857C' };
+    if (x.limit != null && !(isMoney(x.limit) && (x.limit as number) > 0)) x.limit = null;
+    return x;
+  });
+  const cat = new Map(categories.map((c) => [c.id as string, c]));
+
+  const txs = keep(uniq(list('txs')), (t) => {
+    if (!['expense', 'income', 'transfer', 'refund'].includes(t.type as string) || !isMoney(t.amount) || (t.amount as number) <= 0 || !isISODate(t.date)) return false;
+    if (!isStr(t.accountId) || !acc.has(t.accountId)) return false;
+    if (t.type === 'transfer' ? !(isStr(t.toAccountId) && acc.has(t.toAccountId) && t.toAccountId !== t.accountId) : !(isStr(t.categoryId) && cat.has(t.categoryId))) return false;
+    // Varlık (altın/döviz/hisse/fon) hesabına giren/çıkan transfer miktar, birim ve fiyat taşır; bunlar bozuksa
+    // bakiye hesabı bozulur (kayıt ham kopyada kalır).
+    const assetSide = t.type === 'transfer' && (isAssetAcc(t.accountId) || isAssetAcc(t.toAccountId));
+    if (assetSide) return isAssetUnit(t.unit) && isQty(t.qty) && isUnitPrice(t.unitPrice, t.unit);
+    return true;
+  });
+  const txIds = new Set(txs.map((t) => t.id as string));
+  const valuations = keep(uniq(list('valuations')), (v) => isStr(v.accountId) && acc.get(v.accountId)?.kind === 'investment' && isMoney(v.value) && (v.value as number) >= 0 && isISODate(v.date));
+  // Sıra numarası bozuk/eksik/yinelenen olanlara yenisi verilir.
+  let maxSeq = 0;
+  for (const x of [...txs, ...valuations]) if (Number.isSafeInteger(x.seq) && (x.seq as number) > maxSeq) maxSeq = x.seq as number;
+  const seqSeen = new Set<number>();
+  const fixSeq = (x: Record<string, unknown>) => {
+    const ok = Number.isSafeInteger(x.seq) && (x.seq as number) >= 1 && !seqSeen.has(x.seq as number);
+    const seq = ok ? (x.seq as number) : ++maxSeq;
+    seqSeen.add(seq);
+    return ok ? x : { ...x, seq };
+  };
+  const cleanTx = (t: Record<string, unknown>) => {
+    const x: Record<string, unknown> = { ...fixSeq(t) };
+    if (x.note !== undefined && !isStr(x.note)) delete x.note;
+    if (x.refundOf !== undefined && (x.type !== 'refund' || !isStr(x.refundOf) || !txIds.has(x.refundOf))) delete x.refundOf;
+    if (x.tags !== undefined) {
+      const tags = Array.isArray(x.tags) ? [...new Set(x.tags.filter(isStr).map((g) => g.trim().slice(0, 24)).filter(Boolean))].slice(0, 5) : [];
+      if (tags.length) x.tags = tags;
+      else delete x.tags;
+    }
+    if (x.planRef !== undefined && !(isObj(x.planRef) && isStr(x.planRef.planId) && isISODate(x.planRef.due))) delete x.planRef;
+    if (x.offBudget !== undefined && !(x.offBudget === true && x.type === 'expense')) delete x.offBudget;
+    // Varlık hesabı olmayan taraftaki miktar/birim bilgisi silinmez: hesabın varlık bilgisi sonradan geri
+    // konabilir (bkz. crossVersion.ts); hesap varlık hesabı değilken bu alanlar hesaplarda kullanılmaz.
+    return x;
+  };
+
+  const plans = keep(uniq(list('plans')), (p) => {
+    if (!isStr(p.title) || !['expense', 'income', 'transfer'].includes(p.kind as string) || !isMoney(p.amount) || (p.amount as number) <= 0 || !isISODate(p.startDate)) return false;
+    if (!['once', 'weekly', 'monthly', 'yearly'].includes(p.freq as string) || !isStr(p.accountId) || !acc.has(p.accountId)) return false;
+    return p.kind === 'transfer' ? isStr(p.toAccountId) && acc.has(p.toAccountId) : isStr(p.categoryId) && cat.has(p.categoryId);
+  }).map((p) => {
+    const x: Record<string, unknown> = { ...p, skipped: Array.isArray(p.skipped) ? p.skipped.filter(isISODate) : [] };
+    if (x.endDate != null && !isISODate(x.endDate)) x.endDate = null;
+    if (x.installments != null && !(Number.isInteger(x.installments) && (x.installments as number) >= 2 && (x.installments as number) <= 60)) delete x.installments;
+    return x;
+  });
+
+  // Bu sürümde hedef bir yatırım hesabına bağlıdır; hesapsız hedef (başka sürümün kumbarası) gösterilemez.
+  const goals = keep(uniq(list('goals')), (g) => isStr(g.title) && isMoney(g.target) && (g.target as number) > 0 && isStr(g.accountId) && acc.get(g.accountId)?.kind === 'investment');
+
+  const s: Record<string, unknown> = isObj(d.settings) ? { ...d.settings } : {};
+  const bad = (k: string, ok: (v: unknown) => boolean) => {
+    if (s[k] !== undefined && s[k] !== null && !ok(s[k])) delete s[k];
+  };
+  bad('monthlyBudget', (v) => isMoney(v) && v > 0);
+  bad('reserve', (v) => isMoney(v) && v >= 0);
+  bad('monthEndFloor', (v) => isMoney(v) && v >= 0);
+  bad('guideVersion', (v) => Number.isSafeInteger(v) && (v as number) >= 0);
+  bad('periodMode', (v) => ['month', 'days30'].includes(v as string));
+  bad('theme', (v) => ['system', 'light', 'dark'].includes(v as string));
+  bad('lang', (v) => ['tr', 'en'].includes(v as string));
+  bad('examUntil', isISODate);
+  bad('birthday', isBirthday);
+  const { clawd: _oldClawd, clawdQuips: _oldQuips, ...rest } = s;
+  const settings = {
+    ...DEFAULT_SETTINGS,
+    ...rest,
+    mascot: { ...DEFAULT_SETTINGS.mascot, ...(isObj(s.mascot) ? s.mascot : {}) },
+    ...(s.unlockedMascots !== undefined ? { unlockedMascots: unlockedOf(s.unlockedMascots) } : {}),
+    quips: typeof s.quips === 'boolean' ? s.quips : typeof s.clawdQuips === 'boolean' ? s.clawdQuips : DEFAULT_SETTINGS.quips,
+  };
+
+  const txsOut = txs.map(cleanTx);
+  const valsOut = valuations.map(fixSeq);
+  const nextSeq = Math.max(Number.isSafeInteger(d.nextSeq) ? (d.nextSeq as number) : 1, maxSeq + 1);
+  const data = { ...d, schema: 1, accounts, categories, txs: txsOut, valuations: valsOut, plans, goals, settings, nextSeq } as unknown as Data;
+  return { data, dropped };
 }
 
 /**
