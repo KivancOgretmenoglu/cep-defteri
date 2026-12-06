@@ -1562,6 +1562,22 @@ fieldset.block {
 .banner span {
   flex: 1;
 }
+.crash {
+  max-width: 480px;
+  margin: 15vh auto 0;
+  padding: 24px;
+  text-align: center;
+}
+.crash p {
+  margin: 12px 0 20px;
+}
+.banner__detail {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8em;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
 .banner--demo {
   background: repeating-linear-gradient(-45deg, var(--warn-soft), var(--warn-soft) 10px, color-mix(in srgb, var(--warn-soft) 70%, var(--surface)) 10px, color-mix(in srgb, var(--warn-soft) 70%, var(--surface)) 20px);
   border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);

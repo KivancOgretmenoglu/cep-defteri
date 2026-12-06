@@ -4,6 +4,7 @@ import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import './styles.css';
 import { App } from './App';
+import { CrashGuard } from './ui/CrashGuard';
 import { requestPersistence } from './store/storage';
 import { isNative, setupBackButton } from './platform';
 import { closeSheet, getNav, go } from './ui/nav';
@@ -15,7 +16,9 @@ document.documentElement.lang = getLang();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <CrashGuard>
+      <App />
+    </CrashGuard>
   </StrictMode>,
 );
 

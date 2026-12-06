@@ -9,7 +9,7 @@ import { isNative } from '../platform';
 import { getDevice, setDevice, useDevice, type DevicePrefs } from '../store/device';
 import { getState, replaceData, setMode, showToast, useStore } from '../store/store';
 import { go } from '../ui/nav';
-import { parseBackup } from '../domain/backup';
+import { parseStored } from '../domain/backup';
 import type { Data } from '../domain/types';
 import { hashPin, isValidPin } from '../lock/pin';
 import { checkCurrentPin, lockNow } from '../lock/lockState';
@@ -334,15 +334,15 @@ export function AutoBackupSettings() {
 function AutoRestoreList({ list }: { list: AutoBackupEntry[] }) {
   const t = useT();
   const mode = useStore((s) => s.mode);
-  const [pending, setPending] = useState<{ entry: AutoBackupEntry; data: Data } | null>(null);
+  const [pending, setPending] = useState<{ entry: AutoBackupEntry; data: Data; issue: string | null } | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
   async function pick(e: AutoBackupEntry) {
     setErr(null);
     try {
-      const r = parseBackup(await e.read(), t.lang);
+      const r = parseStored(await e.read(), t.lang);
       if (!r.ok) return setErr(r.error);
-      setPending({ entry: e, data: r.data });
+      setPending({ entry: e, data: r.data, issue: r.issue });
     } catch {
       setErr(t('ns.readFailed'));
     }
@@ -377,6 +377,7 @@ function AutoRestoreList({ list }: { list: AutoBackupEntry[] }) {
           <p>
             {t('set.restoreCounts', { a: pending.data.accounts.length, tx: pending.data.txs.length, p: pending.data.plans.length, v: pending.data.valuations.length })}
           </p>
+          {pending.issue && <p className="note-line">{t('storage.detail', { detail: pending.issue })}</p>}
           <p>{mode === 'demo' ? t('set.restoreReplaceReal') : t('set.restoreReplaceCurrent')}</p>
           <div className="btn-row">
             <button className="btn btn--ghost" onClick={() => setPending(null)}>{t('common.cancel')}</button>

@@ -118,6 +118,7 @@ export function Settings() {
             {persisted === true && t('set.persisted')}
             {persisted === false && t('set.notPersisted')}
           </p>
+          <UnreadableCopyRow />
           <p className="muted small">{lastBackup ? t('set.lastBackup', { date: new Date(lastBackup).toLocaleDateString(intlLocale()) }) : t('set.noBackup')}</p>
           <div className="btn-row">
             <button className="btn btn--primary" onClick={downloadBackup}><Download size={17} /> {t('set.downloadBackup')}</button>
@@ -185,6 +186,7 @@ export function Settings() {
                 const fresh = emptyData();
                 // Dil seçimi silmeden sonra da korunur.
                 replaceData({ ...fresh, settings: { ...fresh.settings, lang: data.settings.lang } }, { stash: true });
+                storage.dropUnreadableCopies();
                 setConfirmWipe('');
                 setCanUndoRestore(true);
                 showToast(t('set.wiped'));
@@ -211,6 +213,33 @@ function SettingToggle({ k, label, hint }: { k: BoolSetting; label: string; hint
       <input type="checkbox" checked={on} onChange={(e) => { const v = e.target.checked; commit((d) => A.updateSettings(d, { [k]: v })); }} />
       <span>{label}<small>{hint}</small></span>
     </label>
+  );
+}
+
+/**
+ * Eski sürümün okuyamayıp ayırdığı veri hâlâ duruyorsa (şimdiki veride kayıt olduğu için kendiliğinden
+ * geri getirilmedi) geri yükleme önerilir. Şimdiki veri geri alınabilir şekilde saklanır.
+ */
+function UnreadableCopyRow() {
+  const t = useT();
+  const [copy, setCopy] = useState(() => storage.unreadableCopy());
+  if (!copy) return null;
+  const when = new Date(copy.at).toLocaleString(intlLocale(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  return (
+    <div className="callout" role="status">
+      <p>{t('storage.copyFound', { date: when, n: copy.data.txs.length })}</p>
+      <button
+        className="btn btn--primary btn--small"
+        onClick={() => {
+          replaceData(copy.data, { stash: true });
+          storage.markCopyRecovered(copy.key);
+          setCopy(null);
+          showToast(t('storage.restored'), { ms: 5000 });
+        }}
+      >
+        {t('storage.copyRestore')}
+      </button>
+    </div>
   );
 }
 

@@ -180,6 +180,7 @@ export function App() {
   const { screen, sheet } = useNav();
   const mode = useStore((s) => s.mode);
   const warning = useStore((s) => s.warning);
+  const warningDetail = useStore((s) => s.warningDetail);
   const saveFailed = useStore((s) => s.saveFailed);
   const noAccounts = useStore((s) => s.data.accounts.length === 0);
   // Bugün hiç kayıt yoksa + düğmesinin parıltısı biraz daha belirgin
@@ -244,7 +245,7 @@ export function App() {
         {warning && (
           <div className="banner banner--warn" role="alert">
             <AlertTriangle size={18} aria-hidden />
-            <span>{t(warning)}</span>
+            <span>{t(warning)}{warningDetail && <small className="banner__detail">{t('storage.detail', { detail: warningDetail })}</small>}</span>
             <button className="icon-btn icon-btn--small" onClick={dismissWarning} aria-label={t('common.close')}><X size={16} /></button>
           </div>
         )}

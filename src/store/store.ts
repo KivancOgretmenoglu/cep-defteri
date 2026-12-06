@@ -26,6 +26,8 @@ interface State {
   today: ISODate;
   /** Uyarının sözlük anahtarı (arayüzde çevrilir) */
   warning: Key | null;
+  /** Uyarının ayrıntısı (ör. doğrulamanın hata metni) */
+  warningDetail: string | null;
   saveFailed: boolean;
   toast: Toast | null;
   /** Maskotun kısa onay hareketi için sayaç */
@@ -41,7 +43,7 @@ const listeners = new Set<() => void>();
 function init(): State {
   const mode = storage.loadMode();
   const loaded = storage.load(mode);
-  return { data: loaded.data, mode, today: todayISO(), warning: loaded.warning, saveFailed: false, toast: null, pulse: 0, isNew: loaded.isNew };
+  return { data: loaded.data, mode, today: todayISO(), warning: loaded.warning, warningDetail: loaded.detail, saveFailed: false, toast: null, pulse: 0, isNew: loaded.isNew };
 }
 
 let state: State = init();
@@ -127,7 +129,7 @@ export function replaceData(data: Data, opts: { stash?: boolean } = {}) {
   if (opts.stash) storage.stashPreRestore(state.data);
   const ok = persist(data);
   undoPrev = null;
-  emit({ data, saveFailed: !ok, isNew: false, warning: null });
+  emit({ data, saveFailed: !ok, isNew: false, warning: null, warningDetail: null });
 }
 
 export function setMode(mode: storage.Mode, demoData?: Data) {
@@ -136,11 +138,11 @@ export function setMode(mode: storage.Mode, demoData?: Data) {
   if (mode === 'real') storage.clearDemo();
   const loaded = storage.load(mode);
   undoPrev = null;
-  emit({ mode, data: loaded.data, isNew: loaded.isNew, toast: null, warning: loaded.warning });
+  emit({ mode, data: loaded.data, isNew: loaded.isNew, toast: null, warning: loaded.warning, warningDetail: loaded.detail });
 }
 
 export function dismissWarning() {
-  emit({ warning: null });
+  emit({ warning: null, warningDetail: null });
 }
 
 // Başka bir sekmede yapılan değişiklikleri al.

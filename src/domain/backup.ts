@@ -3,10 +3,10 @@ import type { Data, Lang, Tx } from './types';
 import { translator, type Key, type Vars } from '../i18n/core';
 import { categoryName } from './defaults';
 import { isMoney } from './money';
-import { isISODate } from './dates';
+import { isISODate, todayISO } from './dates';
 import { DEFAULT_SETTINGS } from './defaults';
 import { accountIndex, assetOverdraft, refundCategory, transferKind } from './ledger';
-import { isAssetAccount, isAssetUnit, isQty, type AssetUnit } from './assets';
+import { isAssetAccount, isAssetLot, isAssetUnit, isQty, type AssetUnit } from './assets';
 import { migrateRawData } from './migrate';
 
 export const APP_ID = 'cep-defteri';
@@ -137,6 +137,154 @@ export function parseBackup(text: string, lang: Lang = 'tr'): Result {
   };
   const data = { ...(d as unknown as Data), settings, nextSeq: Math.max(d.nextSeq as number, maxSeq + 1) };
   return { ok: true, data, exportedAt: isStr(raw.exportedAt) ? raw.exportedAt : null };
+}
+
+export type StoredResult = { ok: true; data: Data; issue: string | null } | { ok: false; error: string };
+
+/**
+ * Uygulamanın kendi kaydını (bu cihazdaki veri ya da kendi yedek dosyası) okur. Önce tam doğrulama yapılır;
+ * geçmezse veri yine de açılır: uygulamanın kendi yazdığı veri, doğrulayıcıdaki bir eksik yüzünden kullanıcıdan
+ * saklanmamalı (bir kullanıcının tüm verisi böyle "okunamadı" sayılıp boş ekranla açıldı). Bu durumda yalnız
+ * arayüzü bozabilecek kayıtlar ayıklanır: olmayan hesaba/kategoriye bağlı işlem, plan, değerleme; geçersiz ayar
+ * varsayılana döner. `issue`: tam doğrulamanın hata metni (kullanıcıya gösterilir, sebebi bulmak için).
+ * JSON değilse ya da bu uygulamanın verisi değilse reddedilir.
+ */
+export function parseStored(text: string, lang: Lang = 'tr'): StoredResult {
+  const strict = parseBackup(text, lang);
+  if (strict.ok) return { ok: true, data: strict.data, issue: null };
+  try {
+    const data = salvage(text);
+    if (!data) return strict;
+    // "Yedek bozuk: …" ön eki burada yanıltıcı (veri açıldı); yalnız sebep kalır.
+    const prefix = translator(lang)('bk.corrupt', { detail: '' });
+    const issue = strict.error.startsWith(prefix) ? strict.error.slice(prefix.length) : strict.error;
+    return { ok: true, data, issue };
+  } catch {
+    return strict;
+  }
+}
+
+const KINDS = ['cash', 'bank', 'investment', 'person'];
+
+/** Tam doğrulamayı geçmeyen ama bu uygulamaya ait veriyi kullanılabilir hâle getirir (bkz. parseStored). */
+function salvage(text: string): Data | null {
+  const raw: unknown = JSON.parse(text);
+  if (!isObj(raw) || raw.app !== APP_ID || !isObj(raw.data)) return null;
+  const d = migrateRawData(raw.data);
+  const list = (k: string): Record<string, unknown>[] => (Array.isArray(d[k]) ? (d[k] as unknown[]).filter(isObj) : []);
+  const uniq = (xs: Record<string, unknown>[]) => {
+    const seen = new Set<string>();
+    return xs.filter((x) => isStr(x.id) && !seen.has(x.id) && !!seen.add(x.id));
+  };
+  const money = (v: unknown, def: number) => (isMoney(v) ? v : def);
+  const today = todayISO();
+
+  const accounts = uniq(list('accounts'))
+    .filter((a) => KINDS.includes(a.kind as string))
+    .map((a) => {
+      const x: Record<string, unknown> = { ...a, name: isStr(a.name) ? a.name : '?', openingBalance: money(a.openingBalance, 0), openingDate: isISODate(a.openingDate) ? a.openingDate : today };
+      if (x.priorContribution != null && !isMoney(x.priorContribution)) x.priorContribution = null;
+      delete x.openingQty;
+      delete x.openingPrice;
+      if (x.asset !== undefined) {
+        if (x.kind !== 'investment' || !isObj(x.asset)) delete x.asset;
+        else {
+          const units = new Set<unknown>();
+          const opening = (Array.isArray(x.asset.opening) ? x.asset.opening : [])
+            .filter(isObj)
+            .map((l) => (l.cost !== undefined && !(isMoney(l.cost) && (l.cost as number) > 0) ? (({ cost: _c, ...r }) => r)(l) : l))
+            .filter((l) => isAssetLot(l) && !units.has(l.unit) && !!units.add(l.unit));
+          x.asset = { ...x.asset, opening };
+        }
+      }
+      return x;
+    });
+  const acc = new Map(accounts.map((a) => [a.id as string, a]));
+
+  const categories = uniq(list('categories'))
+    .filter((c) => ['expense', 'income'].includes(c.kind as string))
+    .map((c) => {
+      const x: Record<string, unknown> = { ...c, name: isStr(c.name) ? c.name : '?', icon: isStr(c.icon) ? c.icon : 'dots', color: isStr(c.color) ? c.color : '#8A857C' };
+      if (x.limit != null && !(isMoney(x.limit) && (x.limit as number) > 0)) x.limit = null;
+      return x;
+    });
+  const cat = new Map(categories.map((c) => [c.id as string, c]));
+
+  const txs = uniq(list('txs')).filter((t) => {
+    if (!['expense', 'income', 'transfer', 'refund'].includes(t.type as string) || !isMoney(t.amount) || !isISODate(t.date)) return false;
+    if (!isStr(t.accountId) || !acc.has(t.accountId)) return false;
+    return t.type === 'transfer' ? isStr(t.toAccountId) && acc.has(t.toAccountId) : isStr(t.categoryId) && cat.has(t.categoryId);
+  });
+  const txIds = new Set(txs.map((t) => t.id as string));
+  const valuations = uniq(list('valuations')).filter((v) => isStr(v.accountId) && acc.has(v.accountId) && isMoney(v.value) && isISODate(v.date));
+  // Sıra numarası bozuk/eksik olanlara yenisi verilir.
+  let maxSeq = 0;
+  for (const x of [...txs, ...valuations]) if (Number.isSafeInteger(x.seq) && (x.seq as number) > maxSeq) maxSeq = x.seq as number;
+  const fixSeq = (x: Record<string, unknown>) => (Number.isSafeInteger(x.seq) && (x.seq as number) >= 1 ? x : { ...x, seq: ++maxSeq });
+  const cleanTx = (t: Record<string, unknown>) => {
+    const x: Record<string, unknown> = fixSeq(t);
+    if (x.note !== undefined && !isStr(x.note)) delete x.note;
+    if (x.refundOf !== undefined && (!isStr(x.refundOf) || !txIds.has(x.refundOf))) delete x.refundOf;
+    if (x.tags !== undefined) {
+      const tags = Array.isArray(x.tags) ? [...new Set(x.tags.filter(isStr).map((g) => g.trim().slice(0, 24)).filter(Boolean))].slice(0, 5) : [];
+      if (tags.length) x.tags = tags;
+      else delete x.tags;
+    }
+    if (x.planRef !== undefined && !(isObj(x.planRef) && isStr(x.planRef.planId) && isISODate(x.planRef.due))) delete x.planRef;
+    return x;
+  };
+
+  const plans = uniq(list('plans'))
+    .filter((p) => {
+      if (!isStr(p.title) || !['expense', 'income', 'transfer'].includes(p.kind as string) || !isMoney(p.amount) || !isISODate(p.startDate)) return false;
+      if (!['once', 'weekly', 'monthly', 'yearly'].includes(p.freq as string) || !isStr(p.accountId) || !acc.has(p.accountId)) return false;
+      return p.kind === 'transfer' ? isStr(p.toAccountId) && acc.has(p.toAccountId) : isStr(p.categoryId) && cat.has(p.categoryId);
+    })
+    .map((p) => {
+      const x: Record<string, unknown> = { ...p, skipped: Array.isArray(p.skipped) ? p.skipped.filter(isISODate) : [] };
+      if (x.endDate != null && !isISODate(x.endDate)) x.endDate = null;
+      if (x.installments != null && !(Number.isInteger(x.installments) && (x.installments as number) >= 2 && (x.installments as number) <= 60)) delete x.installments;
+      return x;
+    });
+
+  const goals = uniq(list('goals'))
+    .filter((g) => isStr(g.title) && isMoney(g.target))
+    .map((g) => {
+      const x: Record<string, unknown> = { ...g };
+      // Hesabı yoksa ya da yatırım hesabı değilse kumbaraya döner (ayrılan 0).
+      if (x.accountId !== undefined && !(isStr(x.accountId) && acc.get(x.accountId)?.kind === 'investment')) delete x.accountId;
+      if (x.accountId !== undefined) delete x.saved;
+      else if (!(isMoney(x.saved) && (x.saved as number) >= 0)) x.saved = 0;
+      return x;
+    });
+
+  const s: Record<string, unknown> = isObj(d.settings) ? { ...d.settings } : {};
+  const bad = (k: string, ok: (v: unknown) => boolean) => {
+    if (s[k] !== undefined && s[k] !== null && !ok(s[k])) delete s[k];
+  };
+  bad('monthlyBudget', (v) => isMoney(v) && v > 0);
+  bad('reserve', (v) => isMoney(v) && v >= 0);
+  bad('monthEndFloor', (v) => isMoney(v) && v >= 0);
+  bad('guideVersion', (v) => Number.isSafeInteger(v) && (v as number) >= 0);
+  bad('periodStartDay', (v) => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 28);
+  for (const k of ['weeklyView', 'simpleHome', 'nightPause']) bad(k, (v) => typeof v === 'boolean');
+  bad('lifeStage', (v) => ['school', 'uni', 'work'].includes(v as string));
+  bad('theme', (v) => ['system', 'light', 'dark'].includes(v as string));
+  bad('lang', (v) => ['tr', 'en'].includes(v as string));
+  bad('examUntil', isISODate);
+  if (s.waitlist !== undefined) s.waitlist = Array.isArray(s.waitlist) ? s.waitlist.filter(isWish) : [];
+  const { clawd: _oldClawd, clawdQuips: _oldQuips, periodMode: _oldPeriod, ...rest } = s;
+  const settings = {
+    ...DEFAULT_SETTINGS,
+    ...rest,
+    mascot: { ...DEFAULT_SETTINGS.mascot, ...(isObj(s.mascot) ? s.mascot : {}) },
+    quips: typeof s.quips === 'boolean' ? s.quips : typeof s.clawdQuips === 'boolean' ? s.clawdQuips : DEFAULT_SETTINGS.quips,
+  };
+
+  const txsOut = txs.map(cleanTx);
+  const valsOut = valuations.map(fixSeq);
+  const nextSeq = Math.max(Number.isSafeInteger(d.nextSeq) ? (d.nextSeq as number) : 1, maxSeq + 1);
+  return { ...d, schema: 1, accounts, categories, txs: txsOut, valuations: valsOut, plans, goals, settings, nextSeq } as unknown as Data;
 }
 
 /**
