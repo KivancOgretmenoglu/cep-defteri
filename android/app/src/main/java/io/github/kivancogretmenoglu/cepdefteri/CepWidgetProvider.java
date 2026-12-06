@@ -373,6 +373,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onReceive(Context context, Intent intent) {
+        // Simgesi bozulan (başlatıcı girişi kalmayan) uygulama araçla da onarılsın.
+        AppIconPlugin.ensureLauncher(context);
         String action = intent == null ? null : intent.getAction();
         if (ACTION_QUICK.equals(action)) {
             quickAdd(context, intent.getStringExtra(EXTRA_CHIP_ID));

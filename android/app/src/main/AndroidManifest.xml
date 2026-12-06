@@ -132,6 +132,16 @@
                 android:resource="@xml/cep_widget_info" />
         </receiver>
 
+        <!-- Simge onarımı: güncelleme ve yeniden başlatma sonrasında hiç başlatıcı girişi kalmadıysa geri açar (IconRepairReceiver.java). -->
+        <receiver
+            android:name=".IconRepairReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
         <!-- Hızlı ayarlar kutucuğu: "Cep Defteri: + Kayıt" → yeni kayıt sayfası (AddTileService.java). -->
         <service
             android:name=".AddTileService"
@@ -160,6 +170,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Bildirimler (Android 13+ çalışma anında izin sorulur) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Yeniden başlatma sonrası simge onarımı ve bildirimler (bildirim eklentisi de bunu zaten ekliyor; yeni izin değil). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Bildirim eklentisinin eklediği kesin alarm izni kaldırılır: Play yalnız alarm/takvim uygulamalarına izin veriyor.
          Eklenti izin yoksa kendiliğinden normal (birkaç dakika kayabilen) zamanlamaya geçer. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
