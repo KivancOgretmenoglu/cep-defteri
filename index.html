@@ -16,7 +16,60 @@
   </head>
   <body>
     <div id="root"></div>
+    <!--
+      Açılış uyarısı: uygulama kodu yüklenemez ya da daha ekrana bir şey çizilmeden çökerse (ör. çok eski Android System
+      WebView, açılışta bir hata) boş beyaz ekran yerine bu çıkar. Kod yüklenince main.tsx bunu siler; ekran hatalarını
+      CrashGuard gösterir. Eski WebView'larda da çalışsın diye düz (ES5) betik ve satır içi stil.
+    -->
+    <div id="boot-fail" hidden style="max-width: 480px; margin: 15vh auto 0; padding: 24px; text-align: center; font-family: system-ui, sans-serif; color: #2a1e1a; line-height: 1.5">
+      <h1 id="boot-fail-title" style="font-size: 22px"></h1>
+      <p id="boot-fail-body" style="margin: 12px 0 20px"></p>
+      <button type="button" id="boot-fail-retry" onclick="location.reload()" style="font: inherit; padding: 10px 22px; border: 0; border-radius: 12px; background: #c4542f; color: #fff"></button>
+      <p id="boot-fail-detail" style="margin-top: 16px; font-size: 12px; opacity: 0.7; word-break: break-all"></p>
+    </div>
     <noscript>Cep Defteri JavaScript gerektirir.</noscript>
+    <script>
+      (function () {
+        var errors = [];
+        function text(id, t) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = t;
+        }
+        function show() {
+          var box = document.getElementById('boot-fail');
+          var root = document.getElementById('root');
+          if (!box || (root && root.childNodes.length > 0)) return;
+          // Dil: kayıtlı veride seçilen (yoksa uygulamanın varsayılanı Türkçe); hiç kayıt yoksa telefonun dili.
+          var tr = /^tr/i.test(navigator.language || 'tr');
+          try {
+            var saved = localStorage.getItem('cep-defteri:v1:real');
+            if (saved) tr = !/"lang":"en"/.test(saved);
+          } catch (e) {}
+          text('boot-fail-title', tr ? 'Cep Defteri açılamadı' : "Cep Defteri couldn't start");
+          text(
+            'boot-fail-body',
+            tr
+              ? "Verin bu telefonda duruyor; uygulamayı kaldırma. Google Play'den Android System WebView ve Chrome'u güncelleyip uygulamayı yeniden aç. Düzelmezse bu ekranın görüntüsünü bize gönder."
+              : "Your data is still on this phone; don't uninstall the app. Update Android System WebView and Chrome from Google Play, then reopen the app. If it keeps happening, send us a screenshot of this screen."
+          );
+          text('boot-fail-retry', tr ? 'Yeniden dene' : 'Try again');
+          var v = /Chrome\/(\d+)/.exec(navigator.userAgent);
+          text('boot-fail-detail', 'WebView ' + (v ? v[1] : '?') + (errors.length ? ' · ' + errors.join(' · ') : ''));
+          box.hidden = false;
+        }
+        window.addEventListener(
+          'error',
+          function (e) {
+            var t = e && e.target;
+            var msg = e && e.message ? e.message : t && (t.src || t.href) ? 'yüklenemedi: ' + (t.src || t.href) : 'hata';
+            if (errors.length < 3) errors.push(String(msg).slice(0, 200));
+            setTimeout(show, 2000);
+          },
+          true
+        );
+        setTimeout(show, 12000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

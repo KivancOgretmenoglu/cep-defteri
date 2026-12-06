@@ -21,6 +21,17 @@
 
             <!-- Başlatıcı girişi aşağıdaki activity-alias'larda (seçilen maskota göre simge). -->
 
+            <!--
+                Ön kapı (INFO): başlatıcıda simge göstermez, ama "uygulamayı aç" isteyen her yer (Play Store'daki "Aç",
+                getLaunchIntentForPackage) uygulamayı doğrudan buradan açar. Simge takma adlarının hepsi kapalı kalsa
+                bile (bkz. AppIconPlugin) uygulama böylece açılabilir ve simgesini kendisi onarır. Buradan açılan görev
+                bir takma ada bağlı olmadığından simge değişince kapanmaz.
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.INFO" />
+            </intent-filter>
+
             <!-- Derin bağlantı: io.github.kivancogretmenoglu.cepdefteri://add[?type=expense|income] → ekleme sayfası (araç düğmeleri, hızlı ayarlar kutucuğu). -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

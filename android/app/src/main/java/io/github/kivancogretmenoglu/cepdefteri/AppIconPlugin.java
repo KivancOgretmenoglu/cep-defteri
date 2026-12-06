@@ -1,31 +1,40 @@
 package io.github.kivancogretmenoglu.cepdefteri;
 
+import android.app.ActivityManager;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.PowerManager;
 import android.util.Log;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Uygulama simgesi seçilen maskotu izler. AndroidManifest.xml'de her maskot için bir
  * activity-alias (".Icon_<anahtar>") vardır; yalnız biri etkin olur ve başlatıcıda o görünür.
- * setIcon({ key }) : seçileni etkinleştirir, diğerlerini kapatır (önce etkinleştir, sonra kapat:
- *                    başlatıcıda hiç simge kalmaması önlenir). Sonuç: { key, changed }.
- * getIcon()        : etkin olanın anahtarı { key }.
+ * setIcon({ key }) : seçimi kaydeder; simge uygulama arka plana geçince değişir. Sonuç: { key, pending }.
+ * getIcon()        : başlatıcıda etkin olanın anahtarı { key }.
  *
- * Onarım (ensureLauncher): hiçbir takma ad etkin değilse Android başlatıcıda yalnız "Uygulama bilgileri"ni açan
- * yapay bir simge gösterir ve uygulama simgeden açılamaz. Bu durumda son seçilen (yoksa varsayılan) simge yeniden
- * etkinleştirilir. Birden çok takma ad etkinse (başlatıcıda iki simge) biri bırakılır. Uygulama açılınca
- * (MainActivity), ana ekran aracı bir yayın alınca (CepWidgetProvider), güncelleme ve yeniden başlatma sonrasında
- * (IconRepairReceiver) çağrılır.
+ * Neden arka planda: uygulamanın açıldığı takma ad, uygulama ekrandayken kapatılırsa Android o görevi kaldırır
+ * (DONT_KILL_APP olsa da); uygulama kendiliğinden kapanır. Xiaomi/HyperOS gibi bazı başlatıcılar ayrıca ana
+ * ekranda işe yaramayan bir kısayol bırakabilir. Bu yüzden ön planda hiçbir takma ad kapatılmaz:
+ *  - ensureLauncher (ön planda güvenli): hiçbir takma ad etkin değilse istenen simgeyi açar, başka bir şey yapmaz.
+ *    Uygulama açılınca (MainActivity) ve ana ekran aracı bir yayın alınca (CepWidgetProvider) çağrılır.
+ *  - settle (yalnız arka planda): istenen simgeyi açar, diğerlerini kapatır. Kullanıcı uygulamadan çıkınca
+ *    (MainActivity.onStop), güncelleme ve yeniden başlatma sonrasında (IconRepairReceiver) çağrılır.
+ * Hiçbir takma ad etkin değilse Android başlatıcıda yalnız "Uygulama bilgileri"ni açan yapay bir simge gösterir;
+ * MainActivity'deki MAIN/INFO girişi sayesinde uygulama yine de Play Store'daki "Aç" düğmesiyle açılabilir.
  *
- * Neden: Aralık 2026'da eski koddan derlenen 1.0.181–184, Hamamcan (karafatma) ve Dora takma adlarını içermiyordu.
- * Simgesi bunlardan biri olan kullanıcıda başlatıcıda hiç giriş kalmadı; 1.0.183 varsayılanı (Fıstık) açtı. Bu
- * sürümle Hamamcan/Dora takma adları geri geldiğinde ikisi birden açık kalabilir.
+ * Geçmiş: Aralık 2026'da eski koddan derlenen 1.0.181–184, Hamamcan (karafatma) ve Dora takma adlarını içermiyordu;
+ * simgesi bunlardan biri olan kullanıcıda başlatıcıda hiç giriş kalmadı, bu takma adlar geri gelince iki simge birden
+ * açık kalabildi.
  */
 @CapacitorPlugin(name = "AppIcon")
 public class AppIconPlugin extends Plugin {
@@ -33,7 +42,7 @@ public class AppIconPlugin extends Plugin {
     static final String[] KEYS = { "fistik", "bilge", "ceviz", "diken", "karamel", "pamuk", "karafatma", "dora" };
     /** Manifest'te varsayılan olarak etkin olan takma ad */
     static final String DEFAULT_KEY = "fistik";
-    /** Kullanıcının son seçtiği simge; onarımda bu geri getirilir. */
+    /** Kullanıcının son seçtiği simge (istenen simge). */
     static final String PREFS = "app_icon";
     static final String PREF_KEY = "key";
     private static final String TAG = "AppIcon";
@@ -56,58 +65,56 @@ public class AppIconPlugin extends Plugin {
         return false;
     }
 
-    static String activeKey(Context ctx) {
-        PackageManager pm = ctx.getPackageManager();
-        for (String k : KEYS) {
-            if (isEnabled(pm, alias(ctx, k), k)) return k;
-        }
-        return DEFAULT_KEY;
+    /** Başlatıcıda etkin takma adlar (KEYS sırasıyla). */
+    static List<String> enabledKeys(Context ctx, PackageManager pm) {
+        List<String> on = new ArrayList<>();
+        for (String k : KEYS) if (isEnabled(pm, alias(ctx, k), k)) on.add(k);
+        return on;
     }
 
-    @PluginMethod
-    public void getIcon(PluginCall call) {
-        JSObject ret = new JSObject();
-        ret.put("key", activeKey(getContext()));
-        call.resolve(ret);
+    static String savedKey(Context ctx) {
+        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(PREF_KEY, null);
     }
 
     /**
-     * Başlatıcıda tam bir giriş kalmasını sağlar:
-     *  - hiç etkin takma ad yoksa son seçileni (app_icon tercihi; yoksa varsayılanı) açar,
-     *  - birden çoğu etkinse birini bırakır: son seçilen etkinse o; değilse varsayılan dışındaki ilk etkin
-     *    (kullanıcının seçtiği maskot simgesi; varsayılanı yalnız onarım açmış olabilir); o da yoksa varsayılan.
-     * true: bir şey değişti. Hata fırlatmaz (çağıranlar açılış, araç ve yayın alıcısı).
+     * Başlatıcıda kalması gereken simge: son seçilen (tercih); seçim kaydı yoksa şimdi etkin olan (birden çoksa
+     * varsayılan dışındaki ilki: kullanıcının seçtiği maskot simgesi; varsayılanı yalnız onarım açmış olabilir);
+     * hiçbiri yoksa varsayılan.
+     */
+    static String wanted(Context ctx, List<String> on) {
+        String pref = savedKey(ctx);
+        if (isKnown(pref)) return pref;
+        for (String k : on) if (!DEFAULT_KEY.equals(k)) return k;
+        return DEFAULT_KEY;
+    }
+
+    static String activeKey(Context ctx) {
+        List<String> on = enabledKeys(ctx, ctx.getPackageManager());
+        if (on.isEmpty()) return DEFAULT_KEY;
+        String want = wanted(ctx, on);
+        return on.contains(want) ? want : on.get(0);
+    }
+
+    private static void set(PackageManager pm, ComponentName cn, boolean on) {
+        pm.setComponentEnabledSetting(
+            cn,
+            on ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            PackageManager.DONT_KILL_APP
+        );
+    }
+
+    /**
+     * Ön planda güvenli onarım: başlatıcıda hiç simge yoksa istenen simgeyi açar. Hiçbir takma adı kapatmaz
+     * (fazlalık varsa settle arka planda giderir). true: bir şey değişti. Hata fırlatmaz.
      */
     static synchronized boolean ensureLauncher(Context ctx) {
         try {
             PackageManager pm = ctx.getPackageManager();
-            String pref = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(PREF_KEY, null);
-            java.util.List<String> on = new java.util.ArrayList<>();
-            for (String k : KEYS) if (isEnabled(pm, alias(ctx, k), k)) on.add(k);
-            if (on.size() == 1) return false;
-            String keep;
-            if (on.isEmpty()) {
-                keep = isKnown(pref) ? pref : DEFAULT_KEY;
-            } else if (pref != null && on.contains(pref)) {
-                keep = pref;
-            } else {
-                keep = DEFAULT_KEY;
-                for (String k : on) {
-                    if (!DEFAULT_KEY.equals(k)) {
-                        keep = k;
-                        break;
-                    }
-                }
-            }
-            if (!on.contains(keep)) {
-                pm.setComponentEnabledSetting(alias(ctx, keep), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
-            }
-            for (String k : on) {
-                if (!k.equals(keep)) {
-                    pm.setComponentEnabledSetting(alias(ctx, k), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
-                }
-            }
-            Log.w(TAG, "başlatıcıda " + on.size() + " simge vardı; yalnız '" + keep + "' bırakıldı");
+            List<String> on = enabledKeys(ctx, pm);
+            if (!on.isEmpty()) return false;
+            String keep = wanted(ctx, on);
+            set(pm, alias(ctx, keep), true);
+            Log.w(TAG, "başlatıcıda simge yoktu; '" + keep + "' açıldı");
             return true;
         } catch (RuntimeException e) {
             Log.w(TAG, "başlatıcı girişi onarılamadı", e);
@@ -116,33 +123,128 @@ public class AppIconPlugin extends Plugin {
     }
 
     /**
-     * Seçilen simgeyi etkinleştirir, diğerlerini kapatır (önce aç, sonra kapat). ensureLauncher ile aynı kilidi
-     * kullanır: ikisi aynı anda çalışıp iki simgeyi birden açık bırakmasın. true: bir şey değişti.
+     * Yalnız uygulama ekranda değilken: başlatıcıda yalnız istenen simge kalsın (önce aç, sonra diğerlerini kapat;
+     * böylece hiçbir an simgesiz kalınmaz). true: bir şey değişti. Hata fırlatmaz.
      */
-    static synchronized boolean switchTo(Context ctx, String key) {
-        PackageManager pm = ctx.getPackageManager();
-        // Önce kaydet: değişiklik yarıda kalırsa onarım istenen simgeyi geri getirir.
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(PREF_KEY, key).apply();
-        boolean changed = false;
-        ComponentName target = alias(ctx, key);
-        if (!isEnabled(pm, target, key)) {
-            pm.setComponentEnabledSetting(target, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
-            changed = true;
-        }
-        for (String k : KEYS) {
-            if (k.equals(key)) continue;
-            ComponentName other = alias(ctx, k);
-            if (isEnabled(pm, other, k)) {
-                pm.setComponentEnabledSetting(other, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
-                changed = true;
+    static synchronized boolean settle(Context ctx) {
+        try {
+            PackageManager pm = ctx.getPackageManager();
+            List<String> on = enabledKeys(ctx, pm);
+            String keep = wanted(ctx, on);
+            if (on.size() == 1 && on.get(0).equals(keep)) return false;
+            ComponentName target = alias(ctx, keep);
+            if (!on.contains(keep)) set(pm, target, true);
+            for (String k : on) {
+                if (!k.equals(keep)) set(pm, alias(ctx, k), false);
             }
+            // Son denetim: istenen hâlâ kapalı görünüyorsa (sistem bir adımı uygulamadıysa) yeniden aç.
+            if (!isEnabled(pm, target, keep)) set(pm, target, true);
+            Log.i(TAG, "simge '" + keep + "' oldu (önce: " + on + ")");
+            return true;
+        } catch (RuntimeException e) {
+            Log.w(TAG, "simge değiştirilemedi", e);
+            ensureLauncher(ctx);
+            return false;
         }
-        // Son denetim: seçilen hâlâ kapalı görünüyorsa (sistem bir adımı uygulamadıysa) yeniden aç.
-        if (!isEnabled(pm, target, key)) {
-            pm.setComponentEnabledSetting(target, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
-            changed = true;
+    }
+
+    /** Başlatıcı istenen simgeyi mi gösteriyor (tek ve doğru takma ad etkin). */
+    static boolean settled(Context ctx) {
+        List<String> on = enabledKeys(ctx, ctx.getPackageManager());
+        return on.size() == 1 && on.get(0).equals(wanted(ctx, on));
+    }
+
+    /** Ekran açık mı: ekran kapatılınca durdurulan uygulamanın simgesi değiştirilmez (sonraki çıkışa kalır). */
+    static boolean interactive(Context ctx) {
+        try {
+            PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+            return pm == null || pm.isInteractive();
+        } catch (RuntimeException e) {
+            return true;
         }
-        return changed;
+    }
+
+    /** Kullanıcı uygulamadan çıkınca bakılan görev bilgisi. */
+    static final class TaskView {
+        /** Görevin en üstünde hâlâ bu uygulama var (kullanıcı çıktı; uygulama başka bir ekran açmadı). */
+        final boolean userLeft;
+        /** Görev hangi simgeden (takma addan) açıldı; doğrudan açıldıysa (araç, bildirim, Play'deki "Aç") null. */
+        final String rootKey;
+
+        TaskView(boolean userLeft, String rootKey) {
+            this.userLeft = userLeft;
+            this.rootKey = rootKey;
+        }
+    }
+
+    /**
+     * Etkinlik durduğunda: kullanıcı uygulamadan mı çıktı (görevin en üstünde hâlâ bu uygulama), yoksa uygulama
+     * başka bir uygulamanın ekranını mı açtı (dosya seçici, paylaşım)? İkincisinde görev kaldırılırsa o ekran da
+     * kapanırdı; simge değişimi sonraki çıkışa kalır. Bilinemezse çıktı sayılır.
+     */
+    static TaskView taskView(Context ctx, int taskId) {
+        try {
+            ActivityManager am = (ActivityManager) ctx.getSystemService(Context.ACTIVITY_SERVICE);
+            if (am != null) {
+                for (ActivityManager.AppTask t : am.getAppTasks()) {
+                    ActivityManager.RecentTaskInfo info = t.getTaskInfo();
+                    if (info == null) continue;
+                    @SuppressWarnings("deprecation")
+                    int id = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ? info.taskId : info.persistentId;
+                    if (id != taskId) continue;
+                    ComponentName top = info.topActivity;
+                    boolean left = top == null || ctx.getPackageName().equals(top.getPackageName());
+                    return new TaskView(left, keyOf(info.baseIntent));
+                }
+            }
+        } catch (RuntimeException e) {
+            Log.w(TAG, "görev bilgisi okunamadı", e);
+        }
+        return new TaskView(true, null);
+    }
+
+    /** Niyet bir simge takma adını açıyorsa onun anahtarı. */
+    static String keyOf(Intent intent) {
+        ComponentName cn = intent == null ? null : intent.getComponent();
+        if (cn == null) return null;
+        String prefix = MainActivity.class.getPackage().getName() + ".Icon_";
+        String c = cn.getClassName();
+        if (c == null || !c.startsWith(prefix)) return null;
+        String k = c.substring(prefix.length());
+        return isKnown(k) ? k : null;
+    }
+
+    /**
+     * Simge değişimi şu an yapılmalı mı: başlatıcı istenen simgeyi göstermiyor ve ekran açık. Değişimin kendisi
+     * MainActivity.onStop'ta, görev bilgisine (taskView) göre yapılır.
+     */
+    static boolean pendingChange(Context ctx) {
+        try {
+            return !settled(ctx) && interactive(ctx);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** Bu görevin açıldığı simge, değişimde kapanacak mı (o zaman Android görevi kaldırır). */
+    static boolean closesTask(Context ctx, TaskView t) {
+        if (t.rootKey == null) return false;
+        try {
+            return !t.rootKey.equals(wanted(ctx, enabledKeys(ctx, ctx.getPackageManager())));
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    @PluginMethod
+    public void getIcon(PluginCall call) {
+        try {
+            JSObject ret = new JSObject();
+            ret.put("key", activeKey(getContext()));
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("simge okunamadı", e);
+        }
     }
 
     @PluginMethod
@@ -152,17 +254,17 @@ public class AppIconPlugin extends Plugin {
             call.reject("bilinmeyen simge: " + key);
             return;
         }
-        boolean changed;
         try {
-            changed = switchTo(getContext(), key);
+            Context ctx = getContext();
+            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(PREF_KEY, key).apply();
+            // Başlatıcı simgesizse beklemeden aç (açmak ekrandaki uygulamayı etkilemez); değişim arka planda.
+            ensureLauncher(ctx);
+            JSObject ret = new JSObject();
+            ret.put("key", key);
+            ret.put("pending", !settled(ctx));
+            call.resolve(ret);
         } catch (Exception e) {
-            ensureLauncher(getContext());
-            call.reject("simge değiştirilemedi", e);
-            return;
+            call.reject("simge seçilemedi", e);
         }
-        JSObject ret = new JSObject();
-        ret.put("key", key);
-        ret.put("changed", changed);
-        call.resolve(ret);
     }
 }

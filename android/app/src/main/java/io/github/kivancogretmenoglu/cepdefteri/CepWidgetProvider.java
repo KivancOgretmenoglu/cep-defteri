@@ -12,6 +12,7 @@ import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.util.SizeF;
 import android.util.TypedValue;
 import android.view.View;
@@ -75,6 +76,8 @@ public class CepWidgetProvider extends AppWidgetProvider {
     static final int MAX_CHIPS = 3;
     /** Kuyruk okuma-yazmaları (alıcı ana iş parçacığında, eklenti kendi iş parçacığında) bu kilitle sıralanır. */
     static final Object LOCK = new Object();
+
+    private static final String TAG = "CepWidget";
 
     static final int SIZE_SMALL = 0;
     static final int SIZE_WIDE = 1;
@@ -425,7 +428,7 @@ public class CepWidgetProvider extends AppWidgetProvider {
     public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
         State st = load(context, System.currentTimeMillis());
         for (int id : appWidgetIds) {
-            manager.updateAppWidget(id, viewsFor(context, manager, id, st));
+            updateOne(context, manager, id, st);
         }
         scheduleRefresh(context, st.poseEndsAt);
     }
@@ -433,23 +436,51 @@ public class CepWidgetProvider extends AppWidgetProvider {
     @Override
     public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int appWidgetId, Bundle newOptions) {
         State st = load(context, System.currentTimeMillis());
-        manager.updateAppWidget(appWidgetId, viewsFor(context, manager, appWidgetId, st));
+        updateOne(context, manager, appWidgetId, st);
     }
 
+    /**
+     * Bu sınıfın tüm girişleri buradan geçer. Hiçbir hata dışarı kaçmaz: araç uygulamayla aynı süreçte çalışır,
+     * kaçan bir hata uygulamayı da kapatırdı (uygulama ekrandayken aracı yenilerken bile).
+     */
     @Override
     public void onReceive(Context context, Intent intent) {
-        // Simgesi bozulan (başlatıcı girişi kalmayan) uygulama araçla da onarılsın.
+        // Simgesi bozulan (başlatıcı girişi kalmayan) uygulama araçla da onarılsın. Uygulama o an ekranda
+        // olabilir: yalnız eksik simge açılır, hiçbir simge kapatılmaz.
         AppIconPlugin.ensureLauncher(context);
-        String action = intent == null ? null : intent.getAction();
-        if (ACTION_QUICK.equals(action)) {
-            quickAdd(context, intent.getStringExtra(EXTRA_CHIP_ID));
-            return;
+        try {
+            String action = intent == null ? null : intent.getAction();
+            if (ACTION_QUICK.equals(action)) {
+                quickAdd(context, intent.getStringExtra(EXTRA_CHIP_ID));
+                return;
+            }
+            if (ACTION_REFRESH.equals(action)) {
+                refreshAll(context);
+                return;
+            }
+            super.onReceive(context, intent);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "araç yayını işlenemedi", e);
         }
-        if (ACTION_REFRESH.equals(action)) {
-            refreshAll(context);
+    }
+
+    /**
+     * Bir aracı çizer. Başlatıcı boyutlu düzeni (Android 12+ boyut haritası) reddederse tek düzene düşer; o da
+     * olmazsa araç önceki hâliyle kalır. Hata fırlatmaz.
+     */
+    static void updateOne(Context context, AppWidgetManager manager, int id, State st) {
+        try {
+            manager.updateAppWidget(id, viewsFor(context, manager, id, st));
             return;
+        } catch (RuntimeException e) {
+            Log.w(TAG, "araç " + id + " çizilemedi; tek düzen deneniyor", e);
         }
-        super.onReceive(context, intent);
+        try {
+            float[] wh = legacySize(context, manager, id);
+            manager.updateAppWidget(id, build(context, pickSize(wh[0], wh[1]), st, wh[0], wh[1]));
+        } catch (RuntimeException e) {
+            Log.w(TAG, "araç " + id + " çizilemedi", e);
+        }
     }
 
     static SharedPreferences prefs(Context context) {
@@ -463,7 +494,7 @@ public class CepWidgetProvider extends AppWidgetProvider {
         if (ids == null || ids.length == 0) return;
         State st = load(context, System.currentTimeMillis());
         for (int id : ids) {
-            manager.updateAppWidget(id, viewsFor(context, manager, id, st));
+            updateOne(context, manager, id, st);
         }
         scheduleRefresh(context, st.poseEndsAt);
     }

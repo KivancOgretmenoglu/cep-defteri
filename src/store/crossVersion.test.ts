@@ -248,3 +248,61 @@ describe('diğer durumlar', () => {
     expect(mem.getItem(P + 'repair-1.0')).toBe(null);
   });
 });
+
+describe('açılış hiçbir kayıtla çökmez', () => {
+  const wrap = (data: unknown) => JSON.stringify({ app: 'cep-defteri', version: 1, exportedAt: '2026-12-01T10:00:00.000Z', data });
+  const base = () => JSON.parse(JSON.stringify(JSON.parse(ORIGINAL).data)) as Record<string, unknown>;
+  const weird: [string, string][] = [
+    ['boş metin', ''],
+    ['null', 'null'],
+    ['dizi', '[]'],
+    ['başka uygulama', '{"app":"x"}'],
+    ['veri dizi', wrap([])],
+    ['veri null', wrap(null)],
+    ['listeler nesne', wrap({ ...base(), accounts: { a: 1 }, txs: 'x', categories: 5 })],
+    ['ayarlar metin', wrap({ ...base(), settings: 'x' })],
+    ['varlık kalemleri metin', wrap({ ...base(), accounts: [{ id: 'a', name: 'Y', kind: 'investment', openingBalance: 1, openingDate: '2026-01-01', asset: { opening: 'x' } }] })],
+    ['maskot alanları yanlış türde', wrap({ ...base(), settings: { ...(base().settings as object), mascot: { key: 5, name: 3, outfit: null } } })],
+  ];
+
+  it.each(weird)('%s: okuma hata fırlatmaz', (_name, text) => {
+    expect(() => parseStored(text)).not.toThrow();
+  });
+
+  it.each(weird)('%s: uygulama açılır, okunamayan kayıt silinmez', async (_name, text) => {
+    mem.setItem(P + 'real', text);
+    const { store } = await launch();
+    const s = store.getState();
+    expect(s.data.settings).toBeTruthy();
+    // Okunamadıysa ham kayıt ayrı bir kopyada durur (sonraki sürüm kurtarabilsin).
+    if (s.isNew && text !== '') expect(mem.keys().some((k) => k.startsWith(P + 'unreadable-') && mem.getItem(k) === text)).toBe(true);
+  });
+
+  it('maskot alanları türce temizlenir (kıyafet adı metin olmalı)', () => {
+    const p = parseStored(weird[weird.length - 1][1]);
+    expect(p.ok && p.data.settings.mascot).toEqual({ key: 'fistik', name: null, outfit: 'plain' });
+    const strict = parseStored(wrap({ ...base(), settings: { ...(base().settings as object), mascot: { key: 'dora', name: 'Kuyruk', outfit: 'spy', extra: 1 } } }));
+    expect(strict.ok && strict.data.settings.mascot).toEqual({ key: 'dora', name: 'Kuyruk', outfit: 'spy' });
+  });
+
+  it('onarım adımı beklenmedik hata verirse veri olduğu gibi açılır', async () => {
+    fill(dump('v184-pathA1.json'));
+    vi.doMock('../domain/crossVersion', async (importOriginal) => ({
+      ...(await importOriginal<typeof import('../domain/crossVersion')>()),
+      restoreDropped: () => {
+        throw new Error('beklenmedik');
+      },
+    }));
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      const { store } = await launch();
+      const s = store.getState();
+      expect(s.isNew).toBe(false);
+      expect(s.data.txs.some((t) => t.note === 'yemek')).toBe(true);
+      expect(quiet).toHaveBeenCalled();
+    } finally {
+      quiet.mockRestore();
+      vi.doUnmock('../domain/crossVersion');
+    }
+  });
+});

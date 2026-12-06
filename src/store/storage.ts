@@ -9,7 +9,7 @@
  */
 import type { Data } from '../domain/types';
 import { emptyData } from '../domain/defaults';
-import { parseStored, serializeBackup } from '../domain/backup';
+import { parseStored, serializeBackup, type StoredResult } from '../domain/backup';
 import { absentSettingKeys, peekStored, restoreDropped, writtenBefore10, writtenBy10 } from '../domain/crossVersion';
 import type { Key } from '../i18n/core';
 
@@ -201,7 +201,7 @@ export function load(mode: Mode): Loaded {
   const raw = get(key(mode));
   if (raw === null) {
     const fresh = emptyData();
-    return (mode === 'real' && recoverCopy(fresh)) || { data: fresh, warning: null, isNew: true };
+    return (mode === 'real' && attempt(() => recoverCopy(fresh))) || { data: fresh, warning: null, isNew: true };
   }
   const parsed = parseStored(raw);
   if (!parsed.ok) {
@@ -209,6 +209,21 @@ export function load(mode: Mode): Loaded {
     return { data: emptyData(), warning: 'storage.unreadable', isNew: true };
   }
   if (mode !== 'real') return { data: parsed.data, warning: null, isNew: false };
+  // Kurtarma ve onarım adımları yardımcıdır: biri beklenmedik biçimde hata verirse veri olduğu gibi açılır.
+  return attempt(() => afterParse(raw, parsed)) ?? { data: parsed.data, warning: null, isNew: false };
+}
+
+/** Hata verirse null (açılış hiçbir adımda çökmez; hata konsola yazılır). */
+function attempt<T>(fn: () => T): T | null {
+  try {
+    return fn();
+  } catch (e) {
+    console.error(e);
+    return null;
+  }
+}
+
+function afterParse(raw: string, parsed: Extract<StoredResult, { ok: true }>): Loaded {
   if (isBlank(parsed.data)) {
     const rec = recoverCopy(parsed.data);
     if (rec) return rec;

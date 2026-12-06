@@ -32,6 +32,20 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object
 const isStr = (v: unknown): v is string => typeof v === 'string';
 const optStr = (v: unknown) => v === undefined || isStr(v);
 
+/**
+ * Maskot tercihi: arayüz bu alanları doğrudan kullanır (ör. kıyafet adı metin olmalı); türü yanlış alan varsayılana
+ * döner. Bilinmeyen maskot/kıyafet adı kalır: arayüz bunları kendi varsayılanına çevirir.
+ */
+function cleanMascot(m: unknown): Data['settings']['mascot'] {
+  const d = DEFAULT_SETTINGS.mascot;
+  if (!isObj(m)) return { ...d };
+  return {
+    key: typeof m.key === 'string' && m.key ? m.key : d.key,
+    name: typeof m.name === 'string' ? m.name : null,
+    outfit: typeof m.outfit === 'string' && m.outfit ? m.outfit : d.outfit,
+  };
+}
+
 /** Yedek dosyasını ayrıştırır ve tüm alanları/ilişkileri doğrular. Hata metni `lang` dilindedir. */
 export function parseBackup(text: string, lang: Lang = 'tr'): Result {
   const t = translator(lang);
@@ -121,7 +135,7 @@ export function parseBackup(text: string, lang: Lang = 'tr'): Result {
   const settings = {
     ...DEFAULT_SETTINGS,
     ...rest,
-    mascot: { ...DEFAULT_SETTINGS.mascot, ...(isObj(s.mascot) ? s.mascot : {}) },
+    mascot: cleanMascot(s.mascot),
     // Gizli maskotlar: yalnız bilinen anahtarlar taşınır (alan yoksa eklenmez)
     ...(s.unlockedMascots !== undefined ? { unlockedMascots: unlockedOf(s.unlockedMascots) } : {}),
     // Eski sürümden: Clawd espri ayarı
@@ -143,7 +157,13 @@ export type StoredResult = { ok: true; data: Data; issue: string | null; dropped
  * JSON değilse ya da bu uygulamanın verisi değilse reddedilir.
  */
 export function parseStored(text: string, lang: Lang = 'tr'): StoredResult {
-  const strict = parseBackup(text, lang);
+  let strict: Result;
+  try {
+    strict = parseBackup(text, lang);
+  } catch (e) {
+    // Beklenmedik biçim doğrulamayı da düşürdüyse: okunamadı say, kurtarma aşağıda denenir. Açılış asla çökmez.
+    strict = { ok: false, error: translator(lang)('bk.corrupt', { detail: String(e) }) };
+  }
   if (strict.ok) return { ok: true, data: strict.data, issue: null, dropped: 0 };
   try {
     const r = salvage(text);
@@ -272,7 +292,7 @@ function salvage(text: string): { data: Data; dropped: number } | null {
   const settings = {
     ...DEFAULT_SETTINGS,
     ...rest,
-    mascot: { ...DEFAULT_SETTINGS.mascot, ...(isObj(s.mascot) ? s.mascot : {}) },
+    mascot: cleanMascot(s.mascot),
     ...(s.unlockedMascots !== undefined ? { unlockedMascots: unlockedOf(s.unlockedMascots) } : {}),
     quips: typeof s.quips === 'boolean' ? s.quips : typeof s.clawdQuips === 'boolean' ? s.clawdQuips : DEFAULT_SETTINGS.quips,
   };
