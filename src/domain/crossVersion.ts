@@ -13,7 +13,7 @@
  * hiçbir şeye dokunulmaz.
  */
 import type { Account, Data } from './types';
-import { isStockUnit, type AssetLot } from './assets';
+import { isStockUnit, valueOf, type AssetLot } from './assets';
 
 /** 1.0.181–184'ün ayarlara her kayıtta eklediği alanlar (bu hatta yoklar). */
 export const V10_SETTING_KEYS = ['periodStartDay', 'weeklyView', 'simpleHome', 'lifeStage', 'nightPause', 'waitlist'] as const;
@@ -105,4 +105,15 @@ export function restoreDropped(current: Data, original: Data, absent: readonly s
 
   if (lots === 0 && restoredKeys.length === 0) return { data: current, lots: 0, settings: [] };
   return { data: { ...current, accounts, settings: settings as unknown as Data['settings'] }, lots, settings: restoredKeys };
+}
+
+/**
+ * Açılış kalemi eksik görünen varlık hesapları: 1.1'de hesabın açılış tutarı kalemlerinin toplamıdır; 1.0.184 hisse/fon
+ * kalemlerini atıp tutarı bıraktı. Asıl kayıt hiçbir yerde bulunamazsa kullanıcıya bu hesaplara bakması söylenir.
+ */
+export function accountsMissingLots(d: Data): string[] {
+  return d.accounts
+    .filter((a) => a.kind === 'investment' && a.asset && !a.archived)
+    .filter((a) => a.openingBalance - a.asset!.opening.reduce((s, l) => s + valueOf(l.qty, l.price), 0) > 100)
+    .map((a) => a.name);
 }

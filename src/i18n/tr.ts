@@ -94,6 +94,7 @@ export const tr = {
   'storage.repaired': "Önceki sürümün okuyamadığı fon ve hisse açılış miktarların geri getirildi. Bu arada girdiğin kayıtlar da yerinde.",
   'storage.recovered': "Kayıtlı verindeki bazı kayıtlar bu sürümde gösterilemiyor. Silinmediler; cihazda ayrı bir kopyada duruyorlar.",
   'storage.restored': "Önceki sürümün okuyamadığı verin geri getirildi.",
+  'storage.repairMissing': "Önceki sürüm bazı fon/hisse açılış miktarlarını okuyamamıştı ve eski kopyası bulunamadı. Yatırım hesabındaki açılış miktarlarını kontrol edip eksik olanları yeniden girebilirsin.",
   'store.unexpected': "Beklenmeyen bir hata oluştu; kayıt yapılmadı.",
   'store.undone': "Geri alındı",
   'nav.home': "Özet",

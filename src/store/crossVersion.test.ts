@@ -11,7 +11,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseBackup, parseStored, serializeBackup } from '../domain/backup';
-import { peekStored, restoreDropped, writtenBefore10, writtenBy10 } from '../domain/crossVersion';
+import { accountsMissingLots, peekStored, restoreDropped, writtenBefore10, writtenBy10 } from '../domain/crossVersion';
 import type { Data } from '../domain/types';
 
 class MemoryStorage {
@@ -162,6 +162,10 @@ describe('A yolu, ikinci açılış: asıl kayıt yalnız otomatik yedekte', () 
     await repair.finishCrossRepair();
     expect(store.getState().data.txs.length).toBe(orig.txs.length + 2);
     expect(JSON.parse(mem.getItem(P + 'repair-1.0')!)).toMatchObject({ state: 'done', source: 'none' });
+    // Hangi hesapta eksik olduğu açılış tutarından anlaşılır; kullanıcıya bakması söylenir.
+    expect(accountsMissingLots(store.getState().data)).toEqual(['Yatırım']);
+    expect(store.getState().warning).toBe('storage.repairMissing');
+    expect(accountsMissingLots(orig)).toEqual([]);
   });
 
   it('eski Android\'de dosya izni yoksa "bulunamadı" denmez, sonra yeniden denenir', async () => {

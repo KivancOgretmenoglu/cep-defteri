@@ -5,7 +5,7 @@
  * şimdiki veriye geri konur; sonradan girilen kayıtlar olduğu gibi kalır. Bir kez yapılır.
  */
 import type { Data } from '../domain/types';
-import { absentSettingKeys, restoreDropped } from '../domain/crossVersion';
+import { absentSettingKeys, accountsMissingLots, restoreDropped } from '../domain/crossVersion';
 import { listAutoBackups, storagePermissionGranted } from '../native/autoBackup';
 import * as storage from './storage';
 import { getState, replaceData, showWarning } from './store';
@@ -36,6 +36,8 @@ async function run(): Promise<void> {
   }
   if (!best) {
     storage.setCrossRepair({ ...st, state: 'done', source: 'none', at: Date.now() });
+    // Geri konacak kopya yok: açılış tutarı kalemlerini tutmayan hesap varsa kullanıcı bakıp eksiği girsin.
+    if (accountsMissingLots(getState().data).length > 0) showWarning('storage.repairMissing');
     return;
   }
   // Bu arada örnek veriye geçilmişse gerçek veri şimdi değiştirilmez; sonraki açılışta yeniden denenir.

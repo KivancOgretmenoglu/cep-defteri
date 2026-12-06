@@ -91,6 +91,7 @@ export const en: Dict = {
   'storage.repaired': "The fund and stock opening amounts the previous version couldn't read have been restored. Entries you added meanwhile are kept.",
   'storage.recovered': "Some entries in your saved data can't be shown in this version. They weren't deleted; a separate copy is kept on this device.",
   'storage.restored': "Your data that the previous version couldn't read has been restored.",
+  'storage.repairMissing': "The previous version couldn't read some fund/stock opening amounts and no earlier copy was found. Check the opening amounts in your investment account and re-enter any that are missing.",
   'store.unexpected': "Something unexpected went wrong; nothing was saved.",
   'store.undone': "Undone",
   'nav.home': "Home",
