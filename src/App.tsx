@@ -11,7 +11,7 @@ import { LockGate } from './lock/LockGate';
 import { useNativeSync } from './native/useNativeSync';
 import { useMascotTheme } from './mascot/theme';
 import { characterOf } from './mascot/characters';
-import { setAppIcon } from './native/appIcon';
+import { followIcon, setAppIcon } from './native/appIcon';
 import { usePriceRefreshOnOpen } from './store/prices';
 import { TxSheet, RefundSheet, ConfirmSheet } from './sheets/TxSheet';
 import { useT } from './i18n';
@@ -77,13 +77,19 @@ function useTheme() {
   }, [theme]);
 }
 
-/** Android: "simge maskotu izlesin" açıksa maskot değişince uygulama simgesi de değişir. */
+/**
+ * Android: "simge maskotu izlesin" açıksa maskot değişince uygulama simgesi de değişir. Açılışta seçim sessizce
+ * yeniden bildirilir; kullanıcı maskotu değiştirince değişimin çıkışa kaldığı kısa bir bildirimle söylenir.
+ */
 function useAppIconSync() {
   const key = useStore((s) => characterOf(s.data.settings.mascot?.key).key);
   const follows = useStore((s) => s.data.settings.appIconFollows === true);
   const mode = useStore((s) => s.mode);
+  const prevKey = useRef<string | null>(null);
   useEffect(() => {
-    if (follows && mode === 'real') void setAppIcon(key);
+    const keyChanged = prevKey.current !== null && prevKey.current !== key;
+    prevKey.current = key;
+    if (follows && mode === 'real') void (keyChanged ? followIcon(key) : setAppIcon(key));
   }, [key, follows, mode]);
 }
 

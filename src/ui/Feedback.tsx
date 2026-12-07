@@ -1,5 +1,6 @@
 /** Ayarlar > Geri bildirim: e-postayla öneri/hata bildirimi ve uygulamayı arkadaşa önerme. */
-import { MessageSquareText, Share2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { MessageSquareText, RefreshCw, Share2 } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { useT } from '../i18n';
 import { t as tNow } from '../i18n';
@@ -8,6 +9,7 @@ import { getState, showToast } from '../store/store';
 import { characterOf } from '../mascot/characters';
 import { FEEDBACK_EMAIL, PLAY_STORE_URL, feedbackMailto } from '../domain/feedback';
 import { SectionHead } from './kit';
+import { checkForUpdateNow } from '../native/playStore';
 import './polish.css';
 
 async function appVersion(): Promise<{ version: string; build?: string }> {
@@ -86,7 +88,41 @@ export function FeedbackSettings() {
         <button type="button" className="link" onClick={() => void shareApp()}>
           <Share2 size={16} /> {t('fb.share')}
         </button>
+        {isNative() && <UpdateCheck />}
       </div>
     </section>
+  );
+}
+
+/** Android: sürüm ve "Güncellemeleri denetle" (Play'e hemen sorar; yeni sürüm yoksa Play Store'u açmayı önerir). */
+function UpdateCheck() {
+  const t = useT();
+  const [version, setVersion] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void appVersion().then((v) => live && setVersion(v.version));
+    return () => {
+      live = false;
+    };
+  }, []);
+  const run = async () => {
+    setBusy(true);
+    try {
+      await checkForUpdateNow();
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => void run()}>
+        <RefreshCw size={16} aria-hidden /> {busy ? t('upd.checking') : t('upd.check')}
+      </button>
+      <p className="note-line">
+        {version ? `${t('upd.version', { v: version })} · ` : ''}
+        {t('upd.hint')}
+      </p>
+    </>
   );
 }

@@ -171,7 +171,7 @@
                 android:resource="@xml/cep_widget_info" />
         </receiver>
 
-        <!-- Simge onarımı: güncelleme ve yeniden başlatma sonrasında hiç başlatıcı girişi kalmadıysa geri açar (IconRepairReceiver.java). -->
+        <!-- Simge onarımı: güncelleme ve yeniden başlatma sonrasında başlatıcıda yalnız seçilen simge kalır (IconRepairReceiver.java). -->
         <receiver
             android:name=".IconRepairReceiver"
             android:exported="false">
@@ -180,6 +180,12 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+
+        <!-- Simge değişiminin yedeği: uygulamadan çıktıktan birkaç saniye sonra, süreç dondurulmuş olsa bile (IconJobService.java). -->
+        <service
+            android:name=".IconJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!-- Hızlı ayarlar kutucuğu: "Cep Defteri: + Kayıt" → yeni kayıt sayfası (AddTileService.java). -->
         <service

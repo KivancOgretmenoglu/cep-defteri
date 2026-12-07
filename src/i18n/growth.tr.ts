@@ -17,4 +17,13 @@ export const growthTr = {
 
   'upd.toastReady': "Yeni sürüm indirildi",
   'upd.restart': "Yeniden başlat",
+  'upd.available': "Yeni sürüm var",
+  'upd.update': "Güncelle",
+  'upd.check': "Güncellemeleri denetle",
+  'upd.version': "Sürüm {v}",
+  'upd.checking': "Denetleniyor…",
+  'upd.none': "Uygulama güncel. Yeni sürüm Play'e çıktıysa telefona ulaşması birkaç saat sürebilir.",
+  'upd.unavailable': "Google Play'e sorulamadı. Uygulama Play'den yüklenmediyse güncelleme Play Store'dan yapılır.",
+  'upd.openStore': "Play Store'u aç",
+  'upd.hint': "Uygulamaya her girişte yeni sürüm aranır; varsa güncelleme penceresi açılır.",
 } as const;

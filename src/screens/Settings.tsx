@@ -16,7 +16,7 @@ import { go, openSheet } from '../ui/nav';
 import { useData } from '../ui/hooks';
 import { CatIcon, ACCOUNT_ICONS } from '../ui/icons';
 import { SecuritySettings, NotificationSettings, AutoBackupSettings, WidgetSettings } from '../native/NativeSettings';
-import { appIconSupported, setAppIcon } from '../native/appIcon';
+import { appIconSupported, followIcon } from '../native/appIcon';
 import { MascotSettings } from '../mascot/MascotSettings';
 import { SecretCode } from '../mascot/SecretCode';
 import { startGuide } from '../guide/state';
@@ -212,7 +212,7 @@ function IconFollowRow() {
         onChange={(e) => {
           const v = e.target.checked;
           commit((d) => A.updateSettings(d, { appIconFollows: v }));
-          void setAppIcon(v ? key : 'fistik');
+          void followIcon(v ? key : 'fistik');
         }}
       />
       <span>{t('icon.setting')}<small>{t('icon.hint')}</small></span>

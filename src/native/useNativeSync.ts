@@ -4,7 +4,7 @@
  * App içinde bir kez çağrılır.
  */
 import { useEffect, useRef } from 'react';
-import { getState, refreshToday, showToast, useStore } from '../store/store';
+import { getState, refreshToday, useStore } from '../store/store';
 import { getDevice, useDevice } from '../store/device';
 import { go, openSheet } from '../ui/nav';
 import { isNative } from '../platform';
@@ -17,11 +17,7 @@ import { runAutoBackup } from './autoBackup';
 import { initShortcuts } from './shortcuts';
 import { backedUpToday } from './backupPlan';
 import type { NotifExtra } from './schedule';
-import { checkForUpdate, completeUpdate } from './playStore';
-import { t } from '../i18n';
-
-/** Esnek güncelleme indirildi: "Yeniden başlat" düğmeli uzun süreli bildirim. */
-const updateReady = () => showToast(t('upd.toastReady'), { ms: 60_000, action: { label: t('upd.restart'), run: () => void completeUpdate() } });
+import { checkForUpdate, noteAway, returnDue } from './playStore';
 
 export const DEEP_LINK_SCHEME = 'io.github.kivancogretmenoglu.cepdefteri';
 
@@ -93,18 +89,26 @@ function setupOnce() {
         App.addListener('appUrlOpen', ({ url }) => handleDeepLink(url));
         App.addListener('appStateChange', ({ isActive }) => {
           if (isActive) {
-            void checkForUpdate(updateReady);
+            // Uygulamaya her dönüşte (kısa ayrılışlar hariç) Play'de yeni sürüm var mı: varsa "Güncelle" penceresi.
+            if (returnDue()) void checkForUpdate();
             refreshToday();
             void ingestWidgetQueue();
             syncNow({ backupIfStale: true });
           } else {
+            noteAway();
             // Arka plana geçerken: bekleyen (gecikmeli) araç güncellemesini beklemeden en son veriyi gönder.
             syncWidgetNow();
             flushBackup();
           }
         });
+        // Arka plana geçiş "pause" ile başlar (appStateChange'den birkaç yüz ms önce): araç ve bekleyen yedek hemen
+        // gönderilir. Simge değişimi uygulamanın görevini kapatacaksa (AppIconPlugin) bu işler o andan önce biter.
+        App.addListener('pause', () => {
+          syncWidgetNow();
+          flushBackup();
+        });
         // Play'de yeni sürüm varsa açılışta "Güncelle" penceresi.
-        void checkForUpdate(updateReady, { force: true });
+        void checkForUpdate();
         const launch = await App.getLaunchUrl().catch(() => undefined);
         handleDeepLink(launch?.url);
         // Araçtaki çiplerle uygulama kapalıyken eklenen kayıtlar

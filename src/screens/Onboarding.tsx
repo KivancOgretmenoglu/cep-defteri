@@ -9,7 +9,7 @@ import { LiveMascot, useMascot } from '../mascot/MascotNote';
 import { MascotPicker } from '../mascot/MascotPicker';
 import { requestAutoGuide } from '../guide/state';
 import { characterOf } from '../mascot/characters';
-import { appIconSupported, setAppIcon } from '../native/appIcon';
+import { appIconSupported, followIcon } from '../native/appIcon';
 import { Chip, FormError, MoneyInput } from '../ui/kit';
 import { parseMoney } from '../i18n/format';
 import { getLang, suggestLang } from '../i18n/lang';
@@ -89,7 +89,7 @@ function IconQuestion() {
   const key = useStore((s) => characterOf(s.data.settings.mascot?.key).key);
   const answer = (v: boolean) => {
     commit((d) => A.updateSettings(d, { appIconFollows: v }));
-    void setAppIcon(v ? key : 'fistik');
+    void followIcon(v ? key : 'fistik');
   };
   return (
     <div className="callout">

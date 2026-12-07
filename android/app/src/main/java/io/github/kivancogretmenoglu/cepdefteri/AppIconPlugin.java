@@ -1,5 +1,6 @@
 package io.github.kivancogretmenoglu.cepdefteri;
 
+import android.app.Activity;
 import android.app.ActivityManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -19,22 +20,27 @@ import java.util.List;
 /**
  * Uygulama simgesi seçilen maskotu izler. AndroidManifest.xml'de her maskot için bir
  * activity-alias (".Icon_<anahtar>") vardır; yalnız biri etkin olur ve başlatıcıda o görünür.
- * setIcon({ key }) : seçimi kaydeder; simge uygulama arka plana geçince değişir. Sonuç: { key, pending }.
+ * setIcon({ key }) : seçimi kaydeder; güvenliyse simgeyi hemen değiştirir. Sonuç: { key, pending }
+ *                    (pending: simge kullanıcı uygulamadan çıkınca değişecek).
  * getIcon()        : başlatıcıda etkin olanın anahtarı { key }.
  *
- * Neden arka planda: uygulamanın açıldığı takma ad, uygulama ekrandayken kapatılırsa Android o görevi kaldırır
- * (DONT_KILL_APP olsa da); uygulama kendiliğinden kapanır. Xiaomi/HyperOS gibi bazı başlatıcılar ayrıca ana
- * ekranda işe yaramayan bir kısayol bırakabilir. Bu yüzden ön planda hiçbir takma ad kapatılmaz:
- *  - ensureLauncher (ön planda güvenli): hiçbir takma ad etkin değilse istenen simgeyi açar, başka bir şey yapmaz.
- *    Uygulama açılınca (MainActivity) ve ana ekran aracı bir yayın alınca (CepWidgetProvider) çağrılır.
- *  - settle (yalnız arka planda): istenen simgeyi açar, diğerlerini kapatır. Kullanıcı uygulamadan çıkınca
- *    (MainActivity.onStop), güncelleme ve yeniden başlatma sonrasında (IconRepairReceiver) çağrılır.
+ * Kural: uygulamanın açıldığı takma ad (görevin kökü) uygulama ekrandayken kapatılmaz. Kapatılırsa Android o görevi
+ * kaldırır (DONT_KILL_APP olsa da) ve uygulama kendiliğinden kapanır; Xiaomi/HyperOS gibi bazı başlatıcılar ayrıca
+ * ana ekranda işe yaramayan bir kısayol bırakabilir. Buna göre:
+ *  - Görevin kökü istenen simge ya da hiçbir takma ad değilse (araçtan, bildirimden, Play'deki "Aç"tan açıldıysa)
+ *    değişim hemen yapılır (settleIfSafe: setIcon ve açılış).
+ *  - Değilse kullanıcı uygulamadan çıkınca (MainActivity.onStop → planLeave): görev kapanmayacaksa hemen; kapanacaksa
+ *    çok kısa bir beklemeyle görev kaldırılır ve simge değişir. Bazı telefonlar (Xiaomi/HyperOS) arka plana geçen
+ *    uygulamayı hemen dondurabildiğinden IconJobService aynı işi birkaç saniye sonra yeniden dener (applyAway).
+ *  - Güncelleme ve yeniden başlatma sonrasında IconRepairReceiver (applyAway).
+ *  - ensureLauncher (her an güvenli): hiçbir takma ad etkin değilse istenen simgeyi açar, başka bir şey yapmaz.
  * Hiçbir takma ad etkin değilse Android başlatıcıda yalnız "Uygulama bilgileri"ni açan yapay bir simge gösterir;
  * MainActivity'deki MAIN/INFO girişi sayesinde uygulama yine de Play Store'daki "Aç" düğmesiyle açılabilir.
  *
  * Geçmiş: Aralık 2026'da eski koddan derlenen 1.0.181–184, Hamamcan (karafatma) ve Dora takma adlarını içermiyordu;
  * simgesi bunlardan biri olan kullanıcıda başlatıcıda hiç giriş kalmadı, bu takma adlar geri gelince iki simge birden
- * açık kalabildi.
+ * açık kalabildi. 1.1.187 değişimi çıkıştan bir saniye sonra yapıyordu; HyperOS süreci bu sürede dondurunca simge hiç
+ * değişmedi (1.1.188'de gecikmesiz + iş zamanlayıcısı yedeği).
  */
 @CapacitorPlugin(name = "AppIcon")
 public class AppIconPlugin extends Plugin {
@@ -104,8 +110,8 @@ public class AppIconPlugin extends Plugin {
     }
 
     /**
-     * Ön planda güvenli onarım: başlatıcıda hiç simge yoksa istenen simgeyi açar. Hiçbir takma adı kapatmaz
-     * (fazlalık varsa settle arka planda giderir). true: bir şey değişti. Hata fırlatmaz.
+     * Her an güvenli onarım: başlatıcıda hiç simge yoksa istenen simgeyi açar. Hiçbir takma adı kapatmaz
+     * (fazlalığı settle giderir). true: bir şey değişti. Hata fırlatmaz.
      */
     static synchronized boolean ensureLauncher(Context ctx) {
         try {
@@ -123,8 +129,9 @@ public class AppIconPlugin extends Plugin {
     }
 
     /**
-     * Yalnız uygulama ekranda değilken: başlatıcıda yalnız istenen simge kalsın (önce aç, sonra diğerlerini kapat;
-     * böylece hiçbir an simgesiz kalınmaz). true: bir şey değişti. Hata fırlatmaz.
+     * Başlatıcıda yalnız istenen simge kalsın (önce aç, sonra diğerlerini kapat; böylece hiçbir an simgesiz
+     * kalınmaz). Çağıran, ekrandaki görevin açıldığı simgenin kapanmayacağından emin olmalı (settleIfSafe,
+     * planLeave, applyAway). true: bir şey değişti. Hata fırlatmaz.
      */
     static synchronized boolean settle(Context ctx) {
         try {
@@ -164,43 +171,62 @@ public class AppIconPlugin extends Plugin {
         }
     }
 
-    /** Kullanıcı uygulamadan çıkınca bakılan görev bilgisi. */
+    /** Bir görevin simge açısından durumu. */
     static final class TaskView {
+        /** Görev bulundu ve okundu (bulunamazsa diğer alanlar varsayılandır). */
+        final boolean known;
         /** Görevin en üstünde hâlâ bu uygulama var (kullanıcı çıktı; uygulama başka bir ekran açmadı). */
         final boolean userLeft;
         /** Görev hangi simgeden (takma addan) açıldı; doğrudan açıldıysa (araç, bildirim, Play'deki "Aç") null. */
         final String rootKey;
 
-        TaskView(boolean userLeft, String rootKey) {
+        TaskView(boolean known, boolean userLeft, String rootKey) {
+            this.known = known;
             this.userLeft = userLeft;
             this.rootKey = rootKey;
         }
     }
 
-    /**
-     * Etkinlik durduğunda: kullanıcı uygulamadan mı çıktı (görevin en üstünde hâlâ bu uygulama), yoksa uygulama
-     * başka bir uygulamanın ekranını mı açtı (dosya seçici, paylaşım)? İkincisinde görev kaldırılırsa o ekran da
-     * kapanırdı; simge değişimi sonraki çıkışa kalır. Bilinemezse çıktı sayılır.
-     */
-    static TaskView taskView(Context ctx, int taskId) {
+    static TaskView view(Context ctx, ActivityManager.RecentTaskInfo info) {
+        ComponentName top = info.topActivity;
+        boolean left = top == null || ctx.getPackageName().equals(top.getPackageName());
+        return new TaskView(true, left, keyOf(info.baseIntent));
+    }
+
+    @SuppressWarnings("deprecation")
+    static int idOf(ActivityManager.RecentTaskInfo info) {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ? info.taskId : info.persistentId;
+    }
+
+    /** Uygulamanın görevleri; okunamazsa null. */
+    static List<ActivityManager.AppTask> appTasks(Context ctx) {
         try {
             ActivityManager am = (ActivityManager) ctx.getSystemService(Context.ACTIVITY_SERVICE);
-            if (am != null) {
-                for (ActivityManager.AppTask t : am.getAppTasks()) {
-                    ActivityManager.RecentTaskInfo info = t.getTaskInfo();
-                    if (info == null) continue;
-                    @SuppressWarnings("deprecation")
-                    int id = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ? info.taskId : info.persistentId;
-                    if (id != taskId) continue;
-                    ComponentName top = info.topActivity;
-                    boolean left = top == null || ctx.getPackageName().equals(top.getPackageName());
-                    return new TaskView(left, keyOf(info.baseIntent));
-                }
-            }
+            return am == null ? null : am.getAppTasks();
         } catch (RuntimeException e) {
-            Log.w(TAG, "görev bilgisi okunamadı", e);
+            Log.w(TAG, "görevler okunamadı", e);
+            return null;
         }
-        return new TaskView(true, null);
+    }
+
+    /**
+     * Verilen görevin durumu: kullanıcı uygulamadan mı çıktı (görevin en üstünde hâlâ bu uygulama), yoksa uygulama
+     * başka bir uygulamanın ekranını mı açtı (dosya seçici, paylaşım, Play'in güncelleme penceresi)? İkincisinde
+     * görev kaldırılırsa o ekran da kapanırdı. Bulunamazsa known=false (çıktı sayılır, kökü bilinmez).
+     */
+    static TaskView taskView(Context ctx, int taskId) {
+        List<ActivityManager.AppTask> tasks = appTasks(ctx);
+        if (tasks != null) {
+            try {
+                for (ActivityManager.AppTask t : tasks) {
+                    ActivityManager.RecentTaskInfo info = t.getTaskInfo();
+                    if (info != null && idOf(info) == taskId) return view(ctx, info);
+                }
+            } catch (RuntimeException e) {
+                Log.w(TAG, "görev bilgisi okunamadı", e);
+            }
+        }
+        return new TaskView(false, true, null);
     }
 
     /** Niyet bir simge takma adını açıyorsa onun anahtarı. */
@@ -214,25 +240,108 @@ public class AppIconPlugin extends Plugin {
         return isKnown(k) ? k : null;
     }
 
-    /**
-     * Simge değişimi şu an yapılmalı mı: başlatıcı istenen simgeyi göstermiyor ve ekran açık. Değişimin kendisi
-     * MainActivity.onStop'ta, görev bilgisine (taskView) göre yapılır.
-     */
-    static boolean pendingChange(Context ctx) {
-        try {
-            return !settled(ctx) && interactive(ctx);
-        } catch (RuntimeException e) {
-            return false;
-        }
-    }
-
     /** Bu görevin açıldığı simge, değişimde kapanacak mı (o zaman Android görevi kaldırır). */
     static boolean closesTask(Context ctx, TaskView t) {
         if (t.rootKey == null) return false;
         try {
             return !t.rootKey.equals(wanted(ctx, enabledKeys(ctx, ctx.getPackageManager())));
         } catch (RuntimeException e) {
+            return true;
+        }
+    }
+
+    /**
+     * Ekrandayken de güvenli değişim: görevin açıldığı simge kapanmayacaksa (kök istenen simge ya da hiçbir takma ad
+     * değil) simgeyi şimdi değiştirir. Görev okunamazsa dokunmaz. true: başlatıcı şimdi istenen simgeyi gösteriyor.
+     */
+    static synchronized boolean settleIfSafe(Context ctx, int taskId) {
+        try {
+            if (settled(ctx)) return true;
+            TaskView t = taskView(ctx, taskId);
+            if (!t.known || closesTask(ctx, t)) return false;
+            settle(ctx);
+            return settled(ctx);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "simge denetlenemedi", e);
             return false;
+        }
+    }
+
+    /** Kullanıcı uygulamadan çıkınca (MainActivity.onStop) yapılacak iş. */
+    static final int LEAVE_NOTHING = 0;
+    /** Görev etkilenmez: simge hemen değişir. */
+    static final int LEAVE_SETTLE = 1;
+    /** Görev simgeyle birlikte kapanacak: önce görev kaldırılır, sonra simge değişir. */
+    static final int LEAVE_CLOSE = 2;
+    /** Şimdi olmaz (ekran kapatıldı ya da uygulamanın açtığı başka bir ekran açık): sonraki çıkışa kalır. */
+    static final int LEAVE_LATER = 3;
+
+    static int planLeave(Context ctx, int taskId) {
+        try {
+            if (settled(ctx)) return LEAVE_NOTHING;
+            TaskView t = taskView(ctx, taskId);
+            // Görev okunamadı: kökü bilinmez; ekran açıksa çıkılmış sayılır ve simge değişir (görevi Android kaldırır).
+            if (!t.known) return interactive(ctx) ? LEAVE_SETTLE : LEAVE_LATER;
+            if (!closesTask(ctx, t)) return LEAVE_SETTLE;
+            if (!t.userLeft || !interactive(ctx)) return LEAVE_LATER;
+            return LEAVE_CLOSE;
+        } catch (RuntimeException e) {
+            Log.w(TAG, "çıkış denetlenemedi", e);
+            return LEAVE_NOTHING;
+        }
+    }
+
+    /**
+     * Uygulama ekranda mı (ya da ekrana geliyor mu): sistemin bu süreç için bildirdiği önem düzeyi "görünür" ya da
+     * üstü. Donmuş süreç kullanıcı dönerken uyandığında MainActivity.onStart'tan önce çalışan işler bunu görür.
+     * Bilinemezse null.
+     */
+    static Boolean appVisible() {
+        try {
+            ActivityManager.RunningAppProcessInfo i = new ActivityManager.RunningAppProcessInfo();
+            ActivityManager.getMyMemoryState(i);
+            return i.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE;
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Uygulama ekranda değilken (IconJobService, IconRepairReceiver): istenen simgeye geçer; kapanacak simgeden
+     * açılmış görevleri önce kaldırır (yoksa "son uygulamalar"da dokununca açılmayan bir kart kalabilir). Uygulama
+     * ekrandaysa, bilinemiyorsa ya da görevin üstünde uygulamanın açtığı başka bir ekran varsa (dosya seçici) yalnız
+     * güvenli kısmı yapar. true: bir şey değişti. Hata fırlatmaz.
+     */
+    static synchronized boolean applyAway(Context ctx) {
+        try {
+            if (settled(ctx)) return false;
+            Boolean visible = appVisible();
+            boolean away = !MainActivity.onScreen && Boolean.FALSE.equals(visible);
+            List<ActivityManager.AppTask> tasks = appTasks(ctx);
+            if (tasks == null) {
+                if (away) return settle(ctx);
+                return ensureLauncher(ctx);
+            }
+            List<ActivityManager.AppTask> close = new ArrayList<>();
+            for (ActivityManager.AppTask t : tasks) {
+                ActivityManager.RecentTaskInfo info = t.getTaskInfo();
+                if (info == null) continue;
+                TaskView v = view(ctx, info);
+                if (!closesTask(ctx, v)) continue;
+                if (!away || !v.userLeft) return ensureLauncher(ctx);
+                close.add(t);
+            }
+            for (ActivityManager.AppTask t : close) {
+                try {
+                    t.finishAndRemoveTask();
+                } catch (RuntimeException e) {
+                    Log.w(TAG, "görev kaldırılamadı", e);
+                }
+            }
+            return settle(ctx);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "simge değiştirilemedi", e);
+            return ensureLauncher(ctx);
         }
     }
 
@@ -257,11 +366,14 @@ public class AppIconPlugin extends Plugin {
         try {
             Context ctx = getContext();
             ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(PREF_KEY, key).apply();
-            // Başlatıcı simgesizse beklemeden aç (açmak ekrandaki uygulamayı etkilemez); değişim arka planda.
+            // Başlatıcı simgesizse beklemeden aç (açmak ekrandaki uygulamayı etkilemez).
             ensureLauncher(ctx);
+            // Görev bu simgeye bağlı değilse (ör. araçtan açıldı) simge hemen değişir; değilse çıkınca.
+            Activity act = getActivity();
+            boolean now = act != null && settleIfSafe(ctx, act.getTaskId());
             JSObject ret = new JSObject();
             ret.put("key", key);
-            ret.put("pending", !settled(ctx));
+            ret.put("pending", !now && !settled(ctx));
             call.resolve(ret);
         } catch (Exception e) {
             call.reject("simge seçilemedi", e);
