@@ -57,7 +57,8 @@ public class MainActivity extends BridgeActivity {
      * fazladan açık kalmış simgeler burada düzeltilir. Ekran döndürmede, ekran kapatılınca ya da uygulamanın açtığı
      * başka bir ekran (dosya seçici, paylaşım, Play'in güncelleme penceresi) sırasında yapılmaz (sonraki çıkışa kalır).
      * Bekleme yok denecek kadar kısadır: Xiaomi/HyperOS arka plana geçen uygulamayı hemen dondurabilir (1.1.187'deki
-     * bir saniyelik bekleme bu yüzden hiç sona ermedi). Donma olursa IconJobService işi birkaç saniye sonra yapar.
+     * bir saniyelik beklemenin Redmi Note 14'te hiç sona ermemesinin en olası nedeni). Donma olursa IconJobService
+     * işi birkaç saniye sonra yapar.
      */
     @Override
     public void onStop() {

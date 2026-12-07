@@ -39,8 +39,9 @@ import java.util.List;
  *
  * Geçmiş: Aralık 2026'da eski koddan derlenen 1.0.181–184, Hamamcan (karafatma) ve Dora takma adlarını içermiyordu;
  * simgesi bunlardan biri olan kullanıcıda başlatıcıda hiç giriş kalmadı, bu takma adlar geri gelince iki simge birden
- * açık kalabildi. 1.1.187 değişimi çıkıştan bir saniye sonra yapıyordu; HyperOS süreci bu sürede dondurunca simge hiç
- * değişmedi (1.1.188'de gecikmesiz + iş zamanlayıcısı yedeği).
+ * açık kalabildi. 1.1.187 değişimi çıkıştan bir saniye sonra yapıyordu ve Redmi Note 14'te (HyperOS) simge hiç
+ * değişmedi; en olası neden sürecin bu sürede dondurulmasıydı (cihazda doğrulanmadı). 1.1.188: çok kısa bekleme +
+ * iş zamanlayıcısı yedeği.
  */
 @CapacitorPlugin(name = "AppIcon")
 public class AppIconPlugin extends Plugin {

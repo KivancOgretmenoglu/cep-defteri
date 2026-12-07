@@ -10,7 +10,7 @@ import android.util.Log;
 
 /**
  * Simge değişiminin yedeği. Kullanıcı uygulamadan çıkınca MainActivity değişimi çok kısa bir beklemeyle yapar; bazı
- * telefonlar (Xiaomi/HyperOS) arka plana geçen uygulamayı hemen dondurduğundan bu bekleme hiç sona ermeyebilir.
+ * telefonlar (Xiaomi/HyperOS) arka plana geçen uygulamayı hemen dondurabildiğinden bu bekleme hiç sona ermeyebilir.
  * Sistemin iş zamanlayıcısı işi birkaç saniye sonra çalıştırır ve bunun için süreci uyandırır (gerekirse başlatır).
  * Uygulama yeniden ekrana gelince iş iptal edilir; yine de çalışırsa AppIconPlugin.applyAway ekrandaki uygulamanın
  * görevine dokunmaz.
