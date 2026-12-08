@@ -9126,5 +9126,231 @@
         "assets/voice/ortak/takip.mp3"
       ]
     ]
+  },
+  "iade-saati": {
+    "title": "İade saati (kavram: internetten alışverişte 14 gün cayma hakkı, satıcının anlaşmalı kargosuyla ücretsiz iade; asıl tuzak \"sonra yaparım\"; iki referans videodan üçlü kanca ve yenilik yanılsaması; çekim dizisi: dev neon montlu Fıstık, takvime dalış, kamera aşağı iner, çapraz VS ekranı, gerçek 3 sn karar anı, anlaşmalı kargo arabası, hızlandırılmış zaman, dolap çığı; kaynak: Mesafeli Sözleşmeler Yönetmeliği md. 9 ve 12; tutarlar örnek; Sahne serisi)",
+    "end": 24.54,
+    "loop": true,
+    "musicGain": 0.45,
+    "noMusicVariant": true,
+    "limiter": true,
+    "musicPlan": [
+      [
+        0,
+        5.72,
+        "pop",
+        {
+          "bpm": 124
+        }
+      ],
+      [
+        5.72,
+        10.84,
+        "thriller",
+        {
+          "bpm": 120
+        }
+      ],
+      [
+        10.84,
+        14.2,
+        "pop",
+        {
+          "bpm": 124
+        }
+      ],
+      [
+        14.2,
+        18.16,
+        "thriller",
+        {
+          "bpm": 132
+        }
+      ],
+      [
+        18.16,
+        24.24,
+        "pop",
+        {
+          "bpm": 124
+        }
+      ],
+      [
+        24.24,
+        24.54,
+        "pop",
+        {
+          "bpm": 124
+        }
+      ]
+    ],
+    "music": {
+      "gaps": [
+        [
+          7.84,
+          10.84
+        ],
+        [
+          16.0,
+          16.45
+        ]
+      ]
+    },
+    "voiceDuck": {
+      "release": 0.25,
+      "music": 0.22
+    },
+    "captionPixel": true,
+    "captionY": 590,
+    "captionMaxWords": 3,
+    "captionUntil": 18.16,
+    "captionCut": [
+      [
+        7.84,
+        10.84
+      ]
+    ],
+    "captionYPlan": [
+      [
+        2.75,
+        5.7,
+        470
+      ]
+    ],
+    "boxes": [
+      [
+        0,
+        2.72,
+        "Bu 1.500 TL<br><b>hâlâ senin</b>",
+        300,
+        {
+          "size": 88,
+          "pulse": true
+        }
+      ],
+      [
+        18.16,
+        21.0,
+        "Dolabında iade<br><b>bekleyen ne var?</b>",
+        300,
+        {
+          "size": 80,
+          "pulse": true
+        }
+      ],
+      [
+        18.26,
+        21.0,
+        "Yoruma yaz",
+        620,
+        {
+          "size": 56,
+          "quiet": true
+        }
+      ],
+      [
+        24.24,
+        24.54,
+        "Bu 1.500 TL<br><b>hâlâ senin</b>",
+        300,
+        {
+          "size": 88,
+          "pulse": true,
+          "quiet": true
+        }
+      ]
+    ],
+    "scenes": [
+      [
+        "iade",
+        0,
+        {
+          "puff": 0.35,
+          "cringe": 1.1,
+          "tik": 1.965,
+          "dive": 2.72,
+          "days": 2.92,
+          "gun": 3.25,
+          "stamp": 3.92,
+          "tilt": 4.5,
+          "pack": 4.78,
+          "label": 5.05,
+          "whip": 5.72,
+          "sen": 5.92,
+          "satici": 6.2,
+          "fee": 6.73,
+          "kim": 7.27,
+          "count": 7.84,
+          "zero": 10.84,
+          "win": 11.02,
+          "van": 11.62,
+          "stop": 12.2,
+          "pick": 12.52,
+          "away": 12.86,
+          "ode": 13.36,
+          "room": 14.2,
+          "tuzak": 14.58,
+          "flop": 14.84,
+          "later": 15.25,
+          "lapse": 15.55,
+          "d15": 16.03,
+          "peel": 16.15,
+          "coat": 16.83,
+          "fly": 17.5,
+          "cta": 18.16,
+          "open": 18.34,
+          "spill": 18.56,
+          "bonk": 18.98,
+          "teeter": 20.2,
+          "follow": 21.06,
+          "tapf": 23.51,
+          "dim": 23.99
+        }
+      ],
+      [
+        "iade",
+        24.24,
+        {
+          "wdur": 0.3
+        }
+      ]
+    ],
+    "voiceTempo": 1.2,
+    "voiceFilter": "brand",
+    "voiceFiles": [
+      [
+        0.1,
+        "assets/voice/iade/i1.mp3",
+        "Kargodan çıkan mont rezalet mi? Saat işliyor."
+      ],
+      [
+        2.85,
+        "assets/voice/iade/i2.mp3",
+        "14 gün içinde, sebep söylemeden iade edebilirsin."
+      ],
+      [
+        5.8,
+        "assets/voice/iade/i3.mp3",
+        "Peki iade kargosunu kim öder?"
+      ],
+      [
+        10.89,
+        "assets/voice/iade/i4.mp3",
+        "Satıcı! Onun kargosuyla gönderirsen, sen ödemezsin."
+      ],
+      [
+        14.25,
+        "assets/voice/iade/i5.mp3",
+        "Asıl tuzak: \"sonra yaparım\". 15. gün mont senin, para gitti."
+      ],
+      [
+        18.16,
+        "assets/voice/iade/i6.mp3"
+      ],
+      [
+        21.06,
+        "assets/voice/ortak/takip.mp3"
+      ]
+    ]
   }
 }

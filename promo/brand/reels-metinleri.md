@@ -945,3 +945,42 @@ Market harcamalarını Cep Defteri'ne yaz; ay sonunda hangi reyonda ne bıraktı
 ```
 
 **Yayın notu:** Kapak karesi 0,0 sn (Ceviz havada, parlayan AİLE BOYU pakete uzanıyor, hız çizgileri, "Aile boyu mu, iki küçük mü?") ya da 5,3 sn (VS ekranı, iki fiyat). İlk yorumu sabitle: "Etiketin en altındaki küçük satır: birim fiyat. Sen en son hangi üründe büyük paketi daha pahalı buldun? (Tutarlar örnek.)" Karar anındaki soru izleyicinin kendi seçimi (A mı, B mi?); çağrılar sonda: kapanış sorusu + "Yoruma yaz", ardından ortak takip satırı ve kartı. Yorumlarda gelen ürünleri bir sonraki reelste kullan ("En çok deterjanda yakaladınız" gibi, gerçek yorumlara dayanarak). Önce deneme reelsi olarak paylaşıp ilk 3 sn geçme oranına bak. Araştırma rakamı tek bir öğrenci çalışmasından (yüksek lisans); videoda "bir araştırmada" diye geçiyor, kaynak açıklamada.
+
+## 39 · iade-saati (kavram: 14 günlük cayma hakkı / "sonra yaparım" tuzağı, Sahne serisi + karar anı, seslendirme: Buğra, döngülü, 24,53 sn)
+
+**Neden bu video:** Kullanıcı isteği (8 Aralık 2026): iki referans videoya ("The Illusion of Novelty": hikâye, "The Triple Hook": kanca) bakarak "insanların harbiden işine yarayacak" bir reels. Konu herkesin yaşadığı bir an: internetten gelen ürün beğenilmedi. Bilgi resmî kaynaklı ve hemen uygulanır: teslimden itibaren 14 gün içinde sebep göstermeden iade, satıcının anlaşmalı kargosuyla ücretsiz. Asıl kayıp iadenin kendisi değil, ertelemek. Seride işlenmemiş bir konu.
+
+**Referans videolardan uygulananlar:**
+- Üçlü kanca (ilk satırda bağlam + izleyiciye yaslanma + ters köşe): "Kargodan çıkan mont rezalet mi?" (bağlam, izleyicinin kendi anı) → "Saat işliyor." (aciliyet). Ekrandaki kutu ters köşeyi yapar: "Bu 1.500 TL hâlâ senin" (para gitti sanıyordun, gitmedi). Kutu 5 kelime, ilk karede hazır. Referanstaki "Yoruma KANCA yaz" türü anahtar kelime çağrısı alınmadı (R5).
+- Yenilik yanılsaması (eski konu yeni hissettirilir): 1 yeni açılış: bilinen "iade edebilirsin" yerine "1.500 TL hâlâ senin", tek sayı; 2 karşıtlık: sanılan risk (iade kargosunu kim öder?) ile asıl risk (sonra yaparım); 3 saat: takvimde 14 gün dolar, "15"te hak biter; 4 kanıt: ekranda yönetmelik ve madde numarası.
+
+**Akış (çekim dizisi):** Kanca: ilk karede neon yeşili şişme montlu Fıstık, boynunda "1.500 TL" etiketi; mont kabarır, Fıstık irkilir (çarpı gözler, ter), saat tıklar, takvimde "GÜN 1", ekranda "Bu 1.500 TL hâlâ senin"; kamera takvime dalar (0–2,72) · dev "İADE SÜRESİ" kartında 14 gün tek tek yeşile döner, "14 GÜN", "SEBEP GEREKMEZ" damgası; kamera aşağı iner, mont kutuya uçar, kutu kapanır, "İADE" etiketi (2,72–5,72) · kamçı geçiş, çapraz VS ekranı: SEN (Fıstık, kutu başının üstünde) / SATICI (Diken tezgâhta), ortada "İADE KARGOSU ? TL" etiketi, "Peki iade kargosunu kim öder?" (5,72–7,84) · gerçek 3 sn karar anı: müzik ve altyazı durur, kalp atışı, "KARAR VER / Sen mi, satıcı mı?", etiket her vuruşta bir yana savrulur (7,84–10,84) · cevap: flaş, etiket satıcıya geçer ("SATICI ÖDER"), anlaşmalı kargo arabası gelir, kutu Fıstık'ın başından kasaya atlar, araba gider, "SEN: 0 TL"; tepede kaynak hapı: "Kaynak: Mesafeli Sözleşmeler Yönetmeliği, md. 9 ve 12 / Satıcının kargosuyla iade ücretsiz" (11,0'dan itibaren, 3,2 sn) (10,84–14,2) · tuzak: oda, "Sonra yaparım..." balonu, Fıstık yatağa atlar; hızlandırılmış zaman (üç gece-gündüz, takvim 2 → 14, kutuya örümcek ağı, kutu solar); "15" kırmızı, Fıstık yataktan fırlar, "İADE" etiketi düşer, mont kutudan fırlayıp üstüne oturur, kanatlı para pencereden uçar (14,2–18,16) · kapanış: dolap açılır, içi iade bekleyen kutularla dolu, kutu çığı, biri Fıstık'ın başına konar; ekranda "Dolabında iade bekleyen ne var?" ve "Yoruma yaz" (18,16–21,06) · takip kartı (Fıstık bol mont koluyla el sallar, "Takip et"e dokunuşta zıplar) · kancaya dönüş.
+
+**Seslendirme satırları** (`assets/voice/iade/i1…i6.mp3`, ortak `assets/voice/ortak/takip.mp3`; ElevenLabs akışı "Cep Defteri · İade saati seslendirme"; hepsi UYGUN; i5'te cümle arası duraklar kısaltıldı, 5,49 → 4,78 sn):
+1. `[energetic]` Kargodan çıkan mont rezalet mi? Saat işliyor. (3,47 dB)
+2. `[excited]` On dört gün içinde, sebep söylemeden iade edebilirsin. (3,73 dB)
+3. `[curious]` Peki iade kargosunu kim öder? (3,48 dB)
+4. `[excited]` Satıcı! Onun kargosuyla gönderirsen, sen ödemezsin. (3,96 dB)
+5. `[dramatic]` Asıl tuzak: sonra yaparım. On beşinci gün mont senin, para gitti. (3,92 dB)
+6. `[curious]` Dolabında, sonra iade ederim dediğin ne var? (2,95 dB, kapanış sorusu, altyazısız) + ortak takip satırı
+
+**Açıklama:**
+```
+İnternetten aldığını iade etmek için 14 günün var ⏳
+Dolabında iade bekleyen ne var? Yoruma yaz 👇
+📌 Kaydet; bir dahaki rezil kargoda lazım olacak.
+
+Kargodan çıkan mont rezalet mi? İnternetten aldığın ürünü teslim aldığın günden itibaren 14 gün içinde, sebep göstermeden iade edebilirsin (cayma hakkı).
+İade kargosunu kim öder? Satıcının belirttiği anlaşmalı kargoyla gönderirsen sen ödemezsin.
+Asıl tuzak "sonra yaparım": 14 gün dolunca yasal hak biter; mont senin, para gitti. Bazı mağazalar kendi politikasıyla daha uzun süre tanıyor ama buna güvenme.
+Ne yapmalı: ürün gelir gelmez dene; olmadıysa 14 gün dolmadan satıcıya bildir (sipariş sayfasından iade talebi ya da e-posta) ve anlaşmalı kargoya ver.
+Bazı ürünlerde cayma hakkı yok: kişiye özel hazırlananlar, çabuk bozulanlar, ambalajı açılmış hijyen ürünleri gibi.
+Kaynak: Mesafeli Sözleşmeler Yönetmeliği (Resmî Gazete, 27.11.2014), md. 9, 12 ve 15. Tutarlar örnek.
+
+İadeyi hep erteleyen arkadaşına gönder.
+İnternet alışverişlerini Cep Defteri'ne yaz; ay sonunda internetten ne kadar aldığını gör. Cep Defteri Android'de ücretsiz 👉 link profilde
+
+#iade #caymahakkı #internetalışverişi #tüketicihakları #öğrencibütçesi #paraipuçları #cepdefteri
+```
+
+**Yayın notu:** Kapak karesi 0,0 sn (neon montlu Fıstık, "1.500 TL" etiketi, saat ve takvim, "Bu 1.500 TL hâlâ senin") ya da 8,0 sn (VS ekranı, "KARAR VER / Sen mi, satıcı mı?"). İlk yorumu sabitle: "İade hakkı teslimden itibaren 14 gün; satıcının anlaşmalı kargosuyla göndermek ücretsiz. Senin dolabında iade bekleyen ne var? (Tutarlar örnek.)" Karar anındaki soru izleyicinin cevaplayabileceği iki seçenek (sen mi, satıcı mı?); çağrılar sonda: kapanış sorusu + "Yoruma yaz", ardından ortak takip satırı ve kartı. Videodaki örnek (giysi) cayma hakkı kapsamında; istisnalar (md. 15) açıklamada. Elektronik ürünlerle ilgili 2022 ve 2025 değişikliklerini anlatan haberler birbirini tutmadığı için elektronikten videoda da açıklamada da söz edilmedi; yorumlarda sorulursa güncel metne (mevzuat.gov.tr) yönlendir. Önce deneme reelsi olarak paylaşıp ilk 3 sn geçme oranına bak.

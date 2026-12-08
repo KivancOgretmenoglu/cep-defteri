@@ -4235,6 +4235,145 @@ def cue_aile(t0, skip=0, o=None):
     takip_sfx(T, o)
 
 
+
+def cue_iade(t0, skip=0, o=None):
+    """İade saati (iade.js'teki çekimlerle aynı takvim): oda tonu ve uzak kuşlar; kanca (montun "pof"u, "rezalet"te
+    ürperme, "Saat"te saat çanı ve kırmızı nabızla tik-taklar); takvime dalış (vınlama); 14 gün tek tek dolar (yükselen
+    tıklar), "14 GÜN" çanı, "SEBEP GEREKMEZ" damgası; kamera iner, mont kutuya uçar, kutu kapanır (karton, bant), "İADE"
+    etiketi ve konfeti; VS (kamçı, tabelalar, etiket asılır, "kim"de soru tınısı); gerçek 3 sn karar (kalp, saniye
+    bip'leri, tık; müzik susar); cevap (zafer tınısı, kargo arabası: motor, fren gıcırtısı, kutu atlar, araba gider; "SEN:
+    0 TL"de yazar kasa); tuzak (esneme, yatağa zıplama, horlama, hızlandırılmış zaman: hızlı tik'ler ve sayfa hışırtısı,
+    "15"te buzzer ve sessizlik, etiket düşer, mont fırlayıp üstüne çöker, kanatlı para: kanat çırpma, hüzünlü trombon);
+    kapanış (dolap gıcırtısı, kutu çığı, kafaya "bonk", tepedeki kutu düşer); takip kartı."""
+    o = o or {}
+    T = at(t0, skip)
+    if 'count' not in o:  # döngü sahnesi: yalnız müzik ve geçiş sesi
+        return
+    g = o.get
+    PF, CR, TK, DV, DY, GN, ST = g('puff'), g('cringe'), g('tik'), g('dive'), g('days'), g('gun'), g('stamp')
+    TL, PK, LB, WH, SN, SA, FE, KM = g('tilt'), g('pack'), g('label'), g('whip'), g('sen'), g('satici'), g('fee'), g('kim')
+    C, Z, WN, VN, SP, PI_, AW, OD = g('count'), g('zero'), g('win'), g('van'), g('stop'), g('pick'), g('away'), g('ode')
+    RM, TZ, FL, LT, LP, D15, PE, CO, FY = g('room'), g('tuzak'), g('flop'), g('later'), g('lapse'), g('d15'), g('peel'), g('coat'), g('fly')
+    CTA, OP, SL, BK, TE, F = g('cta'), g('open'), g('spill'), g('bonk'), g('teeter'), g('follow')
+
+    def thump(v):  # kalp: alt vuruş + üst katman
+        x = np.sin(2 * np.pi * phase(glide(70, 40, 0.18))) * expd(0.18, 16)
+        h = np.sin(2 * np.pi * phase(glide(170, 95, 0.1))) * expd(0.1, 30) * 0.45
+        x[: len(h)] += h
+        return x * v
+
+    def engine(d):  # minibüs motoru: alçak, titreşen uğultu
+        t = tt(d)
+        f = 58 + 10 * np.sin(2 * np.pi * 6 * t)
+        x = wave_(phase(f), 'saw') * 0.35 + lp(noise(d), 260) * 1.4
+        return lp(x, 900) * np.clip(t / 0.08, 0, 1) * np.clip((d - t) / 0.12, 0, 1) * 0.6
+
+    def screech(d):  # fren gıcırtısı
+        t = tt(d)
+        f = 2300 + 260 * np.sin(2 * np.pi * 21 * t)
+        x = np.sin(2 * np.pi * phase(f)) * 0.4 + bp(noise(d), 1800, 4200) * 0.5
+        return x * np.sin(np.pi * t / d) ** 0.6 * 0.5
+
+    def yawn(d=0.55):  # esneme: inen, boğuk "haaah"
+        t = tt(d)
+        x = wave_(phase(glide(260, 140, d)), 'saw') * 0.3 + bp(noise(d), 300, 1400) * 0.5
+        return lp(x, 1500) * np.sin(np.pi * t / d) ** 1.5 * 0.7
+
+    # oda tonu: hafif uğultu, uzak kuş cıvıltıları (kanca ve tuzak odada)
+    n = int((F + 0.3) * SR)
+    put(AMB, lp(rng.uniform(-1, 1, n), 300) * 0.04, T(0))
+    for t_, pn in ((0.9, -0.6), (2.2, 0.5), (14.6, 0.6), (15.3, -0.5)):
+        put(SFX, critter(2600, 2, 0.12), T(t_), 0.25, pan=pn)
+    # 1 · kanca: montun "pof"u, ürperme, "Saat"te çan ve tik-tak (kırmızı nabızla aynı yarım saniyeler)
+    put(SFX, whoosh(0.3, 300, 2000, 0.5), T(0.0), 0.2)
+    put(SFX, lp(noise(0.25), 900) * expd(0.25, 10), T(PF), 0.5)
+    put(SFX, boing(0.3, 0.2), T(PF + 0.02), 0.5)
+    put(SFX, slide_whistle(400, 1300, 0.3), T(CR - 0.02), 0.18)
+    put(SFX, lp(crunch(), 2500), T(CR + 0.02), 0.25)
+    put(SFX, fm_bell(880, 0.9, 0.3), T(TK), pan=0.4)
+    for j in range(3):
+        put(SFX, woodblock(j % 2 == 0), T(TK + 0.06 + j * 0.5), 0.9, pan=0.4)
+    put(SFX, riser(0.3), T(DV - 0.05), 0.25)
+    put(SFX, whoosh(0.32, 2600, 300, 0.6), T(DV + 0.05), 0.3)
+    # 2 · takvim: 14 gün yükselen tıklarla dolar, "14 GÜN" çanı, damga; kamera iner, mont uçar, kutu kapanır, etiket
+    for i in range(14):
+        put(SFX, pluck(72 + i, 0.06, 'square', 0.5, cut=5000, v=0.12), T(DY + i * 0.05), pan=-0.4 + 0.06 * i)
+    put(SFX, ding_ding(), T(GN), 0.3)
+    put(SFX, stamp(), T(ST), 0.8)
+    put(SFX, lp(crunch(), 4000), T(ST + 0.02), 0.2)
+    put(SFX, stereo_move(whoosh(0.28, 1800, 300, 0.6), 0.0, 0.0), T(TL - 0.02), 0.3)
+    put(SFX, stereo_move(whoosh(0.3, 400, 2400, 0.6), 0.4, -0.5), T(PK), 0.35)
+    put(SFX, cardboard(), T(PK + 0.22), 0.6, pan=-0.4)
+    put(SFX, lp(kick(0.6), 300), T(PK + 0.22), 0.35, pan=-0.4)
+    put(SFX, paper_tear(0.22), T(LB - 0.08), 0.25, pan=-0.4)
+    put(SFX, stamp(), T(LB), 0.45, pan=-0.4)
+    put(SFX, popper(), T(LB + 0.02), 0.22, pan=-0.3)
+    # 3 · VS: kamçı, tabelalar, etiket çarpar, "kim"de soru tınısı
+    put(SFX, stereo_move(whoosh(0.28, 400, 3200, 0.7), 0.7, -0.7), T(WH - 0.03), 0.4)
+    put(SFX, slam_hit(1.0), T(SN), 0.35, pan=-0.4)
+    put(SFX, slam_hit(1.15), T(SA), 0.35, pan=0.4)
+    put(SFX, slam_hit(0.9), T(FE), 0.5)
+    put(SFX, lp(crunch(), 5000), T(FE + 0.02), 0.2)
+    put(SFX, bloop(500, 900, 0.12, 0.3), T(KM), 0.6)
+    put(SFX, bloop(700, 1300, 0.14, 0.3), T(KM + 0.13), 0.6)
+    # 4 · gerçek 3 saniye: kalp (iade.js ile aynı takvim), saniye bip'leri, tık, son anda nefes
+    k, t_ = 0, C + 0.05
+    while t_ < Z - 0.1:
+        put(SFX, thump(0.55), T(t_)); put(SFX, thump(0.35), T(t_ + 0.15))
+        t_ += max(0.42, 0.6 - 0.03 * k); k += 1
+    m = int(round(Z - C))
+    for j in range(m):
+        put(SFX, pluck(81 if j < m - 1 else 86, 0.14, 'square', 0.5, cut=4000, v=0.3), T(C + j))
+        put(SFX, tick(j % 2 == 0, 0.22), T(C + j + 0.5), pan=0.2)
+    put(SFX, inhale(0.3), T(Z - 0.32), 0.5)
+    # 5 · cevap: zafer tınısı, Diken irkilir; kargo arabası gelir, frenler, kutu atlar, gider; "SEN: 0 TL"
+    put(SFX, slam_hit(0.9), T(Z), 0.35)
+    for k, f in enumerate((1047, 1319, 1568, 2093)):
+        put(SFX, pling(f, 0.12, 0.45), T(WN + k * 0.06), pan=0.3)
+    put(SFX, slide_whistle(1400, 500, 0.35), T(WN + 0.1), 0.18, pan=0.4)
+    put(SFX, stereo_move(engine(AW + 0.45 - VN), -0.8, 0.8), T(VN), 0.5)
+    put(SFX, screech(0.32), T(SP - 0.12), 0.35, pan=-0.3)
+    put(SFX, lp(kick(0.5), 220), T(SP), 0.3, pan=-0.3)
+    put(SFX, boing(0.3, 0.25), T(PI_), 0.6, pan=-0.3)
+    put(SFX, cardboard(), T(PI_ + 0.3), 0.5, pan=-0.2)
+    put(SFX, stereo_move(whoosh(0.45, 300, 1800, 0.6), -0.3, 0.9), T(AW), 0.35)
+    put(SFX, cash_register(), T(OD), 0.35, pan=-0.3)
+    put(SFX, popper(), T(OD + 0.04), 0.2, pan=-0.3)
+    # 6 · tuzak: kamçı, kutuya yakınlaşmada "daan", esneme, yatağa zıplama, "sonra yaparım" bloop'u, horlama;
+    #     hızlandırılmış zaman (hızlı tik'ler, sayfa hışırtısı); "15"te buzzer; etiket düşer; mont çöker; kanatlı para
+    put(SFX, stereo_move(whoosh(0.28, 400, 3200, 0.7), 0.7, -0.7), T(RM - 0.03), 0.4)
+    st = sting()[int(0.44 * SR):]
+    put(SFX, st[: int(0.5 * SR)] * np.clip((int(0.5 * SR) - np.arange(int(0.5 * SR))) / (0.2 * SR), 0, 1), T(TZ), 0.35)
+    put(SFX, yawn(), T(TZ - 0.05), 0.5)
+    put(SFX, boing(0.4, 0.3), T(FL + 0.3), 0.6, pan=0.4)
+    put(SFX, bloop(420, 900, 0.1, 0.3), T(LT), 0.7, pan=0.2)
+    put(SFX, snore(0.3), T(FL + 0.42), 0.6, pan=0.4)
+    for j in range(9):
+        put(SFX, woodblock(j % 2 == 0), T(LP + j * 0.05), 0.5, pan=-0.1)
+        put(SFX, paper_tear(0.05), T(LP + 0.02 + j * 0.05), 0.12, pan=0.1)
+    put(SFX, buzzer(0.4), T(D15), 0.35)
+    put(SFX, boom(0.5), T(D15), 0.35)
+    put(SFX, boing(0.3, 0.3), T(D15 + 0.14), 0.35, pan=0.3)  # yataktan fırlayış
+    put(SFX, paper_tear(0.3), T(PE), 0.25, pan=-0.5)
+    put(SFX, slide_whistle(1500, 400, 0.45), T(PE + 0.05), 0.12, pan=-0.5)
+    put(SFX, cardboard(), T(CO), 0.6, pan=-0.5)
+    put(SFX, stereo_move(whoosh(0.3, 500, 2200, 0.5), -0.6, 0.3), T(CO + 0.02), 0.35)
+    put(SFX, lp(kick(1.0), 260), T(CO + 0.26), 0.7)
+    put(SFX, lp(noise(0.2), 900) * expd(0.2, 14), T(CO + 0.27), 0.35)
+    put(SFX, stereo_move(flutter(0.6), 0.0, 0.8), T(FY), 0.5)
+    put(SFX, sad_trombone(), T(FY + 0.15), 0.3)
+    # 7 · kapanış: dolap gıcırtısı, kutu çığı, kafaya "bonk", tepedeki kutu düşer
+    put(SFX, stereo_move(whoosh(0.3, 300, 1800, 0.4), -0.2, 0.2), T(CTA - 0.05), 0.25)
+    put(SFX, creak(0.3), T(OP - 0.05), 0.4, pan=0.3)
+    for k in range(7):
+        put(SFX, cardboard(), T(SL + 0.3 + k * 0.07), 0.45, pan=-0.1 + 0.08 * k)
+    put(SFX, lp(kick(0.9), 240), T(SL + 0.42), 0.4)
+    put(SFX, boing(0.35, 0.35), T(BK), 0.7, pan=-0.5)
+    put(SFX, woodblock(False), T(BK), 0.9, pan=-0.5)
+    put(SFX, cardboard(), T(TE + 0.55), 0.45, pan=0.5)
+    put(SFX, lp(kick(0.5), 260), T(TE + 0.55), 0.25, pan=0.5)
+    takip_sfx(T, o)
+
 CUES = {k[4:]: v for k, v in globals().items() if k.startswith('cue_')}
 
 # ═════════ ANA MÜZİK ═════════
