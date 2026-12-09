@@ -46,7 +46,7 @@ export function MascotGrid({ value, onPick, lang, size = 72 }: { value: MascotKe
 }
 
 /** İlk açılış adımı. `iconStep` Android'de simge sorusunu gösterir. */
-export function MascotPicker({ onDone, iconQuestion }: { onDone: () => void; iconQuestion?: React.ReactNode }) {
+export function MascotPicker({ onDone }: { onDone: () => void }) {
   const lang = useStore((s) => s.data.settings.lang ?? 'tr') as Lang;
   const current = useStore((s) => s.data.settings.mascot);
   const ch = characterOf(current?.key);
@@ -75,7 +75,6 @@ export function MascotPicker({ onDone, iconQuestion }: { onDone: () => void; ico
         <span className="field__label">{T.nameLabel[lang]}</span>
         <input className="input" value={name} maxLength={20} placeholder={ch.name[lang]} onChange={(e) => setName(e.target.value)} />
       </label>
-      {iconQuestion}
       <button className="btn btn--primary btn--block btn--lg" onClick={finish}>
         {T.continue[lang]}
       </button>

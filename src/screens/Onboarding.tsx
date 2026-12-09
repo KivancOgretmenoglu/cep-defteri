@@ -8,8 +8,6 @@ import { Mascot } from '../mascot/Mascot';
 import { LiveMascot, useMascot } from '../mascot/MascotNote';
 import { MascotPicker } from '../mascot/MascotPicker';
 import { requestAutoGuide } from '../guide/state';
-import { characterOf } from '../mascot/characters';
-import { appIconSupported, setAppIcon } from '../native/appIcon';
 import { Chip, FormError, MoneyInput } from '../ui/kit';
 import { parseMoney } from '../i18n/format';
 import { getLang, suggestLang } from '../i18n/lang';
@@ -33,7 +31,7 @@ export function Onboarding() {
   if (step === 'mascot') {
     return (
       <div className="onboard">
-        <MascotPicker onDone={() => setStep('balance')} iconQuestion={appIconSupported() ? <IconQuestion /> : undefined} />
+        <MascotPicker onDone={() => setStep('balance')} />
       </div>
     );
   }
@@ -78,27 +76,6 @@ function LangStep({ onNext }: { onNext: () => void }) {
         </div>
         <button className="btn btn--primary btn--block btn--lg" onClick={() => { pick(chosen); onNext(); }}>{t('onb.continue')}</button>
       </section>
-    </div>
-  );
-}
-
-/** 2b) Android: uygulama simgesi seçilen maskotla değişsin mi? Yanıt Ayarlar'dan değiştirilebilir. */
-function IconQuestion() {
-  const t = useT();
-  const follows = useStore((s) => s.data.settings.appIconFollows);
-  const key = useStore((s) => characterOf(s.data.settings.mascot?.key).key);
-  const answer = (v: boolean) => {
-    commit((d) => A.updateSettings(d, { appIconFollows: v }));
-    void setAppIcon(v ? key : 'fistik');
-  };
-  return (
-    <div className="callout">
-      <p><b>{t('icon.q')}</b></p>
-      <p className="small muted">{t('icon.hint')}</p>
-      <div className="chip-row">
-        <Chip on={follows === true} onClick={() => answer(true)}>{follows === true ? '✓ ' : ''}{t('icon.yes')}</Chip>
-        <Chip on={follows === false} onClick={() => answer(false)}>{follows === false ? '✓ ' : ''}{t('icon.no')}</Chip>
-      </div>
     </div>
   );
 }

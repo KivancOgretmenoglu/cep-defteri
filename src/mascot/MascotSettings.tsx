@@ -31,7 +31,7 @@ const T = {
   examStop: { tr: 'Kapat', en: 'Turn off' },
 };
 
-export function MascotSettings({ iconRow, children }: { iconRow?: React.ReactNode; children?: React.ReactNode }) {
+export function MascotSettings({ children }: { children?: React.ReactNode }) {
   const lang = useStore((s) => s.data.settings.lang ?? 'tr') as Lang;
   const m = useStore((s) => s.data.settings.mascot);
   const quips = useStore((s) => s.data.settings.quips);
@@ -62,7 +62,6 @@ export function MascotSettings({ iconRow, children }: { iconRow?: React.ReactNod
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
         />
       </label>
-      {iconRow}
       <fieldset className="block">
         <legend>{T.wardrobe[lang]}</legend>
         <div className="wardrobe" role="radiogroup" aria-label={T.wardrobe[lang]}>

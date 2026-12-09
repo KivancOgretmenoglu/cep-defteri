@@ -19,7 +19,7 @@
             android:launchMode="singleTask"
             android:exported="true">
 
-            <!-- Başlatıcı girişi aşağıdaki activity-alias'larda (seçilen maskota göre simge). -->
+            <!-- Başlatıcı girişi aşağıdaki activity-alias'larda (her zaman .Icon_fistik; bkz. IconReset.java). -->
 
             <!-- Derin bağlantı: io.github.kivancogretmenoglu.cepdefteri://add[?type=expense|income] → ekleme sayfası (araç düğmeleri, hızlı ayarlar kutucuğu). -->
             <intent-filter>
@@ -32,8 +32,9 @@
         </activity>
 
         <!--
-            Uygulama simgesi = seçilen maskot (AppIconPlugin.java). Her maskot için bir takma ad; aynı anda yalnız biri
-            etkindir. Varsayılan: Fıstık. Adlar AppIconPlugin.KEYS ile aynı olmalı (".Icon_<anahtar>").
+            Başlatıcı girişleri. Simge artık maskotu izlemiyor: yalnız .Icon_fistik açık (IconReset.java). Diğer takma adlar
+            silinmedi; eski sürümde açılmış olabilirler ve ana ekrandaki eski kısayollar onlara işaret edebilir.
+            Adlar IconReset.KEYS ile aynı olmalı (".Icon_<anahtar>").
         -->
         <activity-alias
             android:name=".Icon_fistik"
@@ -120,6 +121,15 @@
         </activity-alias>
 
         <!-- Ana ekran aracı: kullanılabilir para, boyuta göre düzen; çiplerden gelen yayınlar (WIDGET_QUICK/WIDGET_REFRESH) açık niyetle gelir. -->
+        <!-- Güncelleme kurulunca simgeyi varsayılana sabitler (IconResetReceiver.java). -->
+        <receiver
+            android:name=".IconResetReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <receiver
             android:name=".CepWidgetProvider"
             android:exported="false"

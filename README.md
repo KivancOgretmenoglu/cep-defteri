@@ -18,7 +18,7 @@ npm run preview    # derlenmiş sürümü yerelde aç
 
 ## Maskotlar ve dil
 
-İlk açılışta sırayla **dil** (Türkçe / English), **maskot** (ve Android'de uygulama simgesinin maskotla değişip değişmeyeceği) ve başlangıç bakiyeleri sorulur. Hepsi sonra Ayarlar'dan değiştirilebilir.
+İlk açılışta sırayla **dil** (Türkçe / English), **maskot** ve başlangıç bakiyeleri sorulur. Hepsi sonra Ayarlar'dan değiştirilebilir.
 
 | Maskot | Tür | Kişiliği |
 |---|---|---|

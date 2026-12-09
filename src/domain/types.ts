@@ -155,7 +155,7 @@ export interface Settings {
   mascot: MascotPrefs;
   /** Arayüz dili */
   lang: Lang;
-  /** Android simgesi seçili maskotu izlesin mi; null = henüz sorulmadı */
+  /** Eski sürümlerde Android simgesi maskotu izliyordu; artık kullanılmıyor (simge hep Fıstık). Eski yedekler için duruyor. */
   appIconFollows: boolean | null;
   /** Sınav haftası modu bitiş günü (dahil); null = kapalı */
   examUntil: string | null;
