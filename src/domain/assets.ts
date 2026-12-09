@@ -1,5 +1,5 @@
 /**
- * Altın ve döviz tutan yatırım hesapları için birim bilgisi ve miktar/değer hesapları (saf fonksiyonlar).
+ * Altın, döviz ve kripto tutan yatırım hesapları için birim bilgisi ve miktar/değer hesapları (saf fonksiyonlar).
  *
  * Model (çok türlü varlık hesabı):
  *  - Yatırım hesabı TL yerine "altın/döviz" modunda olabilir (Account.asset). Böyle bir hesap aynı anda
@@ -20,8 +20,10 @@ import type { Money } from './money';
 
 export type GoldUnit = 'gram' | 'ceyrek' | 'yarim' | 'tam' | 'cumhuriyet' | 'bilezik22';
 export type FxUnit = 'USD' | 'EUR' | 'GBP';
-export type AssetUnit = GoldUnit | FxUnit;
-export type AssetKind = 'gold' | 'fx';
+/** Yalnız büyük, TL paritesi olan kripto paralar (piyasa değeri sırasıyla); her coin eklenmez. */
+export type CryptoUnit = 'BTC' | 'ETH' | 'USDT' | 'XRP' | 'BNB' | 'SOL';
+export type AssetUnit = GoldUnit | FxUnit | CryptoUnit;
+export type AssetKind = 'gold' | 'fx' | 'crypto';
 
 /** Açılış kalemi: takip başlangıcında elde olan miktar ve o günkü birim fiyat (kuruş). */
 export interface AssetLot {
@@ -38,9 +40,11 @@ export interface AssetAccount {
 
 export const GOLD_UNITS: GoldUnit[] = ['gram', 'ceyrek', 'yarim', 'tam', 'cumhuriyet', 'bilezik22'];
 export const FX_UNITS: FxUnit[] = ['USD', 'EUR', 'GBP'];
-export const ALL_UNITS: AssetUnit[] = [...GOLD_UNITS, ...FX_UNITS];
+export const CRYPTO_UNITS: CryptoUnit[] = ['BTC', 'ETH', 'USDT', 'XRP', 'BNB', 'SOL'];
+export const ALL_UNITS: AssetUnit[] = [...GOLD_UNITS, ...FX_UNITS, ...CRYPTO_UNITS];
 
-export const unitKind = (u: AssetUnit): AssetKind => ((FX_UNITS as string[]).includes(u) ? 'fx' : 'gold');
+export const unitKind = (u: AssetUnit): AssetKind =>
+  (FX_UNITS as string[]).includes(u) ? 'fx' : (CRYPTO_UNITS as string[]).includes(u) ? 'crypto' : 'gold';
 export const isAssetUnit = (v: unknown): v is AssetUnit => typeof v === 'string' && (ALL_UNITS as string[]).includes(v);
 
 export const isQty = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0 && v < 1e9;
@@ -60,12 +64,17 @@ export function isAssetAccount(v: unknown): v is AssetAccount {
   return new Set(o.map((l) => l.unit)).size === o.length;
 }
 
-/** Birimleri sabit sırada dizer (altınlar, sonra dövizler). */
+/** Birimleri sabit sırada dizer (altınlar, dövizler, sonra kriptolar). */
 export const unitOrder = (a: AssetUnit, b: AssetUnit) => ALL_UNITS.indexOf(a) - ALL_UNITS.indexOf(b);
 
-/** Miktarın kaç ondalıkla tutulacağı: gram 0,001; sikke ve döviz 0,01. */
+/**
+ * Miktarın kaç ondalıkla tutulacağı: gram 0,001; sikke ve döviz 0,01; USDT 0,01 (dolar gibi);
+ * diğer kriptolar 0,00000001 (ör. 500 TL'lik BTC alımı 0,0001 BTC civarıdır).
+ */
 export function qtyDecimals(u: AssetUnit): number {
-  return u === 'gram' || u === 'bilezik22' ? 3 : 2;
+  if (u === 'gram' || u === 'bilezik22') return 3;
+  if (unitKind(u) === 'crypto' && u !== 'USDT') return 8;
+  return 2;
 }
 
 /**

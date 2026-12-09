@@ -1,15 +1,17 @@
 /**
- * Altın/döviz fiyatlarının ayrıştırılması (saf; ağ erişimi src/store/prices.ts'te).
+ * Altın/döviz/kripto fiyatlarının ayrıştırılması (saf; ağ erişimi src/store/prices.ts'te).
  *
  * Birincil kaynak: finans.truncgil.com/today.json — Türk altın türleri (gram, çeyrek, yarım, tam,
  * cumhuriyet, 22 ayar bilezik) ve USD/EUR/GBP için TL alış/satış; anahtar gerektirmez.
  * Yedek kaynak: fawazahmed0 currency-api (jsDelivr CDN) — TRY bazlı orta kur; altın, ons (XAU)
  * fiyatından has gram karşılığıyla TAHMİN edilir (işçilik/makas yok, "tahmini" diye gösterilir).
+ * Kripto: Binance'in yalnız piyasa verisi sunan herkese açık ucu (data-api.binance.vision; anahtar
+ * gerekmez), TL paritelerinde en iyi alış (bid) / satış (ask). Yedeği yine currency-api (orta kur).
  *
  * Ayrıştırıcılar savunmacıdır: bilinmeyen/bozuk alanlar atlanır, saçma değerler (≤0, NaN) alınmaz.
  */
 import type { Money } from './money';
-import { FX_UNITS, GOLD_UNITS, PURE_GRAMS, type AssetUnit } from './assets';
+import { ALL_UNITS, CRYPTO_UNITS, FX_UNITS, GOLD_UNITS, PURE_GRAMS, type AssetUnit, type CryptoUnit, type FxUnit, type GoldUnit } from './assets';
 
 export type PriceSource = 'live' | 'estimate' | 'manual';
 
@@ -30,6 +32,18 @@ export const FALLBACK_URLS = [
   'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/try.min.json',
   'https://latest.currency-api.pages.dev/v1/currencies/try.min.json',
 ];
+
+/** Kripto birimlerinin Binance TL paritesi. */
+export const CRYPTO_SYMBOLS: Record<CryptoUnit, string> = {
+  BTC: 'BTCTRY',
+  ETH: 'ETHTRY',
+  USDT: 'USDTTRY',
+  XRP: 'XRPTRY',
+  BNB: 'BNBTRY',
+  SOL: 'SOLTRY',
+};
+/** Tek paritenin en iyi alış/satış fiyatı (yalnız piyasa verisi; hesap/anahtar gerekmez). */
+export const cryptoUrl = (u: CryptoUnit) => `https://data-api.binance.vision/api/v3/ticker/bookTicker?symbol=${CRYPTO_SYMBOLS[u]}`;
 
 /** 1 ons = 31,1035 gram */
 export const TROY_OZ_GRAMS = 31.1034768;
@@ -65,7 +79,7 @@ const toMoney = (n: number | null): Money | null => (n !== null && n > 0 && n < 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** Kaynaktaki olası anahtarlar (eski "today.json" ve v4 biçimi). */
-const TRUNCGIL_KEYS: Record<AssetUnit, string[]> = {
+const TRUNCGIL_KEYS: Record<GoldUnit | FxUnit, string[]> = {
   gram: ['gram-altin', 'GRA', 'gram altın'],
   ceyrek: ['ceyrek-altin', 'CEYREKALTIN'],
   yarim: ['yarim-altin', 'YARIMALTIN'],
@@ -108,14 +122,19 @@ export function parseTruncgil(json: unknown, now: number): PriceBook {
 }
 
 /**
- * currency-api `{ try: { usd: 0.029, eur: …, xau: 0.0000067 } }` (1 TL = x birim) → PriceBook.
- * Döviz orta kurdur (alış = satış). Altın onstan türetilir ve 'estimate' işaretlenir.
+ * currency-api `{ try: { usd: 0.029, eur: …, btc: 0.00000025, xau: 0.0000067 } }` (1 TL = x birim) → PriceBook.
+ * Döviz ve kripto orta kurdur (alış = satış). Altın onstan türetilir ve 'estimate' işaretlenir.
  */
 export function parseCurrencyApi(json: unknown, now: number): PriceBook {
   const book: PriceBook = {};
   if (!isObj(json) || !isObj(json.try)) return book;
   const r = json.try;
   for (const unit of FX_UNITS) {
+    const per = parseNumberLoose(r[unit.toLowerCase()]);
+    const p = per && per > 0 ? toMoney(1 / per) : null;
+    if (p) book[unit] = { buy: p, sell: p, at: now, source: 'live' };
+  }
+  for (const unit of CRYPTO_UNITS) {
     const per = parseNumberLoose(r[unit.toLowerCase()]);
     const p = per && per > 0 ? toMoney(1 / per) : null;
     if (p) book[unit] = { buy: p, sell: p, at: now, source: 'live' };
@@ -127,6 +146,28 @@ export function parseCurrencyApi(json: unknown, now: number): PriceBook {
       const p = toMoney(gram * PURE_GRAMS[unit]);
       if (p) book[unit] = { buy: p, sell: p, at: now, source: 'estimate' };
     }
+  }
+  return book;
+}
+
+/**
+ * Binance bookTicker yanıtları → PriceBook. Tek nesne (`{ symbol, bidPrice, askPrice }`) ya da bunların
+ * dizisi kabul edilir. bid = senden alınan fiyat (alış), ask = sana satılan fiyat (satış).
+ */
+export function parseBinance(json: unknown, now: number): PriceBook {
+  const book: PriceBook = {};
+  const rows = Array.isArray(json) ? json : [json];
+  const num = (v: unknown) => (typeof v === 'string' && /^\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : typeof v === 'number' && Number.isFinite(v) ? v : null);
+  for (const row of rows) {
+    if (!isObj(row)) continue;
+    const unit = CRYPTO_UNITS.find((u) => CRYPTO_SYMBOLS[u] === row.symbol);
+    if (!unit) continue;
+    const bid = toMoney(num(row.bidPrice));
+    const ask = toMoney(num(row.askPrice));
+    if (bid === null || ask === null) continue;
+    const lo = Math.min(bid, ask), hi = Math.max(bid, ask);
+    if (hi > lo * 2) continue;
+    book[unit] = { buy: lo, sell: hi, at: now, source: 'live' };
   }
   return book;
 }
@@ -145,7 +186,7 @@ export function updateBook(old: PriceBook, fresh: PriceBook): PriceBook {
 export function sanitizeBook(v: unknown): PriceBook {
   const out: PriceBook = {};
   if (!isObj(v)) return out;
-  for (const unit of [...GOLD_UNITS, ...FX_UNITS]) {
+  for (const unit of ALL_UNITS) {
     const p = v[unit];
     if (!isObj(p)) continue;
     const { buy, sell, at, source } = p;

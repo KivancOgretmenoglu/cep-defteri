@@ -1,5 +1,5 @@
 /**
- * Altın/döviz fiyatlarını internetten alır ve bu cihazda önbelleğe yazar (yedeğe girmez).
+ * Altın/döviz/kripto fiyatlarını internetten alır ve bu cihazda önbelleğe yazar (yedeğe girmez).
  *
  * Gizlilik: yalnız kimlik bilgisi, çerez ya da kullanıcı verisi içermeyen GET istekleri atılır.
  * Ağ: Android uygulamasında CapacitorHttp (yerel HTTP, WebView CORS'una takılmaz), tarayıcıda fetch.
@@ -9,9 +9,9 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { useStore } from './store';
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
-import type { AssetUnit } from '../domain/assets';
+import { ALL_UNITS, CRYPTO_UNITS, type AssetUnit } from '../domain/assets';
 import type { Money } from '../domain/money';
-import { FALLBACK_URLS, PRIMARY_URL, mergeBooks, parseCurrencyApi, parseTruncgil, sanitizeBook, updateBook, type PriceBook } from '../domain/prices';
+import { FALLBACK_URLS, PRIMARY_URL, cryptoUrl, mergeBooks, parseBinance, parseCurrencyApi, parseTruncgil, sanitizeBook, updateBook, type PriceBook } from '../domain/prices';
 
 export const PRICES_KEY = 'cep-defteri:prices';
 export const STALE_MS = 15 * 60 * 1000;
@@ -86,15 +86,27 @@ async function getJson(url: string): Promise<unknown> {
   }
 }
 
-async function fetchBook(now: number): Promise<PriceBook> {
-  let primary: PriceBook = {};
+async function fetchGoldFx(now: number): Promise<PriceBook> {
   try {
-    primary = parseTruncgil(await getJson(PRIMARY_URL), now);
+    return parseTruncgil(await getJson(PRIMARY_URL), now);
   } catch {
     // Birincil kaynak erişilemez: yedeğe geç.
+    return {};
   }
-  // Birincil tüm birimleri verdiyse yedeğe hiç gidilmez.
-  if (Object.keys(primary).length >= 9) return primary;
+}
+
+/** Kripto pariteleri tek tek istenir: biri kalkarsa/bozulursa diğerleri yine gelir. */
+async function fetchCrypto(now: number): Promise<PriceBook> {
+  const rows = await Promise.allSettled(CRYPTO_UNITS.map((u) => getJson(cryptoUrl(u))));
+  return parseBinance(rows.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : [])), now);
+}
+
+async function fetchBook(now: number): Promise<PriceBook> {
+  const [goldFx, crypto] = await Promise.all([fetchGoldFx(now), fetchCrypto(now)]);
+  const primary: PriceBook = { ...goldFx, ...crypto };
+  // Birincil kaynaklar tüm birimleri verdiyse yedeğe hiç gidilmez. (Altın/döviz eskisi gibi: truncgil
+  // hepsini verdiyse yedek yalnız kripto eksikse istenir ve truncgil fiyatlarının üzerine yazmaz.)
+  if (ALL_UNITS.every((u) => primary[u])) return primary;
   for (const url of FALLBACK_URLS) {
     try {
       const fb = parseCurrencyApi(await getJson(url), now);
