@@ -346,7 +346,7 @@ function ValueChart({ history }: { history: { date: string; value: number }[] })
   );
 }
 
-const MIX_LABEL: Record<MixKey, Key> = { tl: 'pf.mix.tl', gold: 'pf.mix.gold', fx: 'pf.mix.fx', BIST: 'pf.mix.BIST', US: 'pf.mix.US', FON: 'pf.mix.FON' };
+const MIX_LABEL: Record<MixKey, Key> = { tl: 'pf.mix.tl', gold: 'pf.mix.gold', fx: 'pf.mix.fx', crypto: 'pf.mix.crypto', BIST: 'pf.mix.BIST', US: 'pf.mix.US', FON: 'pf.mix.FON' };
 
 /**
  * Tüm (arşivlenmemiş) yatırım hesaplarının dağılımı: ince segmentli çubuk + her türün adı, payı ve tutarı,

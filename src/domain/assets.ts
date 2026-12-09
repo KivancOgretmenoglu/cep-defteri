@@ -22,6 +22,8 @@ import type { Money } from './money';
 
 export type GoldUnit = 'gram' | 'ceyrek' | 'yarim' | 'tam' | 'cumhuriyet' | 'bilezik22';
 export type FxUnit = 'USD' | 'EUR' | 'GBP';
+/** Kripto paralar: yalnız yaygın, Türk lirası paritesi olan birkaçı (fiyat Binance TRY paritesinden). */
+export type CryptoUnit = 'BTC' | 'ETH' | 'USDT' | 'XRP' | 'BNB' | 'SOL';
 /**
  * Borsa: Borsa İstanbul (TL), ABD borsaları (NYSE/Nasdaq, USD) ya da yatırım fonu (TEFAS, TL).
  * Fonlar borsada işlem görmez; fiyatları otomatik alınamaz (TEFAS'ın herkese açık bir veri servisi yok),
@@ -30,10 +32,10 @@ export type FxUnit = 'USD' | 'EUR' | 'GBP';
 export type Market = 'BIST' | 'US' | 'FON';
 /** Hisse/ETF/fon birimi: "BIST:THYAO", "US:AAPL", "US:BRK.B", "FON:GTL". Miktar adet (fonda pay) cinsindendir. */
 export type StockUnit = `BIST:${string}` | `US:${string}` | `FON:${string}`;
-/** Altın/döviz türleri sabit listedir; hisseler borsa + kodla açık uçludur. */
-export type FixedUnit = GoldUnit | FxUnit;
+/** Altın/döviz/kripto türleri sabit listedir; hisseler borsa + kodla açık uçludur. */
+export type FixedUnit = GoldUnit | FxUnit | CryptoUnit;
 export type AssetUnit = FixedUnit | StockUnit;
-export type AssetKind = 'gold' | 'fx' | 'stock';
+export type AssetKind = 'gold' | 'fx' | 'crypto' | 'stock';
 
 /** Açılış kalemi: takip başlangıcında elde olan miktar ve o günkü birim fiyat (kuruş). */
 export interface AssetLot {
@@ -50,8 +52,12 @@ export interface AssetAccount {
 
 export const GOLD_UNITS: GoldUnit[] = ['gram', 'ceyrek', 'yarim', 'tam', 'cumhuriyet', 'bilezik22'];
 export const FX_UNITS: FxUnit[] = ['USD', 'EUR', 'GBP'];
-/** Sabit (altın + döviz) birimler. Hisseler bu listede yoktur; elde olanlar işlemlerden gelir. */
-export const ALL_UNITS: FixedUnit[] = [...GOLD_UNITS, ...FX_UNITS];
+export const CRYPTO_UNITS: CryptoUnit[] = ['BTC', 'ETH', 'USDT', 'XRP', 'BNB', 'SOL'];
+/**
+ * Sabit (altın + döviz + kripto) birimler. Hisseler bu listede yoktur; elde olanlar işlemlerden gelir.
+ * Sıra sıralama anahtarıdır; yeni birim yalnız sona eklenir.
+ */
+export const ALL_UNITS: FixedUnit[] = [...GOLD_UNITS, ...FX_UNITS, ...CRYPTO_UNITS];
 export const MARKETS: Market[] = ['BIST', 'US', 'FON'];
 
 /**
@@ -99,7 +105,9 @@ export function isUnitPrice(v: unknown, u: AssetUnit | undefined): v is Money {
   return priceDecimals(u) === 0 ? Number.isSafeInteger(v) : Math.abs(roundPrice(v, u) - v) < 1e-9;
 }
 
-export const unitKind = (u: AssetUnit): AssetKind => (isStockUnit(u) ? 'stock' : (FX_UNITS as string[]).includes(u) ? 'fx' : 'gold');
+export const isCryptoUnit = (v: unknown): v is CryptoUnit => typeof v === 'string' && (CRYPTO_UNITS as string[]).includes(v);
+export const unitKind = (u: AssetUnit): AssetKind =>
+  isStockUnit(u) ? 'stock' : (FX_UNITS as string[]).includes(u) ? 'fx' : isCryptoUnit(u) ? 'crypto' : 'gold';
 export const isFixedUnit = (v: unknown): v is FixedUnit => typeof v === 'string' && (ALL_UNITS as string[]).includes(v);
 export const isAssetUnit = (v: unknown): v is AssetUnit => isFixedUnit(v) || isStockUnit(v);
 
@@ -120,11 +128,11 @@ export function isAssetAccount(v: unknown): v is AssetAccount {
   return new Set(o.map((l) => l.unit)).size === o.length;
 }
 
-/** Sıralama anahtarı: altınlar, dövizler, sonra BIST hisseleri ve ABD hisseleri (kendi içinde alfabetik). */
+/** Sıralama anahtarı: altınlar, dövizler, kriptolar, sonra BIST/ABD hisseleri ve fonlar (kendi içinde alfabetik). */
 const orderKey = (u: AssetUnit): [number, string] =>
   isStockUnit(u) ? [ALL_UNITS.length + MARKETS.indexOf(stockMarket(u)), stockSymbol(u)] : [ALL_UNITS.indexOf(u), ''];
 
-/** Birimleri sabit sırada dizer (altınlar, dövizler, BIST hisseleri, ABD hisseleri). */
+/** Birimleri sabit sırada dizer (altınlar, dövizler, kriptolar, BIST hisseleri, ABD hisseleri, fonlar). */
 export const unitOrder = (a: AssetUnit, b: AssetUnit) => {
   const [x, xs] = orderKey(a), [y, ys] = orderKey(b);
   return x !== y ? x - y : xs < ys ? -1 : xs > ys ? 1 : 0;
@@ -132,10 +140,11 @@ export const unitOrder = (a: AssetUnit, b: AssetUnit) => {
 
 /**
  * Miktarın kaç ondalıkla tutulacağı: gram 0,001; sikke ve döviz 0,01; BIST hissesi tam adet (kesirli
- * hisse yok); ABD hissesi 0,000001 adet (aracı kurumlar kesirli hisse satar).
+ * hisse yok); ABD hissesi 0,000001 adet (aracı kurumlar kesirli hisse satar); kripto 0,00000001 (USDT 0,01).
  */
 export function qtyDecimals(u: AssetUnit): number {
   if (isStockUnit(u)) return stockMarket(u) === 'BIST' ? 0 : 6; // ABD ve fon: kesirli (fonda pay)
+  if (isCryptoUnit(u)) return u === 'USDT' ? 2 : 8;
   return u === 'gram' || u === 'bilezik22' ? 3 : 2;
 }
 

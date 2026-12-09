@@ -8,7 +8,7 @@ import { Plus, RefreshCw, Trash2, TrendingUp } from 'lucide-react';
 import type { Account } from '../domain/types';
 import type { Money } from '../domain/money';
 import {
-  ALL_UNITS, FX_UNITS, GOLD_UNITS, isFixedUnit, isStockUnit, parseQty, priceFromQty, qtyDecimals, qtyFromAmount, qtyToInput,
+  ALL_UNITS, CRYPTO_UNITS, FX_UNITS, GOLD_UNITS, isFixedUnit, isStockUnit, parseQty, priceFromQty, qtyDecimals, qtyFromAmount, qtyToInput,
   isFundUnit, stockCurrency, stockMarket, stockSymbol, unitOrder,
   type AssetLot, type AssetUnit, type FixedUnit, type StockUnit,
 } from '../domain/assets';
@@ -126,7 +126,7 @@ const nextFreeUnit = (rows: LotRow[]): FixedUnit => ALL_UNITS.find((u) => !rows.
 const STOCK_OPTION = '__stock';
 
 /**
- * Birim seçici (altın / döviz / hisse grupları). Başka satırda seçili altın/döviz kapalıdır.
+ * Birim seçici (altın / döviz / kripto / hisse grupları). Başka satırda seçili altın/döviz/kripto kapalıdır.
  * "Hisse senedi…" seçilince hisse arama paneli açılır (onStock).
  */
 function UnitSelect({ value, taken, onChange, onStock }: { value: AssetUnit; taken: AssetUnit[]; onChange: (u: AssetUnit) => void; onStock: () => void }) {
@@ -143,6 +143,9 @@ function UnitSelect({ value, taken, onChange, onStock }: { value: AssetUnit; tak
       </optgroup>
       <optgroup label={T('asset.kind.fx')}>
         {FX_UNITS.map((u) => <option key={u} value={u} disabled={u !== value && taken.includes(u)}>{unitName(T, u)}</option>)}
+      </optgroup>
+      <optgroup label={T('asset.kind.crypto')}>
+        {CRYPTO_UNITS.map((u) => <option key={u} value={u} disabled={u !== value && taken.includes(u)}>{unitName(T, u)}</option>)}
       </optgroup>
       <optgroup label={T('stock.kind')}>
         {isStockUnit(value) && <option value={value}>{unitName(T, value)}</option>}

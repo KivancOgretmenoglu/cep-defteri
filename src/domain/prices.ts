@@ -5,11 +5,13 @@
  * cumhuriyet, 22 ayar bilezik) ve USD/EUR/GBP için TL alış/satış; anahtar gerektirmez.
  * Yedek kaynak: fawazahmed0 currency-api (jsDelivr CDN) — TRY bazlı orta kur; altın, ons (XAU)
  * fiyatından has gram karşılığıyla TAHMİN edilir (işçilik/makas yok, "tahmini" diye gösterilir).
+ * Kripto: Binance'in herkese açık piyasa verisi (data-api.binance.vision, TRY paritelerinin en iyi alış/satış
+ * emri); erişilemezse currency-api'nin TRY bazlı orta kuru (btc, eth, usdt, xrp, bnb, sol).
  *
  * Ayrıştırıcılar savunmacıdır: bilinmeyen/bozuk alanlar atlanır, saçma değerler (≤0, NaN) alınmaz.
  */
 import type { Money } from './money';
-import { FX_UNITS, GOLD_UNITS, PURE_GRAMS, type AssetUnit, type FixedUnit } from './assets';
+import { ALL_UNITS, CRYPTO_UNITS, FX_UNITS, GOLD_UNITS, PURE_GRAMS, type AssetUnit, type CryptoUnit, type FxUnit, type GoldUnit } from './assets';
 
 export type PriceSource = 'live' | 'estimate' | 'manual';
 
@@ -71,7 +73,7 @@ const toMoney = (n: number | null): Money | null => (n !== null && n > 0 && n < 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** Kaynaktaki olası anahtarlar (eski "today.json" ve v4 biçimi). */
-const TRUNCGIL_KEYS: Record<FixedUnit, string[]> = {
+const TRUNCGIL_KEYS: Record<GoldUnit | FxUnit, string[]> = {
   gram: ['gram-altin', 'GRA', 'gram altın'],
   ceyrek: ['ceyrek-altin', 'CEYREKALTIN'],
   yarim: ['yarim-altin', 'YARIMALTIN'],
@@ -135,6 +137,11 @@ export function parseCurrencyApi(json: unknown, now: number): PriceBook {
     const p = per && per > 0 ? toMoney(1 / per) : null;
     if (p) book[unit] = { buy: p, sell: p, at: now, source: 'live' };
   }
+  for (const unit of CRYPTO_UNITS) {
+    const per = parseNumberLoose(r[unit.toLowerCase()]);
+    const p = per && per > 0 ? toMoney(1 / per) : null;
+    if (p) book[unit] = { buy: p, sell: p, at: now, source: 'live' };
+  }
   const xau = parseNumberLoose(r.xau);
   if (xau && xau > 0) {
     const gram = 1 / xau / TROY_OZ_GRAMS;
@@ -142,6 +149,35 @@ export function parseCurrencyApi(json: unknown, now: number): PriceBook {
       const p = toMoney(gram * PURE_GRAMS[unit]);
       if (p) book[unit] = { buy: p, sell: p, at: now, source: 'estimate' };
     }
+  }
+  return book;
+}
+
+/** Binance TRY pariteleri (kripto birimi → sembol). */
+export const CRYPTO_SYMBOLS: Record<CryptoUnit, string> = { BTC: 'BTCTRY', ETH: 'ETHTRY', USDT: 'USDTTRY', XRP: 'XRPTRY', BNB: 'BNBTRY', SOL: 'SOLTRY' };
+
+/** Bir kriptonun en iyi alış/satış emri; istekte yalnız parite kodu bulunur. */
+export const cryptoUrl = (u: CryptoUnit) => `https://data-api.binance.vision/api/v3/ticker/bookTicker?symbol=${CRYPTO_SYMBOLS[u]}`;
+
+/**
+ * Binance bookTicker `{ symbol: "BTCTRY", bidPrice: "3450000.00000000", askPrice: "3451000.00000000" }`
+ * (tek nesne ya da dizi) → PriceBook. bid = alış (sana ödenecek), ask = satış (senin ödeyeceğin).
+ */
+export function parseBinance(json: unknown, now: number): PriceBook {
+  const book: PriceBook = {};
+  const rows = Array.isArray(json) ? json : [json];
+  const num = (v: unknown) =>
+    typeof v === 'string' && /^\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : typeof v === 'number' && Number.isFinite(v) ? v : null;
+  for (const row of rows) {
+    if (!isObj(row)) continue;
+    const unit = CRYPTO_UNITS.find((u) => CRYPTO_SYMBOLS[u] === row.symbol);
+    if (!unit) continue;
+    const bid = toMoney(num(row.bidPrice));
+    const ask = toMoney(num(row.askPrice));
+    if (bid === null || ask === null) continue;
+    const lo = Math.min(bid, ask), hi = Math.max(bid, ask);
+    if (hi > lo * 2) continue;
+    book[unit] = { buy: lo, sell: hi, at: now, source: 'live' };
   }
   return book;
 }
@@ -160,7 +196,7 @@ export function updateBook(old: PriceBook, fresh: PriceBook): PriceBook {
 export function sanitizeBook(v: unknown): PriceBook {
   const out: PriceBook = {};
   if (!isObj(v)) return out;
-  for (const unit of [...GOLD_UNITS, ...FX_UNITS]) {
+  for (const unit of ALL_UNITS) {
     const p = v[unit];
     if (!isObj(p)) continue;
     const { buy, sell, at, source } = p;
