@@ -28,6 +28,22 @@ jobs:
         with:
           node-version: 22
           cache: npm
+
+      # Eski bir sürüm hattından APK/AAB çıkmasın: 1.0 hattından derlenen sürümler 1.1 verisini okuyamadı
+      # ("Kayıtlı veriler okunamadı") ve simge girişlerini kaybetti (1.0.181–184, 1.0.191, 1.0.193).
+      # package.json'daki hat (ör. 1.1), yayınlanmış en yeni hattan eskiyse derleme burada durur.
+      - name: Sürüm hattı denetimi (eski hattan sürüm çıkmaz)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mine=$(node -p "require('./package.json').version.split('.').slice(0,2).join('.')")
+          top=$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '.[].tag_name' | sed -E 's/^v//; s/-.*$//' | cut -d. -f1,2 | sort -V | tail -1)
+          echo "Bu dalın hattı: $mine · yayınlanmış en yeni hat: ${top:-yok}"
+          if [ -n "$top" ] && [ "$(printf '%s\n%s\n' "$mine" "$top" | sort -V | tail -1)" != "$mine" ]; then
+            echo "::error::Bu dal eski sürüm hattında ($mine); yayınlanmış en yeni hat $top. Bu daldan sürüm çıkarsa kullanıcıların verisi okunamaz. İşi güncel main'den başlat."
+            exit 1
+          fi
+
       - run: npm ci
       - run: npm test
       - run: npm run build
