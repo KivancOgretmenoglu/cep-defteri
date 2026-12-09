@@ -4,8 +4,8 @@ import * as A from './actions';
 import * as L from './ledger';
 import { parseBackup, serializeBackup, transactionsCSV } from './backup';
 import { migrateRawData } from './migrate';
-import { parseQty, priceFromQty, qtyFromAmount, qtyToInput, roundQty, valueOf } from './assets';
-import { mergeBooks, parseCurrencyApi, parseNumberLoose, parseTruncgil, sanitizeBook, type PriceBook } from './prices';
+import { ALL_UNITS, CRYPTO_UNITS, parseQty, priceFromQty, qtyDecimals, qtyFromAmount, qtyToInput, roundQty, unitKind, unitOrder, valueOf } from './assets';
+import { mergeBooks, parseBinance, parseCurrencyApi, parseNumberLoose, parseTruncgil, sanitizeBook, type PriceBook } from './prices';
 import type { Data } from './types';
 
 const TODAY = '2026-10-15';
@@ -407,5 +407,93 @@ describe('eski tek birimli hesaplardan geçiş', () => {
     const f3 = JSON.parse(legacyFile());
     delete f3.data.accounts[1].asset;
     expect(parseBackup(JSON.stringify(f3)).ok).toBe(false);
+  });
+});
+
+describe('kripto', () => {
+  it('birimler: altın ve dövizden sonra gelir; BTC 8 ondalık, USDT dolar gibi 2', () => {
+    expect(CRYPTO_UNITS).toEqual(['BTC', 'ETH', 'USDT', 'XRP', 'BNB', 'SOL']);
+    expect(ALL_UNITS.slice(0, 9)).toEqual(['gram', 'ceyrek', 'yarim', 'tam', 'cumhuriyet', 'bilezik22', 'USD', 'EUR', 'GBP']);
+    expect(unitKind('BTC')).toBe('crypto');
+    expect(unitKind('USD')).toBe('fx');
+    expect(unitKind('gram')).toBe('gold');
+    expect(unitOrder('GBP', 'BTC')).toBeLessThan(0);
+    expect(qtyDecimals('BTC')).toBe(8);
+    expect(qtyDecimals('USDT')).toBe(2);
+    expect(qtyDecimals('gram')).toBe(3); // altın/döviz değişmedi
+    expect(qtyDecimals('USD')).toBe(2);
+    // 500 TL'lik BTC (1 BTC = 4.000.000 TL) → 0,000125 BTC; küçük miktar kaybolmaz
+    expect(qtyFromAmount(TL(500), TL(4000000), 'BTC')).toBe(0.000125);
+    expect(roundQty(0.1 + 0.2, 'ETH')).toBe(0.3);
+    expect(parseQty('0,00012345')).toBe(0.00012345);
+    expect(qtyToInput(0.00012345, 'BTC')).toBe('0,00012345');
+  });
+
+  it('Binance bookTicker: bid = alış, ask = satış; bilinmeyen/bozuk satırlar atlanır', () => {
+    const b = parseBinance([
+      { symbol: 'BTCTRY', bidPrice: '4012345.67000000', bidQty: '0.1', askPrice: '4013000.00000000', askQty: '0.2' },
+      { symbol: 'USDTTRY', bidPrice: '42.15000000', askPrice: '42.16000000' },
+      { symbol: 'DOGETRY', bidPrice: '7.1', askPrice: '7.2' }, // listede yok
+      { symbol: 'ETHTRY', bidPrice: '0.00000000', askPrice: '150000.00' }, // bid yok
+      { symbol: 'SOLTRY', bidPrice: '1000', askPrice: '9000' }, // uçuk makas
+      { code: -1121, msg: 'Invalid symbol.' },
+      'junk',
+    ], NOW);
+    expect(Object.keys(b).sort()).toEqual(['BTC', 'USDT']);
+    expect(b.BTC).toEqual({ buy: 401234567, sell: 401300000, at: NOW, source: 'live' });
+    expect(b.USDT).toEqual({ buy: 4215, sell: 4216, at: NOW, source: 'live' });
+    // Tek nesne de kabul edilir
+    expect(parseBinance({ symbol: 'XRPTRY', bidPrice: '95.10', askPrice: '95.20' }, NOW).XRP!.buy).toBe(9510);
+    expect(parseBinance('<html>', NOW)).toEqual({});
+    expect(parseBinance(null, NOW)).toEqual({});
+  });
+
+  it('currency-api yedeği kriptoyu orta kurdan tamamlar; Binance fiyatı varsa ona dokunmaz', () => {
+    const fb = parseCurrencyApi({ try: { usd: 0.024, btc: 0.00000025, eth: 0.000007, sol: 'x' } }, NOW);
+    expect(fb.BTC).toEqual({ buy: TL(4000000), sell: TL(4000000), at: NOW, source: 'live' });
+    expect(fb.ETH!.buy).toBe(Math.round((1 / 0.000007) * 100));
+    expect(fb.SOL).toBeUndefined();
+    const merged = mergeBooks({ BTC: { buy: TL(4100000), sell: TL(4101000), at: NOW, source: 'live' } }, fb);
+    expect(merged.BTC!.buy).toBe(TL(4100000));
+    expect(merged.ETH!.buy).toBe(fb.ETH!.buy);
+  });
+
+  it('önbellekteki kripto fiyatları korunur', () => {
+    const btc = { buy: 400000000, sell: 400100000, at: 1, source: 'live' };
+    expect(sanitizeBook({ BTC: btc, gram: { buy: 100, sell: 110, at: 1, source: 'live' } })).toEqual({ BTC: btc, gram: { buy: 100, sell: 110, at: 1, source: 'live' } });
+  });
+
+  it('hesap: altınla aynı hesapta kripto al/sat, değer, yedek ve CSV', () => {
+    let d = emptyData();
+    const bank = A.addAccount(d, { name: 'Banka', kind: 'bank', openingBalance: TL(100000), openingDate: '2026-09-01' });
+    d = bank.data;
+    const acc = A.addAccount(d, {
+      name: 'Birikim', kind: 'investment', openingBalance: 0, openingDate: '2026-09-01', priorContribution: null,
+      asset: { opening: [{ unit: 'ETH', qty: 0.5, price: TL(150000) }, { unit: 'gram', qty: 2, price: TL(5000) }] },
+    });
+    d = acc.data;
+    const inv = acc.account.id, b = bank.account.id;
+    expect(d.accounts.find((x) => x.id === inv)!.asset!.opening.map((l) => l.unit)).toEqual(['gram', 'ETH']);
+    d = add(d, { type: 'transfer', amount: TL(500), date: '2026-10-01', accountId: b, toAccountId: inv, unit: 'BTC', qty: 0.000125, unitPrice: TL(4000000) });
+    d = add(d, { type: 'transfer', amount: TL(1000), date: '2026-10-02', accountId: b, toAccountId: inv, unit: 'USDT', qty: 23.72, unitPrice: 4216 });
+    d = add(d, { type: 'transfer', amount: TL(200), date: '2026-10-03', accountId: inv, toAccountId: b, unit: 'BTC', qty: 0.00005, unitPrice: TL(4000000) });
+    // Elde olandan fazla BTC satılamaz
+    expect(() => add(d, { type: 'transfer', amount: TL(400), date: '2026-10-04', accountId: inv, toAccountId: b, unit: 'BTC', qty: 0.0001, unitPrice: TL(4000000) })).toThrow(A.ActionError);
+    const prices: PriceBook = {
+      BTC: { buy: TL(4200000), sell: TL(4201000), at: NOW, source: 'live' },
+      ETH: { buy: TL(160000), sell: TL(160100), at: NOW, source: 'live' },
+      gram: { buy: TL(5100), sell: TL(5150), at: NOW, source: 'live' },
+    };
+    const st = L.investmentState(d, inv, prices)!;
+    expect(st.asset!.positions.map((p) => [p.unit, p.qty])).toEqual([['gram', 2], ['BTC', 0.000075], ['ETH', 0.5], ['USDT', 23.72]]);
+    expect(st.asset!.positions.find((p) => p.unit === 'USDT')!.priceSource).toBe('last-tx');
+    expect(st.currentValue).toBe(TL(2 * 5100) + Math.round(0.000075 * TL(4200000)) + TL(0.5 * 160000) + Math.round(23.72 * 4216));
+    expect(st.netContribution).toBe(TL(500 + 1000 - 200));
+
+    const r = parseBackup(serializeBackup(d));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(L.investmentState(r.data, inv, prices)).toEqual(st);
+    const csv = transactionsCSV(d).split('\r\n');
+    expect(csv.some((l) => l.split(';').slice(-3).join('|') === '0,000125|Bitcoin (BTC)|4000000,00')).toBe(true);
   });
 });

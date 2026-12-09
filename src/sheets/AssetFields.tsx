@@ -1,5 +1,5 @@
 /**
- * Altın/döviz hesaplarının form parçaları: mod seçimi ve tür tür açılış kalemleri (hesap sayfası),
+ * Altın/döviz/kripto hesaplarının form parçaları: mod seçimi ve tür tür açılış kalemleri (hesap sayfası),
  * tür + miktar + birim fiyat (katkı/çekim formu), elle fiyat girişi ve ortak biçimlendirme yardımcıları.
  */
 import { useEffect, useState } from 'react';
@@ -7,7 +7,7 @@ import { Plus, RefreshCw, Trash2 } from 'lucide-react';
 import type { Account } from '../domain/types';
 import type { Money } from '../domain/money';
 import {
-  ALL_UNITS, FX_UNITS, GOLD_UNITS, parseQty, priceFromQty, qtyDecimals, qtyFromAmount, qtyToInput,
+  ALL_UNITS, CRYPTO_UNITS, FX_UNITS, GOLD_UNITS, parseQty, priceFromQty, qtyDecimals, qtyFromAmount, qtyToInput,
   type AssetLot, type AssetUnit,
 } from '../domain/assets';
 import { assetQuantities } from '../domain/ledger';
@@ -104,7 +104,7 @@ export function parseLotRows(rows: LotRow[]): { lots: AssetLot[] } | { error: Ke
 /** Henüz satırlarda olmayan ilk birim (gram, çeyrek, … USD sırasıyla). */
 const nextFreeUnit = (rows: LotRow[]): AssetUnit => ALL_UNITS.find((u) => !rows.some((r) => r.unit === u)) ?? 'gram';
 
-/** Birim seçici (altın / döviz grupları). Başka satırda seçili birimler kapalıdır. */
+/** Birim seçici (altın / döviz / kripto grupları). Başka satırda seçili birimler kapalıdır. */
 function UnitSelect({ value, taken, onChange }: { value: AssetUnit; taken: AssetUnit[]; onChange: (u: AssetUnit) => void }) {
   const T = useT();
   return (
@@ -114,6 +114,9 @@ function UnitSelect({ value, taken, onChange }: { value: AssetUnit; taken: Asset
       </optgroup>
       <optgroup label={T('asset.kind.fx')}>
         {FX_UNITS.map((u) => <option key={u} value={u} disabled={u !== value && taken.includes(u)}>{unitName(T, u)}</option>)}
+      </optgroup>
+      <optgroup label={T('asset.kind.crypto')}>
+        {CRYPTO_UNITS.map((u) => <option key={u} value={u} disabled={u !== value && taken.includes(u)}>{unitName(T, u)}</option>)}
       </optgroup>
     </select>
   );
