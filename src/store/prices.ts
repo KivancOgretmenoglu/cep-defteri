@@ -1,5 +1,5 @@
 /**
- * Altın/döviz ve hisse fiyatlarını internetten alır ve bu cihazda önbelleğe yazar (yedeğe girmez).
+ * Altın/döviz, kripto ve hisse fiyatlarını internetten alır ve bu cihazda önbelleğe yazar (yedeğe girmez).
  *
  * Hisseler (src/domain/stocks.ts): yalnız bir hesapta elde olan hisselerin (ve formda yeni seçilenin)
  * fiyatı istenir; istekte yalnız hisse kodu bulunur. BIST: Yahoo → İş Yatırım; ABD: Nasdaq → Yahoo.
@@ -13,10 +13,12 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { getState, useStore } from './store';
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
-import { isStockUnit, stockCurrency, stockMarket, type FixedUnit, type StockUnit } from '../domain/assets';
+import { ALL_UNITS, CRYPTO_UNITS, isStockUnit, stockCurrency, stockMarket, type FixedUnit, type StockUnit } from '../domain/assets';
 import type { Money } from '../domain/money';
 import type { Data } from '../domain/types';
-import { FALLBACK_URLS, PRIMARY_URL, mergeBooks, parseCurrencyApi, parseTruncgil, sanitizeBook, updateBook, type PriceBook } from '../domain/prices';
+import {
+  FALLBACK_URLS, PRIMARY_URL, cryptoUrl, mergeBooks, parseBinance, parseCurrencyApi, parseTruncgil, sanitizeBook, updateBook, type PriceBook,
+} from '../domain/prices';
 import {
   isyatirimUrl, nasdaqUrls, parseIsYatirim, parseNasdaq, parseYahooChart, sanitizeQuotes, withStockPrices, yahooUrls,
   type QuoteBook, type StockQuote,
@@ -29,7 +31,7 @@ const TIMEOUT_MS = 8000;
 export interface PriceState {
   /** TL fiyat kitabı: altın/döviz + hisselerden türetilen TL fiyatlar (değer hesapları bunu okur). */
   book: PriceBook;
-  /** Altın/döviz fiyatları (kaynaktan geldiği gibi). */
+  /** Altın/döviz/kripto fiyatları (kaynaktan geldiği gibi). */
   base: PriceBook;
   /** Hisse kotasyonları (kendi para biriminde). */
   quotes: QuoteBook;
@@ -110,15 +112,26 @@ async function getJson(url: string): Promise<unknown> {
   }
 }
 
-async function fetchBook(now: number): Promise<PriceBook> {
-  let primary: PriceBook = {};
+/** Altın/döviz: truncgil. Erişilemezse boş (yedek fetchBook'ta). */
+async function fetchGoldFx(now: number): Promise<PriceBook> {
   try {
-    primary = parseTruncgil(await getJson(PRIMARY_URL), now);
+    return parseTruncgil(await getJson(PRIMARY_URL), now);
   } catch {
-    // Birincil kaynak erişilemez: yedeğe geç.
+    return {};
   }
-  // Birincil tüm birimleri verdiyse yedeğe hiç gidilmez.
-  if (Object.keys(primary).length >= 9) return primary;
+}
+
+/** Kripto: her parite ayrı istek (biri alınamazsa ötekiler gelir). */
+async function fetchCrypto(now: number): Promise<PriceBook> {
+  const res = await Promise.allSettled(CRYPTO_UNITS.map((u) => getJson(cryptoUrl(u))));
+  return parseBinance(res.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : [])), now);
+}
+
+async function fetchBook(now: number): Promise<PriceBook> {
+  const [goldFx, crypto] = await Promise.all([fetchGoldFx(now), fetchCrypto(now)]);
+  const primary: PriceBook = { ...goldFx, ...crypto };
+  // Birincil kaynaklar tüm birimleri verdiyse yedeğe hiç gidilmez.
+  if (ALL_UNITS.every((u) => primary[u])) return primary;
   for (const url of FALLBACK_URLS) {
     try {
       const fb = parseCurrencyApi(await getJson(url), now);
@@ -275,7 +288,7 @@ export function refreshPrices(opts: { force?: boolean; now?: number } = {}): Pro
   return inflight;
 }
 
-/** Elle fiyat (altın/döviz, TL): alış = satış = girilen; o birimin önbellekteki fiyatının yerine geçer. */
+/** Elle fiyat (altın/döviz/kripto, TL): alış = satış = girilen; o birimin önbellekteki fiyatının yerine geçer. */
 export function setManualPrice(unit: FixedUnit, buy: Money, now = Date.now()) {
   set({ base: { ...state.base, [unit]: { buy, sell: buy, at: now, source: 'manual' } } });
 }

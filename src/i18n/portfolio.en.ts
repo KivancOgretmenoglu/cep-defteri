@@ -7,6 +7,7 @@ export const portfolioEn: Record<keyof typeof portfolioTr, string> = {
   'pf.mix.tl': "TRY accounts",
   'pf.mix.gold': "Gold",
   'pf.mix.fx': "Currency",
+  'pf.mix.crypto': "Crypto",
   'pf.mix.BIST': "BIST stocks",
   'pf.mix.US': "US stocks",
   'pf.mix.FON': "Funds",

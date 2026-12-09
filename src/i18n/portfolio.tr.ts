@@ -5,6 +5,7 @@ export const portfolioTr = {
   'pf.mix.tl': "TL hesaplar",
   'pf.mix.gold': "Altın",
   'pf.mix.fx': "Döviz",
+  'pf.mix.crypto': "Kripto",
   'pf.mix.BIST': "BIST hisseleri",
   'pf.mix.US': "ABD hisseleri",
   'pf.mix.FON': "Fonlar",

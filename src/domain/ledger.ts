@@ -397,11 +397,11 @@ export function investmentTotal(data: Data, prices?: PriceBook): Money {
 
 // ───────────────────────── Portföy ─────────────────────────
 
-export type MixKey = 'tl' | 'gold' | 'fx' | 'BIST' | 'US' | 'FON';
-export const MIX_ORDER: MixKey[] = ['tl', 'gold', 'fx', 'BIST', 'US', 'FON'];
+export type MixKey = 'tl' | 'gold' | 'fx' | 'crypto' | 'BIST' | 'US' | 'FON';
+export const MIX_ORDER: MixKey[] = ['tl', 'gold', 'fx', 'crypto', 'BIST', 'US', 'FON'];
 
 /**
- * Arşivlenmemiş yatırım hesaplarının dağılımı: TL hesaplar, altın, döviz, BIST, ABD, fon. Değer 0 olanlar
+ * Arşivlenmemiş yatırım hesaplarının dağılımı: TL hesaplar, altın, döviz, kripto, BIST, ABD, fon. Değer 0 olanlar
  * atlanır; sıra sabittir. Toplam investmentTotal ile aynıdır (TL hesap değeri negatif olamaz).
  */
 export function portfolioMix(data: Data, prices?: PriceBook): { key: MixKey; value: Money }[] {

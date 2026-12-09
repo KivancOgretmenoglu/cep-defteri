@@ -190,6 +190,7 @@
   --mix-tl: #2a78d6;
   --mix-gold: #eb6834;
   --mix-fx: #1baf7a;
+  --mix-crypto: #7c5cd6;
   --mix-BIST: #eda100;
   --mix-US: #e87ba4;
   --mix-FON: #008300;
@@ -199,6 +200,7 @@
     --mix-tl: #3987e5;
     --mix-gold: #d95926;
     --mix-fx: #199e70;
+    --mix-crypto: #9579e6;
     --mix-BIST: #c98500;
     --mix-US: #d55181;
     --mix-FON: #0ca30c;
@@ -208,6 +210,7 @@
   --mix-tl: #3987e5;
   --mix-gold: #d95926;
   --mix-fx: #199e70;
+  --mix-crypto: #9579e6;
   --mix-BIST: #c98500;
   --mix-US: #d55181;
   --mix-FON: #0ca30c;
@@ -215,6 +218,7 @@
 .pf-c-tl { --c: var(--mix-tl); }
 .pf-c-gold { --c: var(--mix-gold); }
 .pf-c-fx { --c: var(--mix-fx); }
+.pf-c-crypto { --c: var(--mix-crypto); }
 .pf-c-BIST { --c: var(--mix-BIST); }
 .pf-c-US { --c: var(--mix-US); }
 .pf-c-FON { --c: var(--mix-FON); }
