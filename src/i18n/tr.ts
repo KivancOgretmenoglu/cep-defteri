@@ -5,6 +5,10 @@
 import type { Entry } from './core';
 import { hintsTr } from './hints.tr';
 import { assetsTr } from './assets.tr';
+import { stocksTr } from './stocks.tr';
+import { offBudgetTr } from './offbudget.tr';
+import { growthTr } from './growth.tr';
+import { portfolioTr } from './portfolio.tr';
 import { defaultsTr } from './defaults.tr';
 
 import { ringsTr } from './rings.tr';
@@ -17,6 +21,10 @@ import { accdelTr } from './accdel.tr';
 export const tr = {
   ...hintsTr,
   ...assetsTr,
+  ...stocksTr,
+  ...offBudgetTr,
+  ...growthTr,
+  ...portfolioTr,
   ...defaultsTr,
   'err.validDate': "Geçerli bir tarih seç.",
   'err.futureDate': "Gelecek tarihli kayıt girilemez. Yaklaşan ödemeler için plan ekleyebilirsin.",
@@ -83,6 +91,13 @@ export const tr = {
   'err.goalTargetPositive': "Hedef tutarı sıfırdan büyük olmalı.",
   'err.limitPositive': "Limit sıfırdan büyük olmalı.",
   'storage.unreadable': "Kayıtlı veriler okunamadı. Bozuk kopya cihazda saklandı; elindeki son yedeği geri yükleyebilirsin.",
+  'storage.repaired': "Önceki sürümün okuyamadığı fon ve hisse açılış miktarların geri getirildi. Bu arada girdiğin kayıtlar da yerinde.",
+  'storage.recovered': "Kayıtlı verindeki bazı kayıtlar bu sürümde gösterilemiyor. Silinmediler; cihazda ayrı bir kopyada duruyorlar.",
+  'storage.restored': "Önceki sürümün okuyamadığı verin geri getirildi.",
+  'storage.repairMissing': "Önceki sürüm bazı fon/hisse açılış miktarlarını okuyamamıştı ve eski kopyası bulunamadı. Yatırım hesabındaki açılış miktarlarını kontrol edip eksik olanları yeniden girebilirsin.",
+  'crash.title': "Bir şey ters gitti",
+  'crash.body': "Ekran çizilirken bir hata oldu. Verin bu telefonda duruyor, hiçbir şey silinmedi. Yeniden dene; düzelmezse uygulamayı kaldırma, bu ekranın görüntüsünü bize gönder.",
+  'crash.retry': "Yeniden dene",
   'store.unexpected': "Beklenmeyen bir hata oluştu; kayıt yapılmadı.",
   'store.undone': "Geri alındı",
   'nav.home': "Özet",
@@ -155,6 +170,8 @@ export const tr = {
   'home.perDayPre': "günde yaklaşık",
   'home.perDayPost': "",
   'home.inDaily': "Günlük hesaplarda",
+  'home.nowTitle': "Hesaplarındaki para",
+  'home.afterPayments': "Ödemelerden sonra kullanılabilir",
   'home.upcomingPayments': "Yaklaşan ödemeler",
   'home.plannedInvest': "Planlı yatırım aktarımı",
   'home.reserve': "Kenarda tuttuğun birikim payı",
@@ -408,6 +425,12 @@ export const tr = {
   'onb.back': "Geri",
   'onb.title': "Paranın nereden gelip nereye gittiğini birlikte izleyelim.",
   'onb.hello': "Ben {name}, yol arkadaşın",
+  'icon.q': "Uygulama simgesi de maskotla değişsin mi?",
+  'icon.hint': "Ana ekrandaki simge seçtiğin maskotun yüzü olur. Simge sen uygulamadan çıkınca değişir. Bazı telefonlarda (ör. Xiaomi) yeni simge ana ekranın başka bir sayfasına eklenebilir ya da kısayolu yeniden eklemen gerekebilir.",
+  'icon.yes': "Evet, değişsin",
+  'icon.no': "Hayır, kedi kalsın",
+  'icon.setting': "Uygulama simgesi maskotla değişsin",
+  'icon.pending': "Simge, uygulamadan çıkınca değişecek.",
   'onb.body': "Önce şu an paranın nerede durduğunu söyle; bu tutarlar gelir sayılmaz, başlangıç noktası olur. Hesap adlarını sonra değiştirebilirsin.",
   'onb.formLabel': "Başlangıç bakiyeleri",
   'onb.bank': "Banka hesabında",

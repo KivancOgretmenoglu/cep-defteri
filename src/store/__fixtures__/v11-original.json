@@ -1,0 +1,642 @@
+{
+  "app": "cep-defteri",
+  "version": 1,
+  "exportedAt": "2026-12-05T18:30:00.000Z",
+  "data": {
+    "schema": 1,
+    "accounts": [
+      {
+        "id": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "name": "Banka",
+        "kind": "bank",
+        "openingBalance": 1200000,
+        "openingDate": "2026-11-01",
+        "createdAt": 1796571551981
+      },
+      {
+        "id": "91d76fe1-a4aa-47f8-8a31-0522c695a9cc",
+        "name": "Nakit",
+        "kind": "cash",
+        "openingBalance": 50000,
+        "openingDate": "2026-11-01",
+        "createdAt": 1796571551982
+      },
+      {
+        "id": "36ab9778-9e37-4ff3-b1c6-e2382ba23f64",
+        "name": "Altın",
+        "kind": "investment",
+        "openingBalance": 3000000,
+        "openingDate": "2026-11-01",
+        "createdAt": 1796571551982,
+        "priorContribution": null,
+        "asset": {
+          "opening": [
+            {
+              "unit": "gram",
+              "qty": 10,
+              "price": 300000
+            }
+          ]
+        }
+      },
+      {
+        "id": "7c9a11f1-32af-458f-8390-20464e2fef04",
+        "name": "Yatırım",
+        "kind": "investment",
+        "openingBalance": 1555185,
+        "openingDate": "2026-11-01",
+        "createdAt": 1796571551982,
+        "priorContribution": null,
+        "asset": {
+          "opening": [
+            {
+              "unit": "USD",
+              "qty": 100,
+              "price": 4200
+            },
+            {
+              "unit": "BIST:ZPX30",
+              "qty": 20,
+              "price": 25000
+            },
+            {
+              "unit": "US:AAPL",
+              "qty": 0.5,
+              "price": 900000
+            },
+            {
+              "unit": "FON:GTL",
+              "qty": 1500,
+              "price": 123.4567
+            }
+          ]
+        }
+      },
+      {
+        "id": "8038d523-98e4-41bd-9fb6-417d3789f079",
+        "name": "BES",
+        "kind": "investment",
+        "openingBalance": 2000000,
+        "openingDate": "2026-11-01",
+        "createdAt": 1796571551983,
+        "priorContribution": 1500000
+      }
+    ],
+    "categories": [
+      {
+        "id": "e-food",
+        "kind": "expense",
+        "name": "Yemek & kafe",
+        "icon": "utensils",
+        "color": "#E0784F"
+      },
+      {
+        "id": "e-market",
+        "kind": "expense",
+        "name": "Market",
+        "icon": "basket",
+        "color": "#6E9E5B"
+      },
+      {
+        "id": "e-transport",
+        "kind": "expense",
+        "name": "Ulaşım",
+        "icon": "bus",
+        "color": "#4F86C6"
+      },
+      {
+        "id": "e-housing",
+        "kind": "expense",
+        "name": "Yurt & kira",
+        "icon": "home",
+        "color": "#8C6BB1"
+      },
+      {
+        "id": "e-bills",
+        "kind": "expense",
+        "name": "Faturalar",
+        "icon": "bolt",
+        "color": "#D9A33B"
+      },
+      {
+        "id": "e-subs",
+        "kind": "expense",
+        "name": "Abonelikler",
+        "icon": "repeat",
+        "color": "#C2577A"
+      },
+      {
+        "id": "e-phone",
+        "kind": "expense",
+        "name": "Telefon & internet",
+        "icon": "phone",
+        "color": "#3C9C9A"
+      },
+      {
+        "id": "e-school",
+        "kind": "expense",
+        "name": "Okul & kitap",
+        "icon": "book",
+        "color": "#5B6BBF"
+      },
+      {
+        "id": "e-fun",
+        "kind": "expense",
+        "name": "Eğlence",
+        "icon": "ticket",
+        "color": "#E2594B"
+      },
+      {
+        "id": "e-clothes",
+        "kind": "expense",
+        "name": "Giyim",
+        "icon": "shirt",
+        "color": "#A0785A"
+      },
+      {
+        "id": "e-health",
+        "kind": "expense",
+        "name": "Sağlık & bakım",
+        "icon": "heart",
+        "color": "#D2667A"
+      },
+      {
+        "id": "e-gift",
+        "kind": "expense",
+        "name": "Hediye",
+        "icon": "gift",
+        "color": "#B5884A"
+      },
+      {
+        "id": "e-other",
+        "kind": "expense",
+        "name": "Diğer",
+        "icon": "dots",
+        "color": "#8A857C"
+      },
+      {
+        "id": "i-scholarship",
+        "kind": "income",
+        "name": "Burs",
+        "icon": "grad",
+        "color": "#3F8F6B"
+      },
+      {
+        "id": "i-family",
+        "kind": "income",
+        "name": "Aile desteği",
+        "icon": "hand",
+        "color": "#D07A52"
+      },
+      {
+        "id": "i-job",
+        "kind": "income",
+        "name": "İş geliri",
+        "icon": "briefcase",
+        "color": "#4F7FB8"
+      },
+      {
+        "id": "i-gift",
+        "kind": "income",
+        "name": "Hediye",
+        "icon": "gift",
+        "color": "#B5884A"
+      },
+      {
+        "id": "i-other",
+        "kind": "income",
+        "name": "Diğer gelir",
+        "icon": "dots",
+        "color": "#8A857C"
+      }
+    ],
+    "txs": [
+      {
+        "id": "263ec081-1acb-4963-8f3b-3dc1e0296fca",
+        "seq": 1,
+        "createdAt": 1796571551983,
+        "type": "expense",
+        "amount": 10100,
+        "date": "2026-11-01",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "categoryId": "e-food",
+        "note": "kayıt 1"
+      },
+      {
+        "id": "c9fd65a6-59ce-482f-9b8b-02c4d3e1691b",
+        "seq": 2,
+        "createdAt": 1796571551983,
+        "type": "expense",
+        "amount": 10200,
+        "date": "2026-11-02",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "categoryId": "e-food",
+        "note": "kayıt 2"
+      },
+      {
+        "id": "88bdea35-a0b1-428f-9148-58812558ab35",
+        "seq": 3,
+        "createdAt": 1796571551983,
+        "type": "expense",
+        "amount": 10300,
+        "date": "2026-11-03",
+        "accountId": "91d76fe1-a4aa-47f8-8a31-0522c695a9cc",
+        "categoryId": "e-food",
+        "note": "kayıt 3"
+      },
+      {
+        "id": "e0690c18-77c0-4775-b83a-eb959185a68f",
+        "seq": 4,
+        "createdAt": 1796571551983,
+        "type": "expense",
+        "amount": 10400,
+        "date": "2026-11-04",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "categoryId": "e-food",
+        "note": "kayıt 4"
+      },
+      {
+        "id": "d4bd3e9b-a047-43cc-a012-a07d28fbea35",
+        "seq": 5,
+        "createdAt": 1796571551983,
+        "type": "expense",
+        "amount": 10500,
+        "date": "2026-11-05",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "categoryId": "e-food",
+        "note": "kayıt 5",
+        "tags": [
+          "okul"
+        ]
+      },
+      {
+        "id": "1811378b-e2f2-4e5e-8214-56c1b17d87d7",
+        "seq": 6,
+        "createdAt": 1796571551983,
+        "type": "expense",
+        "amount": 10600,
+        "date": "2026-11-06",
+        "accountId": "91d76fe1-a4aa-47f8-8a31-0522c695a9cc",
+        "categoryId": "e-food",
+        "note": "kayıt 6"
+      },
+      {
+        "id": "fbde7be0-fb7e-4f70-b132-53b88934634f",
+        "seq": 7,
+        "createdAt": 1796571551983,
+        "type": "expense",
+        "amount": 10700,
+        "date": "2026-11-07",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "categoryId": "e-food",
+        "note": "kayıt 7"
+      },
+      {
+        "id": "0b9ecff0-fb65-4f7b-8454-ae00a011ba25",
+        "seq": 8,
+        "createdAt": 1796571551983,
+        "type": "expense",
+        "amount": 10800,
+        "date": "2026-11-08",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "categoryId": "e-food",
+        "note": "kayıt 8"
+      },
+      {
+        "id": "a3c1364d-5ca8-4dbc-b704-c5a0f51ecd9d",
+        "seq": 9,
+        "createdAt": 1796571551983,
+        "type": "expense",
+        "amount": 10900,
+        "date": "2026-11-09",
+        "accountId": "91d76fe1-a4aa-47f8-8a31-0522c695a9cc",
+        "categoryId": "e-food",
+        "note": "kayıt 9"
+      },
+      {
+        "id": "743ecb81-ba21-4b1a-b272-5be1e23077ce",
+        "seq": 10,
+        "createdAt": 1796571551984,
+        "type": "expense",
+        "amount": 11000,
+        "date": "2026-11-10",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "categoryId": "e-food",
+        "note": "kayıt 10",
+        "tags": [
+          "okul"
+        ]
+      },
+      {
+        "id": "81fe1442-b413-46eb-86cc-604a93c46215",
+        "seq": 11,
+        "createdAt": 1796571551984,
+        "type": "expense",
+        "amount": 11100,
+        "date": "2026-11-11",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "categoryId": "e-food",
+        "note": "kayıt 11"
+      },
+      {
+        "id": "7cbe36ad-8dc4-4aaa-a381-f5fcc8c24237",
+        "seq": 12,
+        "createdAt": 1796571551984,
+        "type": "expense",
+        "amount": 11200,
+        "date": "2026-11-12",
+        "accountId": "91d76fe1-a4aa-47f8-8a31-0522c695a9cc",
+        "categoryId": "e-food",
+        "note": "kayıt 12"
+      },
+      {
+        "id": "8808f361-e3a7-4494-9e8c-24a9dfe477d8",
+        "seq": 13,
+        "createdAt": 1796571551984,
+        "type": "expense",
+        "amount": 11300,
+        "date": "2026-11-13",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "categoryId": "e-food",
+        "note": "kayıt 13"
+      },
+      {
+        "id": "fcfba702-babd-4338-b058-6c08cdb5bf17",
+        "seq": 14,
+        "createdAt": 1796571551984,
+        "type": "expense",
+        "amount": 11400,
+        "date": "2026-11-14",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "categoryId": "e-food",
+        "note": "kayıt 14"
+      },
+      {
+        "id": "b42f7ef8-fa1e-4227-b768-bf259f36e9b2",
+        "seq": 15,
+        "createdAt": 1796571551984,
+        "type": "expense",
+        "amount": 11500,
+        "date": "2026-11-15",
+        "accountId": "91d76fe1-a4aa-47f8-8a31-0522c695a9cc",
+        "categoryId": "e-food",
+        "note": "kayıt 15",
+        "tags": [
+          "okul"
+        ]
+      },
+      {
+        "id": "392b21e4-f8b1-4b21-b22a-36da5e96339e",
+        "seq": 16,
+        "createdAt": 1796571551984,
+        "type": "expense",
+        "amount": 11600,
+        "date": "2026-11-16",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "categoryId": "e-food",
+        "note": "kayıt 16"
+      },
+      {
+        "id": "38f7d3b6-badd-4b0e-b282-5c346faa6c8e",
+        "seq": 17,
+        "createdAt": 1796571551984,
+        "type": "expense",
+        "amount": 11700,
+        "date": "2026-11-17",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "categoryId": "e-food",
+        "note": "kayıt 17"
+      },
+      {
+        "id": "9b9cf7d9-d811-40cf-b764-c6e8f4387ae2",
+        "seq": 18,
+        "createdAt": 1796571551984,
+        "type": "expense",
+        "amount": 11800,
+        "date": "2026-11-18",
+        "accountId": "91d76fe1-a4aa-47f8-8a31-0522c695a9cc",
+        "categoryId": "e-food",
+        "note": "kayıt 18"
+      },
+      {
+        "id": "335d73e9-ba99-466d-9641-57be8ad442de",
+        "seq": 19,
+        "createdAt": 1796571551984,
+        "type": "expense",
+        "amount": 11900,
+        "date": "2026-11-19",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "categoryId": "e-food",
+        "note": "kayıt 19"
+      },
+      {
+        "id": "77edf526-e610-4708-b1c8-2a9a15901ab9",
+        "seq": 20,
+        "createdAt": 1796571551984,
+        "type": "expense",
+        "amount": 12000,
+        "date": "2026-11-20",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "categoryId": "e-food",
+        "note": "kayıt 20",
+        "tags": [
+          "okul"
+        ]
+      },
+      {
+        "id": "1c7ffb55-51fc-46a7-b0a7-11962ca7a761",
+        "seq": 21,
+        "createdAt": 1796571551984,
+        "type": "expense",
+        "amount": 12100,
+        "date": "2026-11-21",
+        "accountId": "91d76fe1-a4aa-47f8-8a31-0522c695a9cc",
+        "categoryId": "e-food",
+        "note": "kayıt 21"
+      },
+      {
+        "id": "68a470c0-0957-4b7e-a17b-481d91c42e9f",
+        "seq": 22,
+        "createdAt": 1796571551984,
+        "type": "expense",
+        "amount": 12200,
+        "date": "2026-11-22",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "categoryId": "e-food",
+        "note": "kayıt 22"
+      },
+      {
+        "id": "fbcbce69-aa71-4736-b580-b1449eecf31d",
+        "seq": 23,
+        "createdAt": 1796571551984,
+        "type": "expense",
+        "amount": 12300,
+        "date": "2026-11-23",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "categoryId": "e-food",
+        "note": "kayıt 23"
+      },
+      {
+        "id": "6a35fcd7-f520-4c9a-8c9d-0a8a8aea6a91",
+        "seq": 24,
+        "createdAt": 1796571551984,
+        "type": "expense",
+        "amount": 12400,
+        "date": "2026-11-24",
+        "accountId": "91d76fe1-a4aa-47f8-8a31-0522c695a9cc",
+        "categoryId": "e-food",
+        "note": "kayıt 24"
+      },
+      {
+        "id": "e33782b8-2328-44bb-b0d5-d069bbb4f445",
+        "seq": 25,
+        "createdAt": 1796571551984,
+        "type": "expense",
+        "amount": 12500,
+        "date": "2026-11-25",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "categoryId": "e-food",
+        "note": "kayıt 25",
+        "tags": [
+          "okul"
+        ]
+      },
+      {
+        "id": "80ac7466-6234-4d45-83cc-6df9c250dfd1",
+        "seq": 26,
+        "createdAt": 1796571551984,
+        "type": "expense",
+        "amount": 450000,
+        "date": "2026-11-26",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "categoryId": "e-food",
+        "offBudget": true,
+        "note": "gitar"
+      },
+      {
+        "id": "df8b2978-764f-430e-b283-0333af3e5f59",
+        "seq": 27,
+        "createdAt": 1796571551984,
+        "type": "income",
+        "amount": 500000,
+        "date": "2026-11-15",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "categoryId": "i-scholarship"
+      },
+      {
+        "id": "23c00fd6-cbfc-4e87-a0ce-97b6e6a36cdb",
+        "seq": 28,
+        "createdAt": 1796571551984,
+        "type": "transfer",
+        "amount": 62562,
+        "date": "2026-11-20",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "toAccountId": "7c9a11f1-32af-458f-8390-20464e2fef04",
+        "unit": "FON:GTL",
+        "qty": 500,
+        "unitPrice": 125.1234
+      },
+      {
+        "id": "6f575eb6-d50b-4af5-aef8-8fb2d00ba78c",
+        "seq": 29,
+        "createdAt": 1796571551984,
+        "type": "transfer",
+        "amount": 130000,
+        "date": "2026-11-28",
+        "accountId": "7c9a11f1-32af-458f-8390-20464e2fef04",
+        "toAccountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "unit": "BIST:ZPX30",
+        "qty": 5,
+        "unitPrice": 26000
+      },
+      {
+        "id": "d2689708-134c-4b3c-a85c-e9a9e65b095a",
+        "seq": 30,
+        "createdAt": 1796571551984,
+        "type": "transfer",
+        "amount": 300000,
+        "date": "2026-12-01",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "toAccountId": "7c9a11f1-32af-458f-8390-20464e2fef04",
+        "unit": "BIST:THYAO",
+        "qty": 10,
+        "unitPrice": 30000
+      },
+      {
+        "id": "121d2f5b-6d1d-40e3-bf9f-e14ddde86c8e",
+        "seq": 31,
+        "createdAt": 1796571551984,
+        "type": "transfer",
+        "amount": 310000,
+        "date": "2026-11-21",
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "toAccountId": "36ab9778-9e37-4ff3-b1c6-e2382ba23f64",
+        "unit": "gram",
+        "qty": 1,
+        "unitPrice": 310000
+      }
+    ],
+    "valuations": [
+      {
+        "id": "46d518c5-e3d0-4868-bfaa-a2bbf222f663",
+        "seq": 32,
+        "accountId": "8038d523-98e4-41bd-9fb6-417d3789f079",
+        "date": "2026-11-30",
+        "value": 2100000,
+        "createdAt": 1796571551984
+      }
+    ],
+    "plans": [
+      {
+        "id": "d9d3832c-f4c0-4744-a1d2-1f0bf7a84055",
+        "skipped": [],
+        "createdAt": 1796571551984,
+        "kind": "expense",
+        "title": "Kira",
+        "amount": 400000,
+        "accountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+        "freq": "monthly",
+        "startDate": "2026-12-10",
+        "categoryId": "e-housing"
+      }
+    ],
+    "goals": [
+      {
+        "id": "16575371-d380-4b04-b3b1-a8b5577c5f02",
+        "title": "Ev",
+        "target": 20000000,
+        "accountId": "7c9a11f1-32af-458f-8390-20464e2fef04",
+        "createdAt": 1796571551985
+      }
+    ],
+    "settings": {
+      "monthlyBudget": 900000,
+      "reserve": 0,
+      "periodMode": "days30",
+      "theme": "system",
+      "mascot": {
+        "key": "dora",
+        "name": null,
+        "outfit": "plain"
+      },
+      "lang": "tr",
+      "appIconFollows": true,
+      "examUntil": null,
+      "lastAccountId": "86e14787-f735-47e2-8aec-6d309f7b652f",
+      "lastBackupAt": null,
+      "hideTotals": false,
+      "quips": true,
+      "reportCardSeen": null,
+      "hintsSeen": [],
+      "cameos": true,
+      "monthEndFloor": null,
+      "guideVersion": null,
+      "unlockedMascots": [
+        "karafatma",
+        "dora"
+      ],
+      "birthday": "03-14"
+    },
+    "nextSeq": 33
+  }
+}

@@ -8,11 +8,11 @@
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
 import type { Mood } from '../domain/mood';
-import { OUTFITS, type MascotLive } from './render';
+import { outfitFor, SPY_OVER, type MascotLive } from './render';
 import { buildAction, OUTFIT_ACTIONS, reduceFrames, sproutRects, type ActionName, type Frame } from './actions';
 import { onMascotEvent, type MascotEvent } from './events';
 import { dayPhase, type Season } from './seasonal';
-import { eventPool, GREET, jokesFor, popsFor, say as sayLine, TIPS } from './quips';
+import { eventPool, greetFor, jokesFor, MORNING_LOG, NIGHT_LOG, popsFor, say as sayLine, SHAKE, TIPS } from './quips';
 import { CHARACTERS, type Lang, type MascotKey } from './characters';
 import { reactionFor } from './categoryReact';
 import { getState } from '../store/store';
@@ -83,6 +83,12 @@ export interface Lively {
 }
 
 // ── Modül düzeyi: birden çok maskot aynı anda espri yapmasın ──
+/** Gece/sabah kayıt tepkisi günde bir kez (Date.toDateString). */
+let lastNightAt = '';
+let lastMorningAt = '';
+/** Salla tepkisi en sık bu aralıkla. */
+const SHAKE_GAP = 4000;
+let lastShakeAt = 0;
 const QUIP_GAP = 120_000;
 let lastQuipAt = -Infinity;
 let greeted = false;
@@ -128,7 +134,10 @@ export function useLively({ who, lang, name, season = null, exam = false, mood, 
   const active = useActive(ref);
   const uid = 'masc' + useId().replace(/[^a-zA-Z0-9]/g, '');
   // Öncelik: ajan (bakiye gizli) > sınav haftası > özel gün > seçilen kıyafet. Özel durumlar yalnız ana ekranda.
-  const outfit = spy ? 'spy' : home && exam ? 'exam' : home && season ? season : wantOutfit;
+  // Ajan kılığı seçili kıyafetin üstüne giyilir; sınav/özel gün yalnız sade kıyafetin yerine geçer (bkz. seasonal.homeOutfit).
+  const outfit = spy
+    ? wantOutfit.startsWith('spy') ? wantOutfit : wantOutfit === 'plain' ? 'spy' : SPY_OVER + wantOutfit
+    : home && exam && wantOutfit === 'plain' ? 'exam' : home && season && wantOutfit === 'plain' ? season : wantOutfit;
 
   const [frame, setFrame] = useState<Frame | null>(null);
   const [blink, setBlink] = useState(false);
@@ -345,7 +354,8 @@ export function useLively({ who, lang, name, season = null, exam = false, mood, 
         if (!r.current.playing && !c.bubble) {
           const ph = dayPhase(new Date());
           const pool: ActionName[] = ['stretch', 'hop', 'wave', 'turn', 'peek', 'sneeze', 'lookaround'];
-          const own = OUTFIT_ACTIONS[c.outfit] ?? [];
+          const over = c.outfit.startsWith(SPY_OVER);
+          const own = [...(OUTFIT_ACTIONS[c.outfit] ?? []), ...(over ? [...(OUTFIT_ACTIONS.spy ?? []), ...(OUTFIT_ACTIONS[c.outfit.slice(SPY_OVER.length)] ?? [])] : [])];
           for (let k = 0; k < 3; k++) pool.push(...own);
           // Karakterin imza hareketleri daha sık
           for (let k = 0; k < 2; k++) pool.push(...(CHARACTERS[c.who].signature as ActionName[]));
@@ -367,21 +377,8 @@ export function useLively({ who, lang, name, season = null, exam = false, mood, 
       const c = cur.current;
       if (greeted || !c.quips || !c.active) return;
       const ph = dayPhase(new Date());
-      const pool = c.spy
-        ? GREET.spy
-        : c.exam
-          ? GREET.exam
-          : c.season
-            ? GREET[c.season]
-            : ph.monthStart
-              ? GREET.monthStart
-              : ph.mondayMorning
-                ? GREET.monday
-                : ph.morning
-                  ? GREET.morning
-                  : ph.night
-                    ? GREET.night
-                    : null;
+      const kind = c.spy ? 'spy' : c.exam ? 'exam' : c.season ? c.season : ph.monthStart ? 'monthStart' : ph.mondayMorning ? 'monday' : ph.morning ? 'morning' : ph.night ? 'night' : null;
+      const pool = kind ? greetFor(c.who, kind) : null;
       greeted = true;
       if (pool) quip(pool, 1);
     }, 1800);
@@ -396,8 +393,25 @@ export function useLively({ who, lang, name, season = null, exam = false, mood, 
     if (Date.now() - r.current.lastDisguiseAt < 1500) return;
     r.current.lastDisguiseAt = Date.now();
     play(spy ? 'disguise' : 'undisguise');
-    quip(spy ? GREET.spy : GREET.spyOff, 1, true);
+    quip(greetFor(cur.current.who, spy ? 'spy' : 'spyOff'), 1, true);
   }, [spy, play, quip]);
+
+  // Telefonu sallama (yalnız ana ekran maskotu; hareket azaltmada kapalı). İvme ölçer izni gerekmez (Android).
+  useEffect(() => {
+    if (!home || typeof window === 'undefined' || !('DeviceMotionEvent' in window)) return;
+    const onMotion = (ev: DeviceMotionEvent) => {
+      const a = ev.acceleration;
+      if (!a || a.x === null || a.y === null || a.z === null) return;
+      const mag = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+      const c = cur.current;
+      if (mag < 16 || !c.active || c.reduced || Date.now() - lastShakeAt < SHAKE_GAP) return;
+      lastShakeAt = Date.now();
+      play('dizzy');
+      quip(SHAKE, 1, true);
+    };
+    window.addEventListener('devicemotion', onMotion);
+    return () => window.removeEventListener('devicemotion', onMotion);
+  }, [home, play, quip]);
 
   // Uygulama olayları
   useEffect(() => {
@@ -419,10 +433,25 @@ export function useLively({ who, lang, name, season = null, exam = false, mood, 
           const name = reactionFor({ type: e.type, ...info }, c.outfit === 'ledger' ? 'write' : 'note');
           const pool = eventPool(e, c.who);
           const ch = chance;
+          // Gece (23–06) kayıt: esneme + uykulu not, gecede bir kez. Sabah (06–10) günün ilk kaydı: gerinme.
+          const ph = dayPhase(new Date());
+          const day = new Date().toDateString();
+          const nightOwl = e.type !== 'refund' && ph.night && lastNightAt !== day;
+          const earlyBird = e.type !== 'refund' && ph.morning && lastMorningAt !== day;
           r.current.reactTimer = setTimeout(() => {
             const now = cur.current;
             if (!now.active) return;
             play(name);
+            if (nightOwl || earlyBird) {
+              if (nightOwl) lastNightAt = day;
+              if (earlyBird) lastMorningAt = day;
+              setTimeout(() => {
+                if (!cur.current.active) return;
+                play(nightOwl ? 'yawn' : 'stretch');
+                quip(nightOwl ? NIGHT_LOG : MORNING_LOG, 1, true);
+              }, 1400 + 80 * now.priority);
+              return;
+            }
             if (pool) setTimeout(() => quip(pool, ch), 400 + 80 * now.priority);
           }, REACT_DEBOUNCE_MS);
           return;
@@ -449,7 +478,7 @@ export function useLively({ who, lang, name, season = null, exam = false, mood, 
           if (Date.now() - r.current.lastDisguiseAt < 1500) return;
           r.current.lastDisguiseAt = Date.now();
           play(e.hidden ? 'disguise' : 'undisguise');
-          quip(e.hidden ? GREET.spy : GREET.spyOff, 1, true);
+          quip(greetFor(c.who, e.hidden ? 'spy' : 'spyOff'), 1, true);
           return;
         }
       }
@@ -521,7 +550,7 @@ export function useLively({ who, lang, name, season = null, exam = false, mood, 
   const lastEventAt = useCallback(() => r.current.lastEventAt, []);
 
   // ── Kareyi birleştir ──
-  const o = OUTFITS[frame?.outfit ?? outfit] ?? OUTFITS.plain;
+  const o = outfitFor(who, frame?.outfit ?? outfit);
   const sleepy = phase.night || phase.mondayMorning;
   const busy = o.hold ? [o.hold.side] : [];
   const coffeeSide = phase.morning && coffeeLuck && !phase.night ? (!busy.includes('r') ? 'r' : !busy.includes('l') ? 'l' : undefined) : undefined;

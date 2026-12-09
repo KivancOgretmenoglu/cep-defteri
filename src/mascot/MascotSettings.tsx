@@ -1,12 +1,14 @@
 /** Ayarlar: maskot seçimi, adı, ana ekran kıyafeti, espriler, sınav haftası. */
 import { useState } from 'react';
 import * as A from '../domain/actions';
-import { addDays } from '../domain/dates';
+import { addDays, daysInMonth } from '../domain/dates';
+import { useT } from '../i18n';
+import { monthName as monthNameOf } from '../i18n/format';
 import { commit, useStore } from '../store/store';
 import { characterOf, type Lang, type MascotKey } from './characters';
 import { Mascot } from './Mascot';
-import { MascotGrid } from './MascotPicker';
-import { HOME_OUTFITS, OUTFITS } from './render';
+import { MascotGrid, mascotWith } from './MascotPicker';
+import { OUTFITS, wardrobeFor } from './render';
 import { examActive } from './seasonal';
 
 const T = {
@@ -14,8 +16,8 @@ const T = {
   name: { tr: 'Adı', en: 'Name' },
   wardrobe: { tr: 'Ana ekranda giydiği', en: 'Home screen outfit' },
   wardrobeHint: {
-    tr: 'Diğer ekranlarda işine uygun kıyafeti kendisi giyer. Yılbaşı, bayram ve yaz günlerinde de kendiliğinden özel kıyafet giyer.',
-    en: 'On other screens it dresses for the job. On New Year, holidays and summer days it dresses up on its own.',
+    tr: 'Seçtiğin kıyafet ana ekranda ve widget’ta görünür; toplamlar gizliyken üstüne ajan gözlüğü ve fötrü takar. “Sade” seçiliyken gece pijama, yılbaşı, bayram ve yaz günlerinde özel kıyafet giyer. Diğer ekranlarda işine uygun kıyafeti kendisi giyer.',
+    en: 'Your pick shows on the home screen and the widget; with totals hidden it adds spy shades and a fedora on top. With “Plain” it wears pajamas at night and dresses up on New Year, holidays and summer days. On other screens it dresses for the job.',
   },
   quips: { tr: 'Ara sıra espri yapsın', en: 'Crack a joke now and then' },
   quipsHint: { tr: 'Kayıttan sonra kısa, yargılamayan şakalar', en: 'Short, never-judging jokes after you log something' },
@@ -31,7 +33,7 @@ const T = {
   examStop: { tr: 'Kapat', en: 'Turn off' },
 };
 
-export function MascotSettings({ children }: { children?: React.ReactNode }) {
+export function MascotSettings({ iconRow, children }: { iconRow?: React.ReactNode; children?: React.ReactNode }) {
   const lang = useStore((s) => s.data.settings.lang ?? 'tr') as Lang;
   const m = useStore((s) => s.data.settings.mascot);
   const quips = useStore((s) => s.data.settings.quips);
@@ -48,7 +50,7 @@ export function MascotSettings({ children }: { children?: React.ReactNode }) {
       <div className="section-head">
         <h2 id="s-mascot">{T.title[lang]}</h2>
       </div>
-      <MascotGrid value={ch.key} onPick={(k: MascotKey) => setMascot({ key: k })} lang={lang} size={60} />
+      <MascotGrid value={ch.key} onPick={(k: MascotKey) => commit((d) => A.updateSettings(d, { mascot: mascotWith(d.settings.mascot, k) }))} lang={lang} size={60} />
       <p className="muted small">“{ch.intro[lang]}”</p>
       <label className="field">
         <span className="field__label">{T.name[lang]}</span>
@@ -62,10 +64,11 @@ export function MascotSettings({ children }: { children?: React.ReactNode }) {
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
         />
       </label>
+      {iconRow}
       <fieldset className="block">
         <legend>{T.wardrobe[lang]}</legend>
         <div className="wardrobe" role="radiogroup" aria-label={T.wardrobe[lang]}>
-          {HOME_OUTFITS.map((o) => (
+          {wardrobeFor(ch.key).map((o) => (
             <button key={o} role="radio" aria-checked={m?.outfit === o} className={`wardrobe__item ${m?.outfit === o ? 'is-on' : ''}`} onClick={() => setMascot({ outfit: o })}>
               <Mascot who={ch.key} mood="happy" outfit={o} size={64} idle={false} lang={lang} />
               <span>{OUTFITS[o].name[lang]}</span>
@@ -109,7 +112,40 @@ export function MascotSettings({ children }: { children?: React.ReactNode }) {
           </button>
         )}
       </div>
+      <BirthdayRow />
       {children}
     </section>
+  );
+}
+
+/** İsteğe bağlı doğum günü (ay + gün; yıl sorulmaz). O gün maskot parti şapkasıyla kutlar. */
+function BirthdayRow() {
+  const t = useT();
+  const bday = useStore((s) => s.data.settings.birthday ?? null);
+  const [m, d] = bday ? bday.split('-') : ['', ''];
+  const monthNames = Array.from({ length: 12 }, (_, i) => monthNameOf(`2024-${String(i + 1).padStart(2, '0')}`));
+  const days = m ? daysInMonth(`2024-${m}`) : 31;
+  const set = (mm: string, dd: string) => {
+    if (!mm) return commit((x) => A.updateSettings(x, { birthday: null }));
+    const max = daysInMonth(`2024-${mm}`);
+    const day = String(Math.min(Number(dd || '1'), max)).padStart(2, '0');
+    commit((x) => A.updateSettings(x, { birthday: `${mm}-${day}` }));
+  };
+  return (
+    <div className="bday-row">
+      <div>
+        <b>🎂 {t('party.settingsLabel')}</b>
+        <p className="muted small">{t('party.settingsHint')}</p>
+      </div>
+      <div className="bday-row__fields">
+        <select className="input input--small" aria-label={t('party.month')} value={m} onChange={(e) => set(e.target.value, d)}>
+          <option value="">{t('party.none')}</option>
+          {monthNames.map((n, i) => <option key={n} value={String(i + 1).padStart(2, '0')}>{n}</option>)}
+        </select>
+        <select className="input input--small" aria-label={t('party.day')} value={d} disabled={!m} onChange={(e) => set(m, e.target.value)}>
+          {Array.from({ length: days }, (_, i) => String(i + 1).padStart(2, '0')).map((x) => <option key={x} value={x}>{Number(x)}</option>)}
+        </select>
+      </div>
+    </div>
   );
 }

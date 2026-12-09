@@ -19,7 +19,18 @@
             android:launchMode="singleTask"
             android:exported="true">
 
-            <!-- Başlatıcı girişi aşağıdaki activity-alias'larda (her zaman .Icon_fistik; bkz. IconReset.java). -->
+            <!-- Başlatıcı girişi aşağıdaki activity-alias'larda (seçilen maskota göre simge). -->
+
+            <!--
+                Ön kapı (INFO): başlatıcıda simge göstermez, ama "uygulamayı aç" isteyen her yer (Play Store'daki "Aç",
+                getLaunchIntentForPackage) uygulamayı doğrudan buradan açar. Simge takma adlarının hepsi kapalı kalsa
+                bile (bkz. AppIconPlugin) uygulama böylece açılabilir ve simgesini kendisi onarır. Buradan açılan görev
+                bir takma ada bağlı olmadığından simge değişince kapanmaz.
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.INFO" />
+            </intent-filter>
 
             <!-- Derin bağlantı: io.github.kivancogretmenoglu.cepdefteri://add[?type=expense|income] → ekleme sayfası (araç düğmeleri, hızlı ayarlar kutucuğu). -->
             <intent-filter>
@@ -32,9 +43,8 @@
         </activity>
 
         <!--
-            Başlatıcı girişleri. Simge artık maskotu izlemiyor: yalnız .Icon_fistik açık (IconReset.java). Diğer takma adlar
-            silinmedi; eski sürümde açılmış olabilirler ve ana ekrandaki eski kısayollar onlara işaret edebilir.
-            Adlar IconReset.KEYS ile aynı olmalı (".Icon_<anahtar>").
+            Uygulama simgesi = seçilen maskot (AppIconPlugin.java). Her maskot için bir takma ad; aynı anda yalnız biri
+            etkindir. Varsayılan: Fıstık. Adlar AppIconPlugin.KEYS ile aynı olmalı (".Icon_<anahtar>").
         -->
         <activity-alias
             android:name=".Icon_fistik"
@@ -120,16 +130,35 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- Ana ekran aracı: kullanılabilir para, boyuta göre düzen; çiplerden gelen yayınlar (WIDGET_QUICK/WIDGET_REFRESH) açık niyetle gelir. -->
-        <!-- Güncelleme kurulunca simgeyi varsayılana sabitler (IconResetReceiver.java). -->
-        <receiver
-            android:name=".IconResetReceiver"
-            android:exported="false">
+        <activity-alias
+            android:name=".Icon_karafatma"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_karafatma"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_karafatma_round"
+            android:targetActivity=".MainActivity">
             <intent-filter>
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </receiver>
+        </activity-alias>
 
+        <activity-alias
+            android:name=".Icon_dora"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_dora"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_dora_round"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Ana ekran aracı: kullanılabilir para, boyuta göre düzen; çiplerden gelen yayınlar (WIDGET_QUICK/WIDGET_REFRESH) açık niyetle gelir. -->
         <receiver
             android:name=".CepWidgetProvider"
             android:exported="false"
@@ -141,6 +170,22 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/cep_widget_info" />
         </receiver>
+
+        <!-- Simge onarımı: güncelleme ve yeniden başlatma sonrasında başlatıcıda yalnız seçilen simge kalır (IconRepairReceiver.java). -->
+        <receiver
+            android:name=".IconRepairReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Simge değişiminin yedeği: uygulamadan çıktıktan birkaç saniye sonra, süreç dondurulmuş olsa bile (IconJobService.java). -->
+        <service
+            android:name=".IconJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!-- Hızlı ayarlar kutucuğu: "Cep Defteri: + Kayıt" → yeni kayıt sayfası (AddTileService.java). -->
         <service
@@ -170,6 +215,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Bildirimler (Android 13+ çalışma anında izin sorulur) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Yeniden başlatma sonrası simge onarımı ve bildirimler (bildirim eklentisi de bunu zaten ekliyor; yeni izin değil). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Bildirim eklentisinin eklediği kesin alarm izni kaldırılır: Play yalnız alarm/takvim uygulamalarına izin veriyor.
          Eklenti izin yoksa kendiliğinden normal (birkaç dakika kayabilen) zamanlamaya geçer. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />

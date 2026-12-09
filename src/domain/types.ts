@@ -86,6 +86,11 @@ export interface Tx {
   qty?: number;
   /** Varlık hesabı transferinde işlem anındaki birim fiyat (kuruş). amount ≈ qty × unitPrice. */
   unitPrice?: Money;
+  /**
+   * Yalnız gider: aylık bütçeye ve kategori limitlerine sayılmaz (ör. biriktirip alınan gitar, tek seferlik
+   * büyük alışveriş). Bakiyeden düşer; raporlardaki toplam harcamada yer alır. İadesi de bütçe dışıdır.
+   */
+  offBudget?: true;
   createdAt: number;
 }
 
@@ -155,7 +160,7 @@ export interface Settings {
   mascot: MascotPrefs;
   /** Arayüz dili */
   lang: Lang;
-  /** Eski sürümlerde Android simgesi maskotu izliyordu; artık kullanılmıyor (simge hep Fıstık). Eski yedekler için duruyor. */
+  /** Android simgesi seçili maskotu izlesin mi; null = henüz sorulmadı */
   appIconFollows: boolean | null;
   /** Sınav haftası modu bitiş günü (dahil); null = kapalı */
   examUntil: string | null;
@@ -176,6 +181,10 @@ export interface Settings {
   monthEndFloor: Money | null;
   /** Tamamlanan/geçilen spot ışıklı rehberin sürümü; null = hiç görülmedi. */
   guideVersion?: number | null;
+  /** Gizli kodla açılmış maskotlar (src/mascot/secret.ts). */
+  unlockedMascots?: string[];
+  /** Kullanıcının doğum günü "MM-DD" (isteğe bağlı; maskot o gün kutlar). Yıl sorulmaz. */
+  birthday?: string | null;
 }
 
 export interface Data {

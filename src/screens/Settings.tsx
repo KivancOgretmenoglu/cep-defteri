@@ -16,8 +16,11 @@ import { go, openSheet } from '../ui/nav';
 import { useData } from '../ui/hooks';
 import { CatIcon, ACCOUNT_ICONS } from '../ui/icons';
 import { SecuritySettings, NotificationSettings, AutoBackupSettings, WidgetSettings } from '../native/NativeSettings';
+import { appIconSupported, followIcon } from '../native/appIcon';
 import { MascotSettings } from '../mascot/MascotSettings';
+import { SecretCode } from '../mascot/SecretCode';
 import { startGuide } from '../guide/state';
+import { characterOf } from '../mascot/characters';
 import { FeedbackSettings } from '../ui/Feedback';
 import { download, downloadBackup, downloadCSV, RestorePicker, startDemo } from './dataActions';
 
@@ -79,7 +82,7 @@ export function Settings() {
           </ul>
         </section>
 
-        <MascotSettings>
+        <MascotSettings iconRow={appIconSupported() ? <IconFollowRow /> : undefined}>
           <TourReplay />
           <details className="details">
             <summary>{t('set.rulesTitle')}</summary>
@@ -190,7 +193,30 @@ export function Settings() {
         )}
       </div>
       <p className="app-foot">{t('set.foot')}</p>
+      {/* Gizli: en alttayken bir kez daha aşağı kaydırınca açılır */}
+      <SecretCode />
     </div>
+  );
+}
+
+/** Android: uygulama simgesi seçili maskotu izlesin mi. Kapatınca varsayılan (kedi) simgeye döner. */
+function IconFollowRow() {
+  const t = useT();
+  const follows = useStore((s) => s.data.settings.appIconFollows === true);
+  const key = useStore((s) => characterOf(s.data.settings.mascot?.key).key);
+  return (
+    <label className="check-row">
+      <input
+        type="checkbox"
+        checked={follows}
+        onChange={(e) => {
+          const v = e.target.checked;
+          commit((d) => A.updateSettings(d, { appIconFollows: v }));
+          void followIcon(v ? key : 'fistik');
+        }}
+      />
+      <span>{t('icon.setting')}<small>{t('icon.hint')}</small></span>
+    </label>
   );
 }
 

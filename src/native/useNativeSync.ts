@@ -6,16 +6,18 @@
 import { useEffect, useRef } from 'react';
 import { getState, refreshToday, useStore } from '../store/store';
 import { getDevice, useDevice } from '../store/device';
-import { openSheet } from '../ui/nav';
+import { go, openSheet } from '../ui/nav';
 import { isNative } from '../platform';
 import { rescheduleNotifications, onNotificationTap } from './notifications';
 import { updateWidget } from './widget';
 import { ingestWidgetQueue } from './widgetQueue';
 import { useWidgetPrefs } from './widgetPrefs';
+import { usePrices } from '../store/prices';
 import { runAutoBackup } from './autoBackup';
 import { initShortcuts } from './shortcuts';
 import { backedUpToday } from './backupPlan';
 import type { NotifExtra } from './schedule';
+import { checkForUpdate, noteAway, returnDue } from './playStore';
 
 export const DEEP_LINK_SCHEME = 'io.github.kivancogretmenoglu.cepdefteri';
 
@@ -45,6 +47,7 @@ export function parseDeepLink(url: string | undefined | null): { type?: 'expense
 
 function handleNotif(ex: NotifExtra) {
   if (ex.open === 'add') return openSheet({ kind: 'add' });
+  if (ex.open === 'reports') return go('reports');
   const { data } = getState();
   if (data.plans.some((p) => p.id === ex.planId)) openSheet({ kind: 'confirm', planId: ex.planId, due: ex.due });
 }
@@ -86,15 +89,26 @@ function setupOnce() {
         App.addListener('appUrlOpen', ({ url }) => handleDeepLink(url));
         App.addListener('appStateChange', ({ isActive }) => {
           if (isActive) {
+            // Uygulamaya her dönüşte (kısa ayrılışlar hariç) Play'de yeni sürüm var mı: varsa "Güncelle" penceresi.
+            if (returnDue()) void checkForUpdate();
             refreshToday();
             void ingestWidgetQueue();
             syncNow({ backupIfStale: true });
           } else {
+            noteAway();
             // Arka plana geçerken: bekleyen (gecikmeli) araç güncellemesini beklemeden en son veriyi gönder.
             syncWidgetNow();
             flushBackup();
           }
         });
+        // Arka plana geçiş "pause" ile başlar (appStateChange'den birkaç yüz ms önce): araç ve bekleyen yedek hemen
+        // gönderilir. Simge değişimi uygulamanın görevini kapatacaksa (AppIconPlugin) bu işler o andan önce biter.
+        App.addListener('pause', () => {
+          syncWidgetNow();
+          flushBackup();
+        });
+        // Play'de yeni sürüm varsa açılışta "Güncelle" penceresi.
+        void checkForUpdate();
         const launch = await App.getLaunchUrl().catch(() => undefined);
         handleDeepLink(launch?.url);
         // Araçtaki çiplerle uygulama kapalıyken eklenen kayıtlar
@@ -119,6 +133,9 @@ export function useNativeSync(): void {
   const notif = useDevice((p) => p.notifications);
   const abEnabled = useDevice((p) => p.autoBackup.enabled);
   const widgetPrefs = useWidgetPrefs();
+  // Araçta portföy satırı açıksa fiyatlar değişince de güncellenir.
+  const priceBook = usePrices().book;
+  const pricesKey = widgetPrefs.showPortfolio ? priceBook : null;
   const first = useRef(true);
 
   useEffect(() => setupOnce(), []);
@@ -134,7 +151,7 @@ export function useNativeSync(): void {
     clearTimeout(widgetTimer);
     widgetTimer = setTimeout(() => void updateWidget(data, today, mode), 300);
     return () => clearTimeout(widgetTimer);
-  }, [data, today, mode, widgetPrefs]);
+  }, [data, today, mode, widgetPrefs, pricesKey]);
 
   // Bildirimler: daha pahalı, 1.5 sn gecikmeyle.
   useEffect(() => {

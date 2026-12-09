@@ -18,6 +18,10 @@ import org.json.JSONException;
  * readQueue()         : araçtaki çiplerle eklenmiş, henüz işlenmemiş kayıtlar → { queue: "<JSON dizi metni>" }.
  *                       Kuyruk silinmez; uygulama işledikten sonra ackQueue çağırır.
  * ackQueue({ ids })   : ids = qid'lerin JSON dizi metni; bunlar kuyruktan çıkarılır → { remaining }.
+ *
+ * Yöntemler hata fırlatmaz, isteği reddeder: Capacitor eklentiden kaçan hatayı yeniden fırlatır ve uygulama
+ * kapanır. update açılışta çağrıldığı için böyle bir hata uygulamanın hiç açılmaması demek olurdu (ör. bir
+ * başlatıcının aracı beklenmedik bir boyutta bildirmesi).
  */
 @CapacitorPlugin(name = "WidgetBridge")
 public class WidgetBridgePlugin extends Plugin {
@@ -29,23 +33,35 @@ public class WidgetBridgePlugin extends Plugin {
             call.reject("payload eksik");
             return;
         }
-        Context ctx = getContext();
-        CepWidgetProvider.prefs(ctx).edit().putString(CepWidgetProvider.KEY, payload).apply();
-        CepWidgetProvider.refreshAll(ctx);
-        call.resolve();
+        try {
+            Context ctx = getContext();
+            CepWidgetProvider.prefs(ctx).edit().putString(CepWidgetProvider.KEY, payload).apply();
+            CepWidgetProvider.refreshAll(ctx);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("araç güncellenemedi", e);
+        }
     }
 
     @PluginMethod
     public void refresh(PluginCall call) {
-        CepWidgetProvider.refreshAll(getContext());
-        call.resolve();
+        try {
+            CepWidgetProvider.refreshAll(getContext());
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("araç yenilenemedi", e);
+        }
     }
 
     @PluginMethod
     public void readQueue(PluginCall call) {
-        JSObject ret = new JSObject();
-        ret.put("queue", CepWidgetProvider.readQueue(getContext()));
-        call.resolve(ret);
+        try {
+            JSObject ret = new JSObject();
+            ret.put("queue", CepWidgetProvider.readQueue(getContext()));
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("kuyruk okunamadı", e);
+        }
     }
 
     @PluginMethod
@@ -66,9 +82,13 @@ public class WidgetBridgePlugin extends Plugin {
             call.reject("ids geçersiz");
             return;
         }
-        int remaining = CepWidgetProvider.ackQueue(getContext(), set);
-        JSObject ret = new JSObject();
-        ret.put("remaining", remaining);
-        call.resolve(ret);
+        try {
+            int remaining = CepWidgetProvider.ackQueue(getContext(), set);
+            JSObject ret = new JSObject();
+            ret.put("remaining", remaining);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("kuyruk güncellenemedi", e);
+        }
     }
 }

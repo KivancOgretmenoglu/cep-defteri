@@ -18,6 +18,8 @@ export interface Toast {
   text: string;
   undo?: boolean;
   tone?: 'ok' | 'error';
+  /** Geri al yerine özel bir düğme (ör. güncellemeden sonra "Yeniden başlat"). */
+  action?: { label: string; run: () => void };
 }
 
 interface State {
@@ -66,9 +68,9 @@ function persist(data: Data): boolean {
   return ok;
 }
 
-export function showToast(text: string, opts: { undo?: boolean; tone?: Toast['tone']; ms?: number } = {}) {
+export function showToast(text: string, opts: { undo?: boolean; tone?: Toast['tone']; ms?: number; action?: Toast['action'] } = {}) {
   clearTimeout(toastTimer);
-  const t: Toast = { id: ++toastSeq, text, undo: opts.undo, tone: opts.tone ?? 'ok' };
+  const t: Toast = { id: ++toastSeq, text, undo: opts.undo, tone: opts.tone ?? 'ok', action: opts.action };
   emit({ toast: t });
   toastTimer = setTimeout(() => {
     if (state.toast?.id === t.id) {
@@ -141,6 +143,11 @@ export function setMode(mode: storage.Mode, demoData?: Data) {
 
 export function dismissWarning() {
   emit({ warning: null });
+}
+
+/** Açılıştan sonra biten bir işin uyarısını gösterir (ör. otomatik yedekten onarım). */
+export function showWarning(warning: Key) {
+  emit({ warning });
 }
 
 // Başka bir sekmede yapılan değişiklikleri al.

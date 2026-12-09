@@ -3,6 +3,10 @@ import type { Dict } from './core';
 import { plural } from './grammar';
 import { hintsEn } from './hints.en';
 import { assetsEn } from './assets.en';
+import { stocksEn } from './stocks.en';
+import { offBudgetEn } from './offbudget.en';
+import { growthEn } from './growth.en';
+import { portfolioEn } from './portfolio.en';
 import { defaultsEn } from './defaults.en';
 import { ringsEn } from './rings.en';
 import { planEn } from './plan.en';
@@ -14,6 +18,10 @@ import { accdelEn } from './accdel.en';
 export const en: Dict = {
   ...hintsEn,
   ...assetsEn,
+  ...stocksEn,
+  ...offBudgetEn,
+  ...growthEn,
+  ...portfolioEn,
   ...defaultsEn,
   'err.validDate': "Pick a valid date.",
   'err.futureDate': "You can't log something in the future. Add a plan for upcoming payments instead.",
@@ -80,6 +88,13 @@ export const en: Dict = {
   'err.goalTargetPositive': "The goal amount must be greater than zero.",
   'err.limitPositive': "The limit must be greater than zero.",
   'storage.unreadable': "Your saved data couldn't be read. The damaged copy was kept on this device; you can restore your latest backup.",
+  'storage.repaired': "The fund and stock opening amounts the previous version couldn't read have been restored. Entries you added meanwhile are kept.",
+  'storage.recovered': "Some entries in your saved data can't be shown in this version. They weren't deleted; a separate copy is kept on this device.",
+  'storage.restored': "Your data that the previous version couldn't read has been restored.",
+  'storage.repairMissing': "The previous version couldn't read some fund/stock opening amounts and no earlier copy was found. Check the opening amounts in your investment account and re-enter any that are missing.",
+  'crash.title': "Something went wrong",
+  'crash.body': "The screen failed to draw. Your data is still on this phone; nothing was deleted. Try again; if it keeps happening, don't uninstall the app — send us a screenshot of this screen.",
+  'crash.retry': "Try again",
   'store.unexpected': "Something unexpected went wrong; nothing was saved.",
   'store.undone': "Undone",
   'nav.home': "Home",
@@ -152,6 +167,8 @@ export const en: Dict = {
   'home.perDayPre': "about",
   'home.perDayPost': " a day",
   'home.inDaily': "In everyday accounts",
+  'home.nowTitle': "Money in your accounts",
+  'home.afterPayments': "Spendable after payments",
   'home.upcomingPayments': "Upcoming payments",
   'home.plannedInvest': "Planned investing",
   'home.reserve': "Savings you set aside",
@@ -405,6 +422,12 @@ export const en: Dict = {
   'onb.back': "Back",
   'onb.title': "Let's keep track of where your money comes from and where it goes.",
   'onb.hello': "I'm {name}, your sidekick",
+  'icon.q': "Should the app icon change with your sidekick?",
+  'icon.hint': "Your home screen icon becomes your sidekick's face. It changes once you leave the app. On some phones (e.g. Xiaomi) the new icon may land on another home screen page, or you may need to re-add the shortcut.",
+  'icon.yes': "Yes, change it",
+  'icon.no': "No, keep the cat",
+  'icon.setting': "App icon follows your sidekick",
+  'icon.pending': "The icon will change once you leave the app.",
   'onb.body': "First, tell me where your money is right now. These amounts aren't counted as income; they're just your starting point. You can rename the accounts later.",
   'onb.formLabel': "Starting balances",
   'onb.bank': "In your bank account",

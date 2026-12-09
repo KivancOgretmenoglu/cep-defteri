@@ -4,7 +4,7 @@
 
 ## 1. Android APK (önerilen: gerçek uygulama)
 
-**APK'yı indir:** telefonda <https://github.com/KivancOgretmenoglu/cep-defteri/releases/latest> adresini aç, `CepDefteri-1.0.N.apk` dosyasına dokun.
+**APK'yı indir:** telefonda <https://github.com/KivancOgretmenoglu/cep-defteri/releases/latest> adresini aç, `CepDefteri-1.1.N.apk` dosyasına dokun.
 
 **Kur:** indirilen dosyayı aç. Android "bilinmeyen uygulamaları yükleme" izni isterse tarayıcına (Chrome) bu izni ver ve **Yükle**'ye dokun. Play Protect uyarısı çıkarsa *Yine de yükle* de: uygulama Play Store'dan gelmediği için bu uyarı normal.
 
@@ -43,12 +43,22 @@ Tasarım "önce sahne"dir: maskotun kendi sahnesi (kedi: sıcak oda + kilim, bay
 
 **Hızlı ayarlar kutucuğu**: bildirim panelini aşağı çek → kalem/düzenle → *Cep Defteri: + Kayıt* kutucuğunu panele sürükle. Dokununca panel kapanır ve yeni kayıt sayfası açılır (ekran kilitliyse önce kilit açılır). `AddTileService.java`; Android 14+ `startActivityAndCollapse(PendingIntent)`, öncesinde `Intent` sürümü kullanılır.
 
-**Uygulama simgesi: hep Fıstık.** Eski sürümlerde simge seçilen maskotu izleyebiliyordu (her maskot için bir `<activity-alias>`, yalnız biri açık). Samsung One UI gibi başlatıcılar giriş kapanınca ana ekrandaki eski kısayolu silmiyor; kısayol kapalı girişe bağlı kalıyor ve dokununca uygulama yerine **Uygulama bilgileri** açılıyordu. Özellik bu yüzden kaldırıldı:
-- Manifest'teki `.Icon_<anahtar>` takma adları silinmedi (eski kısayollar ve kayıtlı açık/kapalı durumları geçerli bir bileşene işaret etsin); yalnız `.Icon_fistik` manifest'te açık.
-- `IconReset.java` varsayılanı açar, elle açılmış diğer takma adları manifest durumuna (kapalı) döndürür. İki yerden çağrılır: **güncelleme kurulur kurulmaz** `IconResetReceiver` (`MY_PACKAGE_REPLACED`; uygulama açılmadan, bozuk kısayol kendiliğinden düzelir) ve yedek olarak her açılışta `MainActivity.onCreate`. Durum zaten doğruysa hiçbir şey yazmaz.
-- Kayıtlardaki `settings.appIconFollows` alanı eski yedekler için duruyor, kullanılmıyor.
-- Takma adları manifest'ten silme ya da yeniden adlandırma: eski kısayollar ve kayıtlı durumlar boşa düşer, başlatıcıda hiç giriş kalmayabilir.
-Bildirime dokunma, ana ekran aracı ve `://add` derin bağlantısı takma adlardan bağımsız çalışır: derin bağlantı doğrudan `MainActivity`'ye gider, araç ve bildirimler etkin takma adın (`.Icon_fistik`) başlatma niyetini kullanır.
+**Uygulama simgesi = maskot**: simge seçilen maskotu (Fıstık, Bilge, Ceviz, Diken, Karamel, Pamuk; gizli kodla Hamamcan ve Dora) izleyebilir. Manifest'te her maskot için bir `<activity-alias>` (`.Icon_<anahtar>`) vardır; yalnız biri etkindir (varsayılan Fıstık). JS tarafı `src/native/appIcon.ts` (`appIconSupported()`, `setAppIcon(key)` → `'changed' | 'pending' | 'failed'`, `followIcon(key)` (kullanıcı seçiminde; değişim çıkışa kaldıysa "Simge, uygulamadan çıkınca değişecek" bildirimi), `getAppIcon()`; tarayıcıda hiçbir şey yapmaz). Kural: **uygulamanın açıldığı takma ad (görevin kökü) uygulama ekrandayken kapatılmaz**:
+- Neden: o takma ad uygulama ekrandayken kapatılırsa Android görevi kaldırır (`DONT_KILL_APP` olsa da) ve uygulama kendiliğinden kapanır; bazı başlatıcılar ana ekranda işe yaramayan bir kısayol bırakır. 1.1.186'ya kadar simge uygulama açıkken değiştiriliyordu; Xiaomi/HyperOS'ta (Redmi Note 14) "uygulama açılmıyor" diye bildirildi.
+- **Hemen** (`AppIconPlugin.settleIfSafe`; `setIcon` ve açılışta `MainActivity.onCreate`): görevin kökü istenen simge ya da hiçbir takma ad değilse (araçtan, bildirimden, Play'deki **Aç**'tan açıldıysa) simge seçimle birlikte değişir. Görev okunamazsa dokunulmaz.
+- **Çıkışta** (`MainActivity.onStop` → `AppIconPlugin.planLeave`): görev etkilenmeyecekse simge hemen değişir; kapanacaksa 0,3 sn sonra (JS'in arka plana geçiş işleri, araç ve yedek, `pause` olayıyla başlayıp biter) görev `finishAndRemoveTask()` ile kaldırılır ("son uygulamalar"da açılmayan kart kalmasın) ve simge değişir. Ekran döndürmede, ekran kapatılınca ve uygulamanın açtığı başka bir ekran (dosya seçici, paylaşım, Play'in güncelleme penceresi) görevin üstündeyken yapılmaz; sonraki çıkışa kalır. Kullanıcı bu arada döndüyse (`onScreen`, sistemin bildirdiği önem düzeyi "görünür", ya da iş 5 sn'den geç çalıştıysa) yapılmaz.
+- **Yedek iş** (`IconJobService`, `JobScheduler`, çıkıştan 1,5 sn sonra): HyperOS arka plana geçen uygulamayı hemen dondurabilir; 1.1.187'de simgenin Redmi Note 14'te hiç değişmemesinin en olası nedeni buydu (değişim çıkıştan bir saniye sonra yapılıyordu, süreç o arada dondurulunca hiç yapılmadı). Sistem işi çalıştırmak için süreci uyandırır (öldürüldüyse başlatır); `AppIconPlugin.applyAway` uygulama ekranda değilse kapanacak simgeden açılmış görevleri `AppTask.finishAndRemoveTask()` ile kaldırıp simgeyi değiştirir, ekrandaysa (ya da bilinemiyorsa) yalnız güvenli kısmı yapar. Uygulama ekrana dönünce iş iptal edilir. Güncelleme (`MY_PACKAGE_REPLACED`) ve yeniden başlatma (`BOOT_COMPLETED`) sonrasında `IconRepairReceiver` da `applyAway` çağırır.
+- `AppIconPlugin.ensureLauncher` her an güvenlidir: hiç etkin takma ad yoksa istenen simgeyi açar, hiçbirini kapatmaz (açılışta, `setIcon`'da, araç bir yayın alınca).
+- İstenen simge: son seçim; seçim kaydı yoksa etkin olan (birden çoksa varsayılan dışındaki ilki); hiçbiri yoksa Fıstık.
+- **Ön kapı**: `MainActivity`'de başlatıcıda görünmeyen bir `MAIN` + `INFO` girişi var. Bütün takma adlar kapalı kalsa bile (Android başlatıcıda yalnız "Uygulama bilgileri"ni açan yapay bir simge gösterir) uygulama Play Store'daki **Aç** düğmesiyle (`getLaunchIntentForPackage`) açılır ve simgesini kendisi onarır. Bazı telefonlar (ör. Xiaomi'de "otomatik başlatma" izni yoksa) güncelleme/yeniden başlatma yayınlarını iletmez; o zaman bu yol ya da araçtaki Gider/Gelir düğmeleri kalır.
+- Geçmiş: Aralık 2026'da eski koddan derlenen 1.0.181–184'te Hamamcan (`karafatma`) ve Dora takma adları yoktu; simgesi bunlardan biri olan kullanıcıda başlatıcıda giriş kalmadı, 1.0.183 Fıstık'ı açtı, bu takma adlar geri gelince iki simge açık kalabildi.
+- Bazı başlatıcılar yeni simgeyi birkaç saniye (bazen telefonu yeniden başlatana kadar) geç gösterir; bazıları (ör. Samsung One UI, bazı Xiaomi sürümleri) değişiklikte **ana ekrandaki kısayolu kaldırır** ya da yeni simgeyi yeni bir uygulama gibi ana ekranın başka bir sayfasına koyar; kullanıcı onu eski yerine taşır ya da çekmeceden yeniden sürükler. Ana ekran aracı etkilenmez.
+- Gerçek kod taklit Android sınıflarıyla 25 senaryoda denendi (çıkış, hemen dönüş, dosya seçici, ekran kapatma, araçtan açılış, döndürme, süreç dondurulup yedek işle uyanma, donukken kullanıcının dönmesi, iş yarışı, geri tuşu, süreç ölümü, güncelleme alıcısı uygulama ekrandayken/değilken, iki simge açık, görev okunamıyor, API 28, önem düzeyi bilinemiyor); değişmezler: başlatıcı hiçbir an simgesiz kalmaz, ekrandaki görevin simgesi kapatılmaz.
+- Tarayıcı / PWA sürümünde simge değiştirilemez; web simgesi her zaman Fıstık'tır.
+
+**Yerel kodda hata uygulamayı kapatmaz**: Capacitor, bir eklenti yönteminden kaçan hatayı yeniden fırlatır ve uygulama kapanır; açılışta çağrılan bir yöntemde bu "uygulama hiç açılmıyor" demektir. Bu yüzden `WidgetBridgePlugin`, `AppIconPlugin` ve `ShortcutsPlugin` yöntemleri hatayı yakalayıp isteği reddeder (JS tarafı reddi zaten sessizce geçer). Araç (`CepWidgetProvider`) uygulamayla aynı süreçte çalışır: tüm yayınları hata yakalayarak işler; başlatıcı boyutlu düzeni (Android 12+ boyut haritası) reddederse tek düzene düşer, o da olmazsa araç önceki hâliyle kalır.
+
+Bildirime dokunma, ana ekran aracı ve `://add` derin bağlantısı takma adlardan bağımsız çalışır: derin bağlantı doğrudan `MainActivity`'ye gider, araç ve bildirimler etkin takma adın başlatma niyetini kullanır.
 
 **Aracı / kutucuğu uygulamadan ekleme**: `ShortcutsPlugin.java` (eklenti adı `Shortcuts`) sistemin ekleme pencerelerini açar; JS tarafı `src/native/shortcuts.ts` (`pinWidgetSupported()`, `addTileSupported()`, `requestPinWidget()`, `requestAddTile()`; destek bayrakları açılışta `initShortcuts()` ile bir kez okunur, o zamana dek ve tarayıcıda `false`).
 - Araç: Android 8+ (API 26) ve başlatıcı destekliyorsa `AppWidgetManager.requestPinAppWidget(CepWidgetProvider)`. Sonuç `'ok'` yalnız pencerenin gösterildiğini söyler; kullanıcının aracı gerçekten bırakıp bırakmadığı bildirilmez. Başlatıcı desteklemiyorsa `'unsupported'`.
@@ -58,7 +68,7 @@ Bildirime dokunma, ana ekran aracı ve `://add` derin bağlantısı takma adlard
 
 **Otomatik yedek** (*Ayarlar → Otomatik yedek*, varsayılan açık): her gün bir kopya `Belgeler/CepDefteri/cep-defteri-otomatik-YYYY-AA-GG.json` dosyasına yazılır (gün içinde veri değişirse o günün dosyası güncellenir), son 7 gün tutulur. Bu klasör **uygulamayı silsen de kalır**: yeniden kurunca *Ayarlar → Yedekten geri yükle* ile oradaki en yeni dosyayı seç. Örnek veri ve boş veri yedeklenmez. Android 10 ve öncesinde ilk seferde dosya izni istenebilir (*Şimdi yedekle*). Tarayıcı sürümünde son 5 günün kopyası tarayıcının kendi deposunda tutulur ve aynı karttan geri yüklenir; 14 gündür yedek dosyası indirilmediyse nazik bir hatırlatma çıkar.
 
-Kod: `src/lock/` (kilit), `src/native/` (bildirim planı, araç köprüsü, otomatik yedek, eşitleme), `android/app/src/main/java/.../CepWidgetProvider.java` ve `WidgetBridgePlugin.java` (araç, çip kuyruğu ve JS köprüsü), `AddTileService.java` (hızlı ayarlar kutucuğu), `IconReset.java` + `IconResetReceiver.java` (simgeyi varsayılana sabitler), `ShortcutsPlugin.java` (araç/kutucuk ekleme istekleri).
+Kod: `src/lock/` (kilit), `src/native/` (bildirim planı, araç köprüsü, otomatik yedek, eşitleme), `android/app/src/main/java/.../CepWidgetProvider.java` ve `WidgetBridgePlugin.java` (araç, çip kuyruğu ve JS köprüsü), `AddTileService.java` (hızlı ayarlar kutucuğu), `AppIconPlugin.java` (simge), `ShortcutsPlugin.java` (araç/kutucuk ekleme istekleri).
 
 **Simgeler ve görseller** maskot tanımlarından (`src/mascot/characters.ts`) üretilir: başlatıcı simgeleri (her maskot için kare, yuvarlak ve uyarlanabilir; zemin `palette.iconBg`), varsayılan `ic_launcher*` ve açılış ekranı (Fıstık, kâğıt zemin `#F4EFE6`), araç görselleri: sahne zeminleri `drawable-nodpi/widget_scene_<anahtar>_mini|strip|square|wide|tall.png` (2:1, ≈3.3:1, 1:1, 2:1, 1.2:1), saydam maskot kareleri `widget_anim_<anahtar>_0…5.png` ile `_write` / `_noted` pozları (kare sayısı `CepWidgetProvider.FRAMES` ile aynı olmalı), küçük araç büstleri `widget_bust_<anahtar>[_write|_noted].png` ve bunların hepsinin gizli ajan takımı (`widget_anim_<anahtar>_spy_*`, `widget_bust_<anahtar>_spy*`), maskot renginde dalgalı (ripple) düğme şekilleri `drawable/widget_btn|btn_soft|chip|fab_<anahtar>.xml`, çerçeve `widget_frame_<anahtar>.xml` ve renkleri `values(-night)/widget_mascot_colors.xml` (betikteki `WIDGET_BTN`; yazı kontrastı 4.5'in altındaysa betik durur), ayrıca `widget_mascot_<anahtar>.png` + `widget_preview.png`. Araç görselleri küçük bir piksel ızgarasında çizilip tam sayı katla büyütülür ve dizinli (palet) PNG olarak yazılır (hepsi ≈ 600 KB) ve web simgeleri `public/icon*.png`, `public/icon.svg`. Maskot değişince yeniden üret:
 
@@ -70,7 +80,7 @@ Betik tarayıcı gerektirmez (PNG'yi kendisi kodlar); maskot pikselleri keskin k
 
 ### APK nasıl üretiliyor?
 
-`.github/workflows/android.yml` her gönderimde testleri çalıştırır, web uygulamasını derler, Capacitor ile Android projesine gömer ve `assembleRelease` ile APK üretir. Varsayılan daldaki her derleme *Releases* sayfasına `v1.0.<çalıştırma no>` olarak eklenir.
+`.github/workflows/android.yml` her gönderimde testleri çalıştırır, web uygulamasını derler, Capacitor ile Android projesine gömer ve `assembleRelease` ile APK üretir. Varsayılan daldaki her derleme *Releases* sayfasına `v1.1.<çalıştırma no>` olarak eklenir.
 
 ### Kalıcı imza anahtarı (bir kez yapılır)
 
@@ -101,7 +111,7 @@ cd android && ./gradlew assembleDebug   # app/build/outputs/apk/debug/app-debug.
 
 ## 2. Tarayıcıdan "uygulama olarak yükle" (Android ve iPhone)
 
-Bunun için uygulamanın bir adreste yayında olması gerekir. Depo ayarlarında **Settings → Pages → Source: GitHub Actions** seçilince `.github/workflows/pages.yml` uygulamayı <https://cepdefteri.com.tr/uygulama/> adresinde yayınlar (alan adının kökü tanıtım sayfasıdır).
+Bunun için uygulamanın bir adreste yayında olması gerekir. Depo ayarlarında **Settings → Pages → Source: GitHub Actions** seçilince `.github/workflows/pages.yml` uygulamayı <https://kivancogretmenoglu.github.io/cep-defteri/> adresinde yayınlar.
 
 - **Android (Chrome):** adresi aç, ⋮ menüsünden **Uygulamayı yükle / Ana ekrana ekle**'ye dokun.
 - **iPhone (Safari):** adresi aç, Paylaş düğmesinden **Ana Ekrana Ekle**'ye dokun. iPhone'a APK kurulamaz; bu yol iPhone için tek seçenek.

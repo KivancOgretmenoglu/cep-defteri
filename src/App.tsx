@@ -4,11 +4,14 @@ import { CelebrateHost } from './ui/Celebrate';
 import { resumeTxDraft } from './sheets/txDraft';
 import { Plus, House, ListOrdered, CalendarRange, ChartColumn, Sprout, Settings as Gear, AlertTriangle, FlaskConical, Undo2, X, HandCoins } from 'lucide-react';
 import { dismissWarning, hideToast, setMode, undo, useStore } from './store/store';
+import { finishCrossRepair } from './store/crossRepair';
 import { go, openSheet, useNav, closeSheet, type Screen } from './ui/nav';
 import { Home } from './screens/Home';
 import { LockGate } from './lock/LockGate';
 import { useNativeSync } from './native/useNativeSync';
 import { useMascotTheme } from './mascot/theme';
+import { characterOf } from './mascot/characters';
+import { followIcon, setAppIcon } from './native/appIcon';
 import { usePriceRefreshOnOpen } from './store/prices';
 import { TxSheet, RefundSheet, ConfirmSheet } from './sheets/TxSheet';
 import { useT } from './i18n';
@@ -30,6 +33,7 @@ const GoalSheet = lazyNamed(() => import('./sheets/OtherSheets'), 'GoalSheet');
 const LimitSheet = lazyNamed(() => import('./sheets/OtherSheets'), 'LimitSheet');
 const PlanSheet = lazyNamed(() => import('./sheets/OtherSheets'), 'PlanSheet');
 const ValuationSheet = lazyNamed(() => import('./sheets/OtherSheets'), 'ValuationSheet');
+const PositionSheet = lazyNamed(() => import('./sheets/PositionSheet'), 'PositionSheet');
 const GuideHost = lazyNamed(() => import('./guide/Coach'), 'GuideHost');
 const CameoHost = lazyNamed(() => import('./mascot/cameo/Cameo'), 'CameoHost');
 const ScrollPeek = lazyNamed(() => import('./mascot/peek/ScrollPeek'), 'ScrollPeek');
@@ -40,6 +44,7 @@ const Settings = lazyNamed(() => import('./screens/Settings'), 'Settings');
 const OccurrenceSheet = lazyNamed(() => import('./sheets/PlanSheets'), 'OccurrenceSheet');
 const CancelPlanSheet = lazyNamed(() => import('./sheets/PlanSheets'), 'CancelPlanSheet');
 const ReportCardSheet = lazyNamed(() => import('./sheets/ReportCardSheet'), 'ReportCardSheet');
+const LetterSheet = lazyNamed(() => import('./sheets/LetterSheet'), 'LetterSheet');
 const FloorSheet = lazyNamed(() => import('./sheets/FloorSheet'), 'FloorSheet');
 
 const NAV: { screen: Screen; label: Key; icon: typeof House; phone: boolean }[] = [
@@ -70,6 +75,22 @@ function useTheme() {
     if (theme === 'system') root.removeAttribute('data-theme');
     else root.setAttribute('data-theme', theme);
   }, [theme]);
+}
+
+/**
+ * Android: "simge maskotu izlesin" açıksa maskot değişince uygulama simgesi de değişir. Açılışta seçim sessizce
+ * yeniden bildirilir; kullanıcı maskotu değiştirince değişimin çıkışa kaldığı kısa bir bildirimle söylenir.
+ */
+function useAppIconSync() {
+  const key = useStore((s) => characterOf(s.data.settings.mascot?.key).key);
+  const follows = useStore((s) => s.data.settings.appIconFollows === true);
+  const mode = useStore((s) => s.mode);
+  const prevKey = useRef<string | null>(null);
+  useEffect(() => {
+    const keyChanged = prevKey.current !== null && prevKey.current !== key;
+    prevKey.current = key;
+    if (follows && mode === 'real') void (keyChanged ? followIcon(key) : setAppIcon(key));
+  }, [key, follows, mode]);
 }
 
 /** <html lang> dil değişince güncellenir. */
@@ -113,12 +134,16 @@ function SheetBody() {
       return <CancelPlanSheet planId={sheet.planId} />;
     case 'reportCard':
       return <ReportCardSheet month={sheet.month} />;
+    case 'letter':
+      return <LetterSheet month={sheet.month} />;
     case 'account':
       return <AccountSheet key={sheet.accountId ?? 'new-' + sheet.kindPreset} accountId={sheet.accountId} kindPreset={sheet.kindPreset} />;
     case 'plan':
-      return <PlanSheet key={sheet.planId ?? 'new'} planId={sheet.planId} preset={sheet.preset} />;
+      return <PlanSheet key={sheet.planId ?? 'new'} planId={sheet.planId} preset={sheet.preset} draft={sheet.draft} />;
     case 'valuation':
-      return <ValuationSheet accountId={sheet.accountId} />;
+      return <ValuationSheet accountId={sheet.accountId} unit={sheet.unit} />;
+    case 'position':
+      return <PositionSheet accountId={sheet.accountId} unit={sheet.unit} />;
     case 'goal':
       return <GoalSheet goalId={sheet.goalId} accountId={sheet.accountId} />;
     case 'category':
@@ -145,6 +170,11 @@ function Toast() {
             <Undo2 size={16} /> {t('common.undo')}
           </button>
         )}
+        {toast.action && (
+          <button className="toast__undo" onClick={() => { hideToast(); toast.action!.run(); }}>
+            {toast.action.label}
+          </button>
+        )}
         <button className="icon-btn icon-btn--small" onClick={hideToast} aria-label={t('common.close')}><X size={16} /></button>
       </div>
     </div>
@@ -155,9 +185,12 @@ export function App() {
   const t = useT();
   useTheme();
   useMascotTheme();
+  useAppIconSync();
   usePriceRefreshOnOpen();
   useHtmlLang(t.lang);
   useNativeSync();
+  // 1.0.181–184'ün düşürdüğü yatırım bilgisi cihazdaki kopyalarda yoksa otomatik yedeklerden geri konur (bir kez).
+  useEffect(() => void finishCrossRepair(), []);
   const { screen, sheet } = useNav();
   const mode = useStore((s) => s.mode);
   const warning = useStore((s) => s.warning);

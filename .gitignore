@@ -7,4 +7,3 @@ screenshots-tmp
 *.jks
 *.keystore
 .claude/worktrees
-_site
