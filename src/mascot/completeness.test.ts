@@ -87,9 +87,28 @@ describe('her maskot her tabloda', () => {
     }
   });
 
-  it('Android: simge takma adı, eklenti anahtarı, araç dizileri ve renkleri', () => {
+  it('Android: simge hep Fıstık; güncellemede ve açılışta varsayılana sabitlenir', () => {
     const manifest = read(`${MAIN}/AndroidManifest.xml`);
-    const plugin = read(`${JAVA}/AppIconPlugin.java`);
+    const reset = read(`${JAVA}/IconReset.java`);
+    const receiver = read(`${JAVA}/IconResetReceiver.java`);
+    const main = read(`${JAVA}/MainActivity.java`);
+    const aliasEnabled = (k: string) => manifest.match(new RegExp(`android:name="\\.Icon_${k}"\\s+android:enabled="(true|false)"`))?.[1];
+    // Varsayılan açık, diğerleri kapalı (eski kısayollar için hepsi manifest'te duruyor)
+    expect(MASCOT_KEYS.map(aliasEnabled)).toEqual(MASCOT_KEYS.map((k) => (k === 'fistik' ? 'true' : 'false')));
+    expect(reset).toMatch(/KEYS = \{ "fistik",/);
+    // Güncelleme kurulunca (uygulama açılmadan) çalışan alıcı
+    expect(manifest).toMatch(/android:name="\.IconResetReceiver"[\s\S]*?android\.intent\.action\.MY_PACKAGE_REPLACED/);
+    expect(receiver).toContain('IconReset.apply(context)');
+    // Her açılışta da (yedek)
+    expect(main).toContain('IconReset.apply(this)');
+    // Simgeyi değiştiren eklenti ve JS köprüsü kaldırıldı
+    expect(TEXT[`${JAVA}/AppIconPlugin.java`]).toBeUndefined();
+    expect(main).not.toContain('AppIconPlugin');
+  });
+
+  it('Android: simge takma adları, araç dizileri ve renkleri', () => {
+    const manifest = read(`${MAIN}/AndroidManifest.xml`);
+    const plugin = read(`${JAVA}/IconReset.java`);
     const widget = read(`${JAVA}/CepWidgetProvider.java`);
     const colors = read(`${MAIN}/res/values/widget_mascot_colors.xml`);
     const night = read(`${MAIN}/res/values-night/widget_mascot_colors.xml`);

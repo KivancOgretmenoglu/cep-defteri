@@ -10,8 +10,9 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // Uygulamaya özel yerel eklentiler, köprü kurulmadan önce kaydedilmeli.
         registerPlugin(WidgetBridgePlugin.class);
-        registerPlugin(AppIconPlugin.class);
         registerPlugin(ShortcutsPlugin.class);
+        // Simge her zaman varsayılan girişte (bkz. IconReset): güncellemede kaçırıldıysa burada düzelir.
+        IconReset.apply(this);
         super.onCreate(savedInstanceState);
     }
 

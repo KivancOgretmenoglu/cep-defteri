@@ -86,7 +86,7 @@ public class CepWidgetProvider extends AppWidgetProvider {
     static final int POSE_WRITING = 1;
     static final int POSE_NOTED = 2;
 
-    // Sıra: AppIconPlugin.KEYS ile aynı (fistik, bilge, ceviz, diken, karamel, pamuk).
+    // Sıra: IconReset.KEYS ile aynı (fistik, bilge, ceviz, diken, karamel, pamuk).
     /** Maskotun tek başına simgesi (eski düzen; görsel hâlâ üretiliyor, mascotDrawable ile erişilir). */
     static final int[] MASCOT = {
         R.drawable.widget_mascot_fistik,

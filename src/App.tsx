@@ -9,8 +9,6 @@ import { Home } from './screens/Home';
 import { LockGate } from './lock/LockGate';
 import { useNativeSync } from './native/useNativeSync';
 import { useMascotTheme } from './mascot/theme';
-import { characterOf } from './mascot/characters';
-import { setAppIcon } from './native/appIcon';
 import { usePriceRefreshOnOpen } from './store/prices';
 import { TxSheet, RefundSheet, ConfirmSheet } from './sheets/TxSheet';
 import { useT } from './i18n';
@@ -72,16 +70,6 @@ function useTheme() {
     if (theme === 'system') root.removeAttribute('data-theme');
     else root.setAttribute('data-theme', theme);
   }, [theme]);
-}
-
-/** Android: "simge maskotu izlesin" açıksa maskot değişince uygulama simgesi de değişir. */
-function useAppIconSync() {
-  const key = useStore((s) => characterOf(s.data.settings.mascot?.key).key);
-  const follows = useStore((s) => s.data.settings.appIconFollows === true);
-  const mode = useStore((s) => s.mode);
-  useEffect(() => {
-    if (follows && mode === 'real') void setAppIcon(key);
-  }, [key, follows, mode]);
 }
 
 /** <html lang> dil değişince güncellenir. */
@@ -167,7 +155,6 @@ export function App() {
   const t = useT();
   useTheme();
   useMascotTheme();
-  useAppIconSync();
   usePriceRefreshOnOpen();
   useHtmlLang(t.lang);
   useNativeSync();
