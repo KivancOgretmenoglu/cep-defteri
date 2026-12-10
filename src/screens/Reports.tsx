@@ -12,6 +12,8 @@ import { go, openSheet, useNav } from '../ui/nav';
 import { useData, useLookups } from '../ui/hooks';
 import { MascotNote, SceneEmpty } from '../mascot/MascotNote';
 import { CatIcon } from '../ui/icons';
+import { CategoryDonut } from '../ui/CategoryDonut';
+import { SpendShare, StatTiles, WeekCard } from '../ui/SummaryVisuals';
 import { downloadCSV } from './dataActions';
 import type { Mood } from '../domain/mood';
 
@@ -136,26 +138,23 @@ export function Reports() {
         </>
       )}
 
+      {month === current && data.txs.length > 0 && <WeekCard data={data} today={today} cats={cats} catName={catName} />}
+
       <div className="report-grid">
         {!monthEmpty && (
           <>
             <section className="card" aria-labelledby="sum-h">
               <SectionHead id="sum-h" title={c.partial ? `${monthLabel(month)} · ${shortDate(s.from)}–${shortDate(s.to)}` : monthLabel(month)} />
-              <table className="cmp-table">
-                <thead>
-                  <tr>
-                    <th scope="col"></th>
-                    <th scope="col">{t('rep.thisPeriod')}<small>{rangeText(c.current)}</small></th>
-                    <th scope="col">{t('rep.previous')}<small>{rangeText(c.previous)}</small></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><th scope="row">{t('tx.income')}</th><td className="tone-pos">{formatMoney(s.income)}</td><td>{c.previousComplete ? formatMoney(c.previous.income) : '—'}</td></tr>
-                  <tr><th scope="row">{t('txs.spending')}</th><td>{formatMoney(s.spending)}</td><td>{c.previousComplete ? formatMoney(c.previous.spending) : '—'}</td></tr>
-                  <tr><th scope="row">{t('home.statInvest')}</th><td className="tone-invest">{formatMoney(s.contributions)}</td><td>{c.previousComplete ? formatMoney(c.previous.contributions) : '—'}</td></tr>
-                  <tr><th scope="row">{t('rep.net')}</th><td>{formatMoney(s.income - s.spending, { sign: true })}</td><td>{c.previousComplete ? formatMoney(c.previous.income - c.previous.spending, { sign: true }) : '—'}</td></tr>
-                </tbody>
-              </table>
+              <StatTiles
+                prevLabel={c.previousComplete ? rangeText(c.previous) : undefined}
+                tiles={[
+                  { kind: 'income', label: t('tx.income'), value: s.income, prev: c.previousComplete ? c.previous.income : null },
+                  { kind: 'spend', label: t('txs.spending'), value: s.spending, prev: c.previousComplete ? c.previous.spending : null },
+                  { kind: 'invest', label: t('home.statInvest'), value: s.contributions, prev: c.previousComplete ? c.previous.contributions : null },
+                  { kind: 'net', label: t('rep.net'), value: s.income - s.spending, prev: c.previousComplete ? c.previous.income - c.previous.spending : null, sign: true },
+                ]}
+              />
+              <SpendShare income={s.income} spending={s.spending} />
               {!c.previousComplete && <p className="note-line">{t('rep.prevHidden')}</p>}
               {c.partial && <p className="note-line">{t('rep.partialNote', { range: rangeText(c.previous) })}</p>}
             </section>
@@ -163,6 +162,11 @@ export function Reports() {
             <section className="card" aria-labelledby="cat-h">
               <SectionHead id="cat-h" title={t('rep.spendCats')} />
               {spendRows.length === 0 ? <p className="muted">{t('rep.noSpend')}</p> : (
+                <>
+                <CategoryDonut
+                  key={month}
+                  rows={spendRows.map(([id, v]) => ({ id, value: v, color: cats.get(id)?.color ?? '#8A857C', name: catName(id), icon: cats.get(id)?.icon ?? 'dots' }))}
+                />
                 <ul className="bars">
                   {spendRows.map(([id, v]) => {
                     const cat = cats.get(id);
@@ -186,6 +190,7 @@ export function Reports() {
                     );
                   })}
                 </ul>
+                </>
               )}
               {s.refunds > 0 && <p className="note-line">{t('rep.refundsNote', { amount: formatMoney(s.refunds) })}</p>}
             </section>

@@ -47,7 +47,7 @@ export const errorText = (e: unknown) => (e instanceof ActionError ? e.localize(
 export const lower = (s: string) => s.toLocaleLowerCase(getLang() === 'en' ? 'en' : 'tr');
 
 /** Yüzde: Türkçede "%55" / ekli "%55'i" (src/domain/tr.ts), İngilizcede "55%". */
-export const pctPlain = (n: number) => (getLang() === 'en' ? `${n}%` : `%${n}`);
+export const pctPlain = (n: number | string) => (getLang() === 'en' ? `${n}%` : `%${n}`);
 export const pctForm = (n: number, form: PctForm) => (getLang() === 'en' ? `${n}%` : pct(n, form));
 
 /** Intl yerel ayarı (tarih/saat biçimleri için). */
