@@ -25,16 +25,16 @@ export interface SceneDef {
 
 export const SCENES: Record<SceneId, SceneDef> = {
   // Uyku: sabah (12'den önce) asla; öğleden sonra geç saatlere kadar
-  sleep: { id: 'sleep', screens: ['reports', 'invest'], hours: [[15, 24]], pref: ['diken', 'bilge', 'pamuk', 'ceviz', 'karamel', 'fistik'], guests: 1, place: 'br', w: 78 },
-  cards: { id: 'cards', screens: ['budget'], hours: [[12, 24]], pref: ['fistik', 'pamuk', 'karamel', 'ceviz', 'diken', 'bilge'], guests: 2, place: 'br', w: 92 },
-  coins: { id: 'coins', screens: ['invest', 'budget', 'reports'], hours: [[8, 21]], pref: ['bilge', 'ceviz', 'diken', 'pamuk', 'karamel', 'fistik'], guests: 1, place: 'bl', w: 84 },
+  sleep: { id: 'sleep', screens: ['reports', 'invest'], hours: [[15, 24]], pref: ['bambu', 'diken', 'bilge', 'pamuk', 'ceviz', 'karamel', 'fistik', 'tospik', 'kartopu', 'tarcin'], guests: 1, place: 'br', w: 78 },
+  cards: { id: 'cards', screens: ['budget'], hours: [[12, 24]], pref: ['fistik', 'pamuk', 'karamel', 'ceviz', 'diken', 'bilge', 'tarcin', 'kartopu', 'bambu', 'tospik'], guests: 2, place: 'br', w: 92 },
+  coins: { id: 'coins', screens: ['invest', 'budget', 'reports'], hours: [[8, 21]], pref: ['bilge', 'tospik', 'ceviz', 'diken', 'pamuk', 'karamel', 'fistik', 'tarcin', 'kartopu', 'bambu'], guests: 1, place: 'bl', w: 84 },
   // Uygun kart yoksa köşede saklanır
-  hide: { id: 'hide', screens: ['home'], hours: [[8, 24]], pref: ['ceviz', 'pamuk', 'karamel', 'fistik', 'diken', 'bilge'], guests: 1, place: 'ledge', w: 78 },
-  ball: { id: 'ball', screens: ['tx'], hours: [[6, 24]], pref: ['fistik', 'karamel', 'pamuk', 'ceviz', 'diken', 'bilge'], guests: 1, place: 'br', w: 84 },
+  hide: { id: 'hide', screens: ['home'], hours: [[8, 24]], pref: ['ceviz', 'pamuk', 'karamel', 'fistik', 'diken', 'bilge', 'tarcin', 'bambu', 'kartopu', 'tospik'], guests: 1, place: 'ledge', w: 78 },
+  ball: { id: 'ball', screens: ['tx'], hours: [[6, 24]], pref: ['fistik', 'karamel', 'pamuk', 'ceviz', 'diken', 'bilge', 'kartopu', 'tarcin', 'bambu', 'tospik'], guests: 1, place: 'br', w: 84 },
   // Kahve: sabah ya da akşam
-  coffee: { id: 'coffee', screens: ['home', 'budget', 'reports', 'invest'], hours: [[6, 10], [17, 21]], pref: ['diken', 'pamuk', 'fistik', 'bilge', 'karamel', 'ceviz'], guests: 1, place: 'bl', w: 84 },
+  coffee: { id: 'coffee', screens: ['home', 'budget', 'reports', 'invest'], hours: [[6, 10], [17, 21]], pref: ['diken', 'pamuk', 'fistik', 'bilge', 'karamel', 'ceviz', 'bambu', 'tospik', 'kartopu', 'tarcin'], guests: 1, place: 'bl', w: 84 },
   // Sohbet: misafir ana maskotun yanına gelir, kısa bir karşılıklı konuşma (chat.ts). Misafir rastgele seçilir.
-  chat: { id: 'chat', screens: ['home'], hours: [[7, 23]], pref: ['karamel', 'pamuk', 'ceviz', 'bilge', 'diken', 'fistik'], guests: 1, place: 'note', w: 48 },
+  chat: { id: 'chat', screens: ['home'], hours: [[7, 23]], pref: ['karamel', 'pamuk', 'ceviz', 'bilge', 'diken', 'fistik', 'kartopu', 'tarcin', 'bambu', 'tospik'], guests: 1, place: 'note', w: 48 },
 };
 /** Sahnelerin çıkabildiği ekranlar */
 export const CAMEO_SCREENS: Screen[] = ['home', 'tx', 'budget', 'reports', 'invest'];
@@ -60,6 +60,10 @@ const TREAT: Record<MascotKey, L2> = {
   diken: { tr: 'elmayı', en: 'the apple' },
   bilge: { tr: 'tohumu', en: 'the seed' },
   pamuk: { tr: 'havucu', en: 'the carrot' },
+  kartopu: { tr: 'balığı', en: 'the fish' },
+  bambu: { tr: 'bambuyu', en: 'the bamboo' },
+  tarcin: { tr: 'üzümü', en: 'the grapes' },
+  tospik: { tr: 'marulu', en: 'the lettuce' },
   // Gizli maskot misafir olarak gelmez; tablo tam kalsın diye
   karafatma: { tr: 'cipsi', en: 'the chips' },
   dora: { tr: 'muzu', en: 'the banana' },

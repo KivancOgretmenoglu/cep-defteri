@@ -46,7 +46,7 @@ import java.util.List;
 @CapacitorPlugin(name = "AppIcon")
 public class AppIconPlugin extends Plugin {
 
-    static final String[] KEYS = { "fistik", "bilge", "ceviz", "diken", "karamel", "pamuk", "karafatma", "dora" };
+    static final String[] KEYS = { "fistik", "bilge", "ceviz", "diken", "karamel", "pamuk", "karafatma", "dora", "kartopu", "bambu", "tarcin", "tospik" };
     /** Manifest'te varsayılan olarak etkin olan takma ad */
     static final String DEFAULT_KEY = "fistik";
     /** Kullanıcının son seçtiği simge (istenen simge). */

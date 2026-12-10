@@ -33,4 +33,20 @@
     <color name="widget_btn_ink_dora">#2A1A0E</color>
     <color name="widget_soft_dora">#E6F9D9E3</color>
     <color name="widget_frame_dora">#AF4688</color>
+    <color name="widget_btn_kartopu">#5B9BD5</color>
+    <color name="widget_btn_ink_kartopu">#14202E</color>
+    <color name="widget_soft_kartopu">#E6DEE6EB</color>
+    <color name="widget_frame_kartopu">#4779A6</color>
+    <color name="widget_btn_bambu">#3F7A34</color>
+    <color name="widget_btn_ink_bambu">#FFFFFF</color>
+    <color name="widget_soft_bambu">#E6D9E0CA</color>
+    <color name="widget_frame_bambu">#315F29</color>
+    <color name="widget_btn_tarcin">#E27A3B</color>
+    <color name="widget_btn_ink_tarcin">#2A1A0E</color>
+    <color name="widget_soft_tarcin">#E6F9E0CC</color>
+    <color name="widget_frame_tarcin">#B05F2E</color>
+    <color name="widget_btn_tospik">#6FB45C</color>
+    <color name="widget_btn_ink_tospik">#14240E</color>
+    <color name="widget_soft_tospik">#E6E2EBD2</color>
+    <color name="widget_frame_tospik">#578C48</color>
 </resources>

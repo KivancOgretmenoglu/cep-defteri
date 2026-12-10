@@ -355,6 +355,10 @@ export const WIDGET_BTN: Record<MascotKey, { btn: string; ink: string }> = {
   pamuk: { btn: '#F06A98', ink: '#2A1A0E' }, // pembe tavşan (kurdelenin tonu)
   karafatma: { btn: '#8C4A1C', ink: '#FFFFFF' }, // kabuk kahvesi (Hamamcan)
   dora: { btn: '#E05AAE', ink: '#2A1A0E' }, // pembe tişört (Dora)
+  kartopu: { btn: '#5B9BD5', ink: '#14202E' }, // buz mavisi (penguen)
+  bambu: { btn: '#3F7A34', ink: '#FFFFFF' }, // bambu yeşili (panda)
+  tarcin: { btn: '#E27A3B', ink: '#2A1A0E' }, // tilki turuncusu
+  tospik: { btn: '#6FB45C', ink: '#14240E' }, // kaplumbağa yeşili
 };
 const WIDGET_INK = { light: '#23201B', dark: '#F1EBE0' }; // values(-night)/widget_colors.xml widget_ink
 const SOFT_BASE = { light: '#FFF9F0', dark: '#1F1C18' };
@@ -849,6 +853,224 @@ const SCENES: Record<MascotKey, (p: P, W: number, H: number, G: number) => void>
       p(x, y, 1, 1, flowers[i % 3]);
     }
   },
+  // Kartopu: karlı kutup; açık gök, yağan kar, uzakta buzdağları, sağda iglo ve kardan adam, solda kaygan buz göleti
+  kartopu(p, W, H, G) {
+    p(0, 0, W, G, '#DCEBF5');
+    p(0, Math.round(G * 0.6), W, G - Math.round(G * 0.6), '#E7F1F8');
+    cloud(p, Math.round(W * 0.3), 4, 11, '#FFFFFF');
+    // uzak buzdağları
+    for (let x = 0; x < W; x++) {
+      const h = Math.max(1, Math.round(3 + 3 * Math.abs(Math.sin(x / 7)) + Math.sin(x / 3)));
+      p(x, G - h, 1, h, '#C3DAEA');
+      if (x % 7 === 3) p(x, G - h, 1, 1, '#FFFFFF');
+    }
+    // iglo (sağda)
+    const ir = Math.min(8, Math.max(4, Math.round(G * 0.3))), icx = W - ir - 4;
+    for (let y = 0; y < ir; y++) {
+      const half = Math.round(Math.sqrt(ir * ir - (ir - y - 0.5) ** 2));
+      p(icx - half, G - ir + y, half * 2, 1, '#A9C4D8');
+      if (y > 0 && half > 1) p(icx - half + 1, G - ir + y, half * 2 - 2, 1, '#F7FBFE');
+    }
+    for (let y = G - ir + 2; y < G; y += 2) p(icx - ir + 1, y, ir * 2 - 2, 1, '#D5E6F2');
+    for (let y = G - ir + 3, i = 0; y < G; y += 2, i++) for (let x = icx - ir + 2 + (i % 2) * 2; x < icx + ir - 1; x += 4) p(x, y - 1, 1, 1, '#D5E6F2');
+    const dw = Math.max(2, Math.round(ir * 0.6));
+    p(icx - (dw >> 1), G - Math.round(ir * 0.6), dw, Math.round(ir * 0.6), '#3E5466');
+    // kardan adam (iglonun solunda), kırmızı atkılı
+    const sx = icx - ir - 6;
+    if (G >= 18 && sx > W * 0.5) {
+      disk(p, sx, G - 3, 3, '#FFFFFF');
+      disk(p, sx, G - 8, 2.2, '#FFFFFF');
+      p(Math.round(sx) - 1, G - 9, 1, 1, '#2E3442');
+      p(Math.round(sx) + 1, G - 9, 1, 1, '#2E3442');
+      p(Math.round(sx), G - 8, 2, 1, '#F08A3C');
+      p(Math.round(sx) - 2, G - 6, 5, 1, '#C2453E');
+      p(Math.round(sx) + 1, G - 5, 1, 2, '#C2453E');
+      p(Math.round(sx) - 2, G - 11, 4, 1, '#2E3442');
+      p(Math.round(sx) - 1, G - 13, 2, 2, '#2E3442');
+      p(Math.round(sx), G - 4, 1, 1, '#2E3442');
+    }
+    // yağan kar
+    const r = rng(17);
+    for (let i = 0; i < Math.round((W * G) / 45); i++) p(Math.floor(r() * W), Math.floor(r() * (G - 2)), 1, 1, '#FFFFFF');
+    // karlı zemin + buz göleti (maskotun altında)
+    p(0, G, W, H - G, '#F4F8FB');
+    p(0, G, W, 1, '#D5E6F2');
+    for (let y = G + 2; y < H; y += 2) for (let x = Math.floor(r() * 6); x < W; x += 6 + Math.floor(r() * 7)) p(x, y, 2, 1, '#E3EEF6');
+    const rx = 3, rw = Math.round(W * 0.5), ry = G + Math.max(2, Math.round((H - G) * 0.3)), rh = Math.max(3, H - ry - 1);
+    p(rx + 1, ry, rw - 2, rh, '#A9D3EC');
+    p(rx, ry + 1, rw, Math.max(1, rh - 2), '#A9D3EC');
+    p(rx + 2, ry + 1, rw - 4, Math.max(1, rh - 2), '#BFE0F3');
+    for (let x = rx + 4; x < rx + rw - 4; x += 7) p(x, ry + 1, 3, 1, '#E6F4FB');
+    if (rh > 4) for (let x = rx + 7; x < rx + rw - 4; x += 9) p(x, ry + rh - 2, 2, 1, '#E6F4FB');
+  },
+  // Bambu: bambu korusu; yumuşak yeşil gök, arkada boğumlu bambu sapları ve yaprakları, sağda taş fener,
+  // çimende hasır minder ve bir demet taze filiz
+  bambu(p, W, H, G) {
+    p(0, 0, W, G, '#E4F0DA');
+    p(0, Math.round(G * 0.5), W, G - Math.round(G * 0.5), '#D8EACB');
+    const sr = Math.max(2, Math.min(3.5, G / 8));
+    disk(p, Math.round(W * 0.42), sr + 2.5, sr, '#F6E7A8');
+    // bambu sapları
+    const r = rng(23);
+    for (let x = 2; x < W; x += 6 + Math.floor(r() * 5)) {
+      const c = r() < 0.5 ? '#7FB069' : '#6A9E55';
+      p(x, 0, 2, G, c);
+      p(x, 0, 1, G, '#93C27C');
+      for (let y = 3 + Math.floor(r() * 5); y < G - 2; y += 6 + Math.floor(r() * 3)) {
+        p(x, y, 2, 1, '#4F7F3E');
+        if (r() < 0.55) {
+          const d = r() < 0.5 ? -1 : 1;
+          p(d < 0 ? x - 3 : x + 2, y - 1, 3, 1, '#5E9A4A');
+          p(d < 0 ? x - 4 : x + 4, y - 2, 2, 1, '#5E9A4A');
+        }
+      }
+    }
+    // taş fener (sağda)
+    const lx = W - 9, lh = Math.min(13, G - 4);
+    if (lh >= 8) {
+      p(lx, G - 2, 6, 2, '#9C9A92');
+      p(lx + 2, G - lh + 5, 2, lh - 7, '#A9A79F');
+      p(lx, G - lh + 2, 6, 3, '#B7B5AD');
+      p(lx + 2, G - lh + 3, 2, 1, '#F4C95D');
+      p(lx - 1, G - lh + 1, 8, 1, '#8E8C84');
+      p(lx, G - lh, 6, 1, '#8E8C84');
+      p(lx + 2, G - lh - 1, 2, 1, '#8E8C84');
+    }
+    // çimen
+    p(0, G, W, H - G, '#8CC06E');
+    p(0, G, W, 1, '#6FA556');
+    for (let x = 1; x < W; x += 3) p(x, G - 1, 1, 1, '#6FA556');
+    for (let y = G + 2; y < H; y += 2) for (let x = Math.floor(r() * 5); x < W; x += 5 + Math.floor(r() * 6)) p(x, y, 1, 1, '#7BB25E');
+    // hasır minder (maskotun altında)
+    const rx = 3, rw = Math.round(W * 0.5), ry = G + Math.max(2, Math.round((H - G) * 0.3)), rh = Math.max(3, H - ry - 1);
+    p(rx, ry, rw, rh, '#D9C38A');
+    p(rx, ry, rw, 1, '#B89E62');
+    if (ry + rh - 1 > ry) p(rx, ry + rh - 1, rw, 1, '#B89E62');
+    for (let x = rx + 2; x < rx + rw - 1; x += 3) p(x, ry + 1, 1, Math.max(1, rh - 2), '#C9B077');
+    p(rx, ry, 1, rh, '#3F7A34');
+    p(rx + rw - 1, ry, 1, rh, '#3F7A34');
+    // filiz demeti (sağda, zeminde)
+    const fx = Math.min(W - 12, Math.round(W * 0.62)), fy = G + Math.max(1, Math.round((H - G) * 0.3));
+    if (H - G >= 8 && fx > rx + rw + 1) {
+      for (let i = 0; i < 3; i++) {
+        p(fx + i * 2, fy - i, 1, 6, '#7FB069');
+        p(fx + i * 2, fy + 2 - i, 1, 1, '#4F7F3E');
+      }
+      p(fx - 1, fy + 3, 6, 1, '#C2453E');
+      p(fx + 4, fy - 3, 2, 1, '#5E9A4A');
+    }
+  },
+  // Tarçın: sonbahar orman kenarı; turuncu-pembe gök, dökülen yapraklar, arkada ağaç gövdeleri, sağda kovuklu kütük,
+  // yaprak kaplı toprakta mantarlar ve maskotun altında yaprak yığını
+  tarcin(p, W, H, G) {
+    p(0, 0, W, G, '#F8E4CF');
+    p(0, Math.round(G * 0.55), W, G - Math.round(G * 0.55), '#F3D7BC');
+    cloud(p, Math.round(W * 0.32), 4, 11, '#FFF6EC');
+    // arka ağaçlar: gövde + yuvarlak taç
+    const r = rng(31);
+    const crowns = ['#E0873E', '#C9652A', '#E9A23B', '#B5532E'];
+    for (let x = 6, i = 0; x < W - 14; x += 14 + Math.floor(r() * 8), i++) {
+      const top = Math.max(3, Math.round(G * 0.25) + Math.floor(r() * 4));
+      p(x + 2, top + 3, 2, G - top - 3, '#8A5A3A');
+      disk(p, x + 3, top + 2, Math.min(5, G / 5), crowns[i % 4]);
+      p(x + 1, top, 1, 1, '#F2C46A');
+    }
+    // kovuklu kütük (sağda)
+    const lw = Math.min(14, Math.round(W * 0.16)), lh = Math.min(8, Math.max(4, G - 10)), lx = W - lw - 2;
+    p(lx, G - lh, lw, lh, '#9A6A3A');
+    p(lx, G - lh, lw, 1, '#B98A5D');
+    for (let y = G - lh + 2; y < G; y += 2) p(lx + 1, y, lw - 2, 1, '#8A5A30');
+    disk(p, lx + 2, G - (lh >> 1), Math.max(1.5, lh / 2.6), '#3A2A22');
+    p(lx + lw - 4, G - lh - 2, 1, 2, '#5E9E4E');
+    p(lx + lw - 5, G - lh - 3, 3, 1, '#7DBA62');
+    // dökülen yapraklar
+    const fall = ['#E0873E', '#C9652A', '#E9A23B'];
+    for (let i = 0; i < Math.round(W / 6); i++) {
+      const x = Math.floor(r() * W), y = Math.floor(r() * (G - 3));
+      p(x, y, 2, 1, fall[i % 3]);
+      p(x + 1, y + 1, 1, 1, fall[(i + 1) % 3]);
+    }
+    // toprak + yapraklar
+    p(0, G, W, H - G, '#B98A5D');
+    p(0, G, W, 1, '#9A6A3A');
+    for (let y = G + 2; y < H; y += 2) for (let x = Math.floor(r() * 5); x < W; x += 5 + Math.floor(r() * 6)) p(x, y, 1, 1, fall[(x + y) % 3]);
+    // yaprak yığını (maskotun altında)
+    const rx = 3, rw = Math.round(W * 0.5), ry = G + Math.max(2, Math.round((H - G) * 0.3)), rh = Math.max(3, H - ry - 1);
+    p(rx + 1, ry, rw - 2, rh, '#D9762F');
+    p(rx, ry + 1, rw, Math.max(1, rh - 2), '#D9762F');
+    for (let x = rx + 1; x < rx + rw - 1; x += 2) p(x, ry + (x % 3 === 0 ? 0 : 1), 1, 1, '#E9A23B');
+    for (let x = rx + 2; x < rx + rw - 2; x += 5) p(x, ry + Math.max(1, rh >> 1), 2, 1, '#B5532E');
+    // mantarlar (sağda, zeminde)
+    const mx = Math.min(W - 10, Math.round(W * 0.62)), my = G + Math.max(1, Math.round((H - G) * 0.3));
+    if (H - G >= 8 && mx > rx + rw + 1) {
+      p(mx, my, 4, 2, '#C2453E');
+      p(mx + 1, my - 1, 2, 1, '#C2453E');
+      p(mx + 1, my, 1, 1, '#FFFFFF');
+      p(mx + 1, my + 2, 2, 2, '#F2EAD8');
+      p(mx + 5, my + 2, 3, 1, '#C2453E');
+      p(mx + 6, my + 3, 1, 1, '#F2EAD8');
+    }
+  },
+  // Tospik: göl kenarı bahçesi; açık gök, güneş, sazlar, sağda taş fener yerine çakıl yığını ve tabela,
+  // çimende nilüferli küçük gölet (maskotun altında) ve papatyalar
+  tospik(p, W, H, G) {
+    p(0, 0, W, G, '#D9EEF0');
+    const sr = Math.max(2, Math.min(4, G / 7));
+    disk(p, W - 9, sr + 2.5, sr, '#F6D365');
+    cloud(p, Math.round(W * 0.26), 4, 12, '#FFFFFF');
+    if (W > 60) cloud(p, Math.round(W * 0.55), Math.max(3, Math.round(G * 0.28)), 9, '#FFFFFF');
+    // uzak çalılar
+    for (let x = 0; x < W; x++) {
+      const h = Math.max(1, Math.round(3 + 2 * Math.sin(x / 4) + Math.sin(x / 1.7)));
+      p(x, G - h, 1, h, '#A5CF8A');
+    }
+    // sazlar (sol kenar ve ortada)
+    const reed = (x: number, h: number) => {
+      p(x, G - h, 1, h, '#5E8C3E');
+      p(x, G - h - 2, 1, 2, '#8A5A3A');
+    };
+    reed(1, Math.min(10, G - 6));
+    reed(3, Math.min(8, G - 7));
+    reed(Math.round(W * 0.55), Math.min(7, G - 8));
+    // tabela (sağda): "yavaş ama emin"
+    const sx = W - 12;
+    if (G >= 18) {
+      p(sx + 3, G - 8, 1, 8, '#8A5A3A');
+      p(sx, G - 11, 8, 4, '#C9A24A');
+      p(sx, G - 11, 8, 1, '#E5B94A');
+      p(sx + 1, G - 9, 2, 1, '#6E4A9A');
+      p(sx + 4, G - 9, 3, 1, '#6E4A9A');
+    }
+    // çakıl taşları
+    p(W - 18, G - 2, 4, 2, '#B7B5AD');
+    p(W - 15, G - 3, 3, 3, '#A9A79F');
+    // çimen
+    p(0, G, W, H - G, '#8CC872');
+    p(0, G, W, 1, '#6FA556');
+    const r = rng(41);
+    for (let y = G + 2; y < H; y += 2) for (let x = Math.floor(r() * 5); x < W; x += 5 + Math.floor(r() * 6)) p(x, y, 1, 1, '#7BB25E');
+    // gölet + nilüfer yaprakları (maskotun altında)
+    const rx = 3, rw = Math.round(W * 0.5), ry = G + Math.max(2, Math.round((H - G) * 0.3)), rh = Math.max(3, H - ry - 1);
+    p(rx + 1, ry, rw - 2, rh, '#6FB3C9');
+    p(rx, ry + 1, rw, Math.max(1, rh - 2), '#6FB3C9');
+    p(rx + 2, ry + 1, rw - 4, Math.max(1, rh - 2), '#86C3D6');
+    for (let x = rx + 1; x < rx + rw - 1; x += 3) p(x, ry - 1, 2, 1, '#B7A98A');
+    for (let x = rx + 5; x < rx + rw - 4; x += 8) {
+      const y = ry + Math.max(0, (rh >> 1) - 1);
+      p(x, y, 3, 2, '#4F8F3E');
+      p(x + 1, y, 1, 1, '#86C3D6');
+    }
+    if (rw > 20) {
+      p(rx + rw - 6, ry + 1, 1, 1, '#F4A3C0');
+      p(rx + rw - 7, ry + 2, 3, 1, '#F06A98');
+    }
+    // papatyalar
+    for (let i = 0; i < Math.round((W * (H - G)) / 80); i++) {
+      const x = 1 + Math.floor(r() * (W - 2)), y = G + 2 + Math.floor(r() * Math.max(1, H - G - 3));
+      if (x >= rx - 1 && x <= rx + rw && y >= ry - 1) continue;
+      p(x, y, 1, 1, i % 2 ? '#FFFFFF' : '#F6D365');
+    }
+  },
 };
 
 function sceneBg(key: MascotKey, size: SceneSize): Canvas {
@@ -868,7 +1090,7 @@ function drawR(c: Canvas, rects: R[], ox: number, oy: number, k: number, flip = 
 
 /** Maskot + eşyaları, saydam zeminde, kare tuvalinde (SPRITE_W × SPRITE_H birim). pad: denetim için çevresine boşluk. */
 /** Ayakları diğerlerinden alçakta biten maskotlar karede bu kadar yukarı alınır (ayaklar y=26'da bitsin). */
-const BASE_DY: Partial<Record<MascotKey, number>> = { karafatma: -1, dora: -1 };
+const BASE_DY: Partial<Record<MascotKey, number>> = { karafatma: -1, dora: -1, kartopu: -1, bambu: -1, tarcin: -1, tospik: -1 };
 /** Kutu ölçümünde birim başına piksel: yarım birimlik (res 2) çizimler de tam ölçülsün. */
 const MEASURE_K = 2;
 
@@ -997,7 +1219,66 @@ const ANIMS: Record<MascotKey, Live[]> = {
     { dy: -1, eyes: 'happy', paws: 'wave2' },
     { eyes: 'happy', paws: 'wave', blush: true },
   ],
+  // Kartopu badi badi yürür, buzda kayar, üşüyüp titrer; üstüne kar yağar
+  kartopu: [
+    { look: [1, 0], over: flake(27, 3) },
+    { dx: 1, squash: true, look: [1, 0], over: flake(28, 6) },
+    { dx: 2, look: [1, 0], paws: 'wave', over: flake(29, 9) },
+    { dx: 3, squash: true, eyes: 'happy', paws: 'up', over: [...flake(27, 12), box(1, 25, 3, 1, '#BFE0F3'), box(4, 25, 2, 1, '#E6F4FB')] },
+    { dx: 1, eyes: 'squeeze', blush: true, over: [...flake(26, 4), box(4, 13, 1, 1, '#9CC9E8'), box(3, 15, 1, 1, '#9CC9E8')] },
+    { dx: -1, eyes: 'squeeze', blush: true, over: [...flake(27, 7), box(27, 13, 1, 1, '#9CC9E8'), box(28, 15, 1, 1, '#9CC9E8')] },
+  ],
+  // Bambu bambu kemirir, esner, sırtüstü yuvarlanır gibi keyiflenir
+  bambu: [
+    { look: [1, 0], props: bambooStalk(24, 11) },
+    { squash: true, eyes: 'happy', props: bambooStalk(24, 10), over: leafBits(17, 22) },
+    { eyes: 'closed', props: bambooStalk(24, 12), over: leafBits(15, 23) },
+    { squash: true, eyes: 'happy', blush: true, props: bambooStalk(24, 10), over: leafBits(18, 24) },
+    { eyes: 'closed', paws: 'stretch', over: zz(23, 5) },
+    { eyes: 'half', look: [1, 0], over: zz(25, 4) },
+  ],
+  // Tarçın yeri koklar, iz bulur, göz kırpar; arkasında yapraklar uçuşur
+  tarcin: [
+    { look: [-1, 1] },
+    { dx: -1, squash: true, look: [-1, 1], over: sniff(10, 21, 3) },
+    { look: [1, 0], eyes: 'wide', over: leaves(26, 6) },
+    { dx: 1, eyes: 'happy', paws: 'wave', over: leaves(27, 10) },
+    { squash: true, eyes: 'happy', blush: true, over: leaves(25, 15) },
+    { look: [1, 0], eyes: 'half', over: leaves(26, 20) },
+  ],
+  // Tospik ağır ağır sağa sola bakar, başını sallar, bir papatya bulur
+  tospik: [
+    { look: [-1, 0] },
+    { look: [0, 0] },
+    { look: [1, 0] },
+    { squash: true, eyes: 'happy' },
+    { dx: 1, look: [1, 1], eyes: 'half', over: daisy(28, 23) },
+    { dx: 1, eyes: 'happy', blush: true, over: [...daisy(28, 23), ...star(27, 6)] },
+  ],
 };
+
+/** Kar tanesi, bambu sapı, kemirilen yaprak kırıntısı, uyku harfleri, uçuşan yapraklar, papatya. */
+function flake(x: number, y: number): R[] {
+  return [box(x + 1, y, 1, 3, '#9CC9E8'), box(x, y + 1, 3, 1, '#9CC9E8'), box(x + 1, y + 1, 1, 1, '#FFFFFF')];
+}
+function bambooStalk(x: number, y: number): R[] {
+  return [
+    box(x, y, 2, 11, '#7FB069'), box(x, y, 1, 11, '#93C27C'), box(x, y + 4, 2, 1, '#4F7F3E'), box(x, y + 8, 2, 1, '#4F7F3E'),
+    box(x + 2, y + 1, 3, 1, '#5E9A4A'), box(x + 4, y, 2, 1, '#5E9A4A'), box(x - 3, y + 5, 3, 1, '#5E9A4A'),
+  ];
+}
+function leafBits(x: number, y: number): R[] {
+  return [box(x, y, 1, 1, '#7FB069'), box(x + 2, y + 2, 1, 1, '#5E9A4A')];
+}
+function zz(x: number, y: number): R[] {
+  return [box(x, y, 3, 1, '#8A857C'), box(x + 1, y + 1, 1, 1, '#8A857C'), box(x, y + 2, 3, 1, '#8A857C'), box(x + 4, y - 3, 2, 1, '#B5B0A6'), box(x + 4, y - 2, 1, 1, '#B5B0A6'), box(x + 4, y - 1, 2, 1, '#B5B0A6')];
+}
+function leaves(x: number, y: number): R[] {
+  return [box(x, y, 2, 1, '#E0873E'), box(x + 1, y + 1, 1, 1, '#C9652A'), box(x + 4, y + 3, 2, 1, '#E9A23B'), box(x + 4, y + 4, 1, 1, '#C9652A')];
+}
+function daisy(x: number, y: number): R[] {
+  return [box(x + 1, y, 1, 1, '#FFFFFF'), box(x, y + 1, 3, 1, '#FFFFFF'), box(x + 1, y + 1, 1, 1, '#F6D365'), box(x + 1, y + 2, 1, 1, '#FFFFFF'), box(x + 1, y + 3, 1, 1, '#5E9E4E')];
+}
 
 /** Kâşif haritası (uygulamadaki 'map' hareketiyle aynı) ve küçük yıldız. */
 function doraMap(x: number, y: number): R[] {

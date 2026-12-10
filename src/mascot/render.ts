@@ -411,6 +411,11 @@ const SUIT_FIT: Record<MascotKey, { x0: number; x1: number; tie: string; sleeve?
   diken: { x0: 6, x1: 17, tie: '#C2453E' },
   karamel: { x0: 5, x1: 18, tie: '#C2453E' },
   pamuk: { x0: 5, x1: 17, tie: '#D9487A' },
+  kartopu: { x0: 5, x1: 18, tie: '#3E8A8C' },
+  bambu: { x0: 6, x1: 17, tie: '#C2453E' },
+  tarcin: { x0: 5, x1: 16, tie: '#3E8A8C' },
+  // Kabuk yanlardan görünür kalır; ceket karın kalkanının üstüne giyilir
+  tospik: { x0: 5, x1: 18, tie: '#C2453E', keep: ['#5E7E36', '#8DAF4E', '#C9A55A'] },
 };
 interface SuitColors {
   jacket: string;

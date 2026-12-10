@@ -8,7 +8,7 @@
  */
 import type { MascotEvent } from './events';
 import type { Lang, MascotKey } from './characters';
-import { MORE, SHARED_MORE, type PoolKey } from './quipsMore';
+import { MORE, NEW_VOICES, SHARED_MORE, type PoolKey } from './quipsMore';
 
 type Line = { tr: string; en: string };
 type Pool = Line[];
@@ -237,6 +237,8 @@ export const VOICES: Record<MascotKey, Voice> = {
       party: [L('¡Feliz cumpleaños! Bugün kutlama günü!', '¡Feliz cumpleaños! Today we celebrate!')],
     },
   },
+  // Yeni maskotlar: Kartopu (penguen), Bambu (panda), Tarçın (tilki), Tospik (kaplumbağa) — quipsMore.ts
+  ...NEW_VOICES,
 };
 
 // ── Ek havuzlar (quipsMore.ts) ─────────────────────────

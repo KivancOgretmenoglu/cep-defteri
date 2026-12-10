@@ -89,7 +89,7 @@ public class CepWidgetProvider extends AppWidgetProvider {
     static final int POSE_WRITING = 1;
     static final int POSE_NOTED = 2;
 
-    // Sıra: AppIconPlugin.KEYS ile aynı (fistik, bilge, ceviz, diken, karamel, pamuk, karafatma, dora).
+    // Sıra: AppIconPlugin.KEYS ile aynı (fistik, bilge, ceviz, diken, karamel, pamuk, karafatma, dora, kartopu, bambu, tarcin, tospik).
     /** Maskotun tek başına simgesi (eski düzen; görsel hâlâ üretiliyor, mascotDrawable ile erişilir). */
     static final int[] MASCOT = {
         R.drawable.widget_mascot_fistik,
@@ -100,6 +100,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_mascot_pamuk,
         R.drawable.widget_mascot_karafatma,
         R.drawable.widget_mascot_dora,
+        R.drawable.widget_mascot_kartopu,
+        R.drawable.widget_mascot_bambu,
+        R.drawable.widget_mascot_tarcin,
+        R.drawable.widget_mascot_tospik,
     };
     /** Sahne zeminleri, her düzenin en/boy oranında (scripts/gen-android-icons.ts SCENE_SIZES). */
     static final int[] SCENE_MINI = {
@@ -111,6 +115,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_scene_pamuk_mini,
         R.drawable.widget_scene_karafatma_mini,
         R.drawable.widget_scene_dora_mini,
+        R.drawable.widget_scene_kartopu_mini,
+        R.drawable.widget_scene_bambu_mini,
+        R.drawable.widget_scene_tarcin_mini,
+        R.drawable.widget_scene_tospik_mini,
     };
     static final int[] SCENE_STRIP = {
         R.drawable.widget_scene_fistik_strip,
@@ -121,6 +129,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_scene_pamuk_strip,
         R.drawable.widget_scene_karafatma_strip,
         R.drawable.widget_scene_dora_strip,
+        R.drawable.widget_scene_kartopu_strip,
+        R.drawable.widget_scene_bambu_strip,
+        R.drawable.widget_scene_tarcin_strip,
+        R.drawable.widget_scene_tospik_strip,
     };
     static final int[] SCENE_SQUARE = {
         R.drawable.widget_scene_fistik_square,
@@ -131,6 +143,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_scene_pamuk_square,
         R.drawable.widget_scene_karafatma_square,
         R.drawable.widget_scene_dora_square,
+        R.drawable.widget_scene_kartopu_square,
+        R.drawable.widget_scene_bambu_square,
+        R.drawable.widget_scene_tarcin_square,
+        R.drawable.widget_scene_tospik_square,
     };
     static final int[] SCENE_WIDE = {
         R.drawable.widget_scene_fistik_wide,
@@ -141,6 +157,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_scene_pamuk_wide,
         R.drawable.widget_scene_karafatma_wide,
         R.drawable.widget_scene_dora_wide,
+        R.drawable.widget_scene_kartopu_wide,
+        R.drawable.widget_scene_bambu_wide,
+        R.drawable.widget_scene_tarcin_wide,
+        R.drawable.widget_scene_tospik_wide,
     };
     static final int[] SCENE_TALL = {
         R.drawable.widget_scene_fistik_tall,
@@ -151,6 +171,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_scene_pamuk_tall,
         R.drawable.widget_scene_karafatma_tall,
         R.drawable.widget_scene_dora_tall,
+        R.drawable.widget_scene_kartopu_tall,
+        R.drawable.widget_scene_bambu_tall,
+        R.drawable.widget_scene_tarcin_tall,
+        R.drawable.widget_scene_tospik_tall,
     };
     /** Saydam maskot pozları: "yazmaya gidiyorum" ve "Not aldım! ✓" (sade / gizli ajan). */
     static final int[] WRITE_IMG = {
@@ -162,6 +186,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_anim_pamuk_write,
         R.drawable.widget_anim_karafatma_write,
         R.drawable.widget_anim_dora_write,
+        R.drawable.widget_anim_kartopu_write,
+        R.drawable.widget_anim_bambu_write,
+        R.drawable.widget_anim_tarcin_write,
+        R.drawable.widget_anim_tospik_write,
     };
     static final int[] WRITE_IMG_SPY = {
         R.drawable.widget_anim_fistik_spy_write,
@@ -172,6 +200,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_anim_pamuk_spy_write,
         R.drawable.widget_anim_karafatma_spy_write,
         R.drawable.widget_anim_dora_spy_write,
+        R.drawable.widget_anim_kartopu_spy_write,
+        R.drawable.widget_anim_bambu_spy_write,
+        R.drawable.widget_anim_tarcin_spy_write,
+        R.drawable.widget_anim_tospik_spy_write,
     };
     static final int[] NOTED_IMG = {
         R.drawable.widget_anim_fistik_noted,
@@ -182,6 +214,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_anim_pamuk_noted,
         R.drawable.widget_anim_karafatma_noted,
         R.drawable.widget_anim_dora_noted,
+        R.drawable.widget_anim_kartopu_noted,
+        R.drawable.widget_anim_bambu_noted,
+        R.drawable.widget_anim_tarcin_noted,
+        R.drawable.widget_anim_tospik_noted,
     };
     static final int[] NOTED_IMG_SPY = {
         R.drawable.widget_anim_fistik_spy_noted,
@@ -192,6 +228,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_anim_pamuk_spy_noted,
         R.drawable.widget_anim_karafatma_spy_noted,
         R.drawable.widget_anim_dora_spy_noted,
+        R.drawable.widget_anim_kartopu_spy_noted,
+        R.drawable.widget_anim_bambu_spy_noted,
+        R.drawable.widget_anim_tarcin_spy_noted,
+        R.drawable.widget_anim_tospik_spy_noted,
     };
     /** Küçük araç: alttan bakan büst (sabit, yazıyor, not aldı; sade / gizli ajan). */
     static final int[] BUST = {
@@ -203,6 +243,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_bust_pamuk,
         R.drawable.widget_bust_karafatma,
         R.drawable.widget_bust_dora,
+        R.drawable.widget_bust_kartopu,
+        R.drawable.widget_bust_bambu,
+        R.drawable.widget_bust_tarcin,
+        R.drawable.widget_bust_tospik,
     };
     static final int[] BUST_SPY = {
         R.drawable.widget_bust_fistik_spy,
@@ -213,6 +257,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_bust_pamuk_spy,
         R.drawable.widget_bust_karafatma_spy,
         R.drawable.widget_bust_dora_spy,
+        R.drawable.widget_bust_kartopu_spy,
+        R.drawable.widget_bust_bambu_spy,
+        R.drawable.widget_bust_tarcin_spy,
+        R.drawable.widget_bust_tospik_spy,
     };
     static final int[] BUST_WRITE = {
         R.drawable.widget_bust_fistik_write,
@@ -223,6 +271,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_bust_pamuk_write,
         R.drawable.widget_bust_karafatma_write,
         R.drawable.widget_bust_dora_write,
+        R.drawable.widget_bust_kartopu_write,
+        R.drawable.widget_bust_bambu_write,
+        R.drawable.widget_bust_tarcin_write,
+        R.drawable.widget_bust_tospik_write,
     };
     static final int[] BUST_WRITE_SPY = {
         R.drawable.widget_bust_fistik_spy_write,
@@ -233,6 +285,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_bust_pamuk_spy_write,
         R.drawable.widget_bust_karafatma_spy_write,
         R.drawable.widget_bust_dora_spy_write,
+        R.drawable.widget_bust_kartopu_spy_write,
+        R.drawable.widget_bust_bambu_spy_write,
+        R.drawable.widget_bust_tarcin_spy_write,
+        R.drawable.widget_bust_tospik_spy_write,
     };
     static final int[] BUST_NOTED = {
         R.drawable.widget_bust_fistik_noted,
@@ -243,6 +299,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_bust_pamuk_noted,
         R.drawable.widget_bust_karafatma_noted,
         R.drawable.widget_bust_dora_noted,
+        R.drawable.widget_bust_kartopu_noted,
+        R.drawable.widget_bust_bambu_noted,
+        R.drawable.widget_bust_tarcin_noted,
+        R.drawable.widget_bust_tospik_noted,
     };
     static final int[] BUST_NOTED_SPY = {
         R.drawable.widget_bust_fistik_spy_noted,
@@ -253,6 +313,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_bust_pamuk_spy_noted,
         R.drawable.widget_bust_karafatma_spy_noted,
         R.drawable.widget_bust_dora_spy_noted,
+        R.drawable.widget_bust_kartopu_spy_noted,
+        R.drawable.widget_bust_bambu_spy_noted,
+        R.drawable.widget_bust_tarcin_spy_noted,
+        R.drawable.widget_bust_tospik_spy_noted,
     };
     /** Maskot renginde düğmeler ve çerçeve (üretilir: values/widget_mascot_colors.xml + drawable/widget_*_<anahtar>.xml). */
     static final int[] BTN = {
@@ -264,6 +328,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_btn_pamuk,
         R.drawable.widget_btn_karafatma,
         R.drawable.widget_btn_dora,
+        R.drawable.widget_btn_kartopu,
+        R.drawable.widget_btn_bambu,
+        R.drawable.widget_btn_tarcin,
+        R.drawable.widget_btn_tospik,
     };
     static final int[] BTN_INK = {
         R.color.widget_btn_ink_fistik,
@@ -274,6 +342,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.color.widget_btn_ink_pamuk,
         R.color.widget_btn_ink_karafatma,
         R.color.widget_btn_ink_dora,
+        R.color.widget_btn_ink_kartopu,
+        R.color.widget_btn_ink_bambu,
+        R.color.widget_btn_ink_tarcin,
+        R.color.widget_btn_ink_tospik,
     };
     static final int[] BTN_SOFT = {
         R.drawable.widget_btn_soft_fistik,
@@ -284,6 +356,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_btn_soft_pamuk,
         R.drawable.widget_btn_soft_karafatma,
         R.drawable.widget_btn_soft_dora,
+        R.drawable.widget_btn_soft_kartopu,
+        R.drawable.widget_btn_soft_bambu,
+        R.drawable.widget_btn_soft_tarcin,
+        R.drawable.widget_btn_soft_tospik,
     };
     static final int[] CHIP_BG = {
         R.drawable.widget_chip_fistik,
@@ -294,6 +370,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_chip_pamuk,
         R.drawable.widget_chip_karafatma,
         R.drawable.widget_chip_dora,
+        R.drawable.widget_chip_kartopu,
+        R.drawable.widget_chip_bambu,
+        R.drawable.widget_chip_tarcin,
+        R.drawable.widget_chip_tospik,
     };
     static final int[] FAB = {
         R.drawable.widget_fab_fistik,
@@ -304,6 +384,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_fab_pamuk,
         R.drawable.widget_fab_karafatma,
         R.drawable.widget_fab_dora,
+        R.drawable.widget_fab_kartopu,
+        R.drawable.widget_fab_bambu,
+        R.drawable.widget_fab_tarcin,
+        R.drawable.widget_fab_tospik,
     };
     static final int[] FRAME_BG = {
         R.drawable.widget_frame_fistik,
@@ -314,6 +398,10 @@ public class CepWidgetProvider extends AppWidgetProvider {
         R.drawable.widget_frame_pamuk,
         R.drawable.widget_frame_karafatma,
         R.drawable.widget_frame_dora,
+        R.drawable.widget_frame_kartopu,
+        R.drawable.widget_frame_bambu,
+        R.drawable.widget_frame_tarcin,
+        R.drawable.widget_frame_tospik,
     };
     /** Canlandırma kareleri, saydam (scripts/gen-android-icons.ts, ANIM_FRAMES = 6). İlki aynı zamanda sabit kare. */
     static final int[][] FRAMES = {
@@ -349,6 +437,22 @@ public class CepWidgetProvider extends AppWidgetProvider {
             R.drawable.widget_anim_dora_0, R.drawable.widget_anim_dora_1, R.drawable.widget_anim_dora_2,
             R.drawable.widget_anim_dora_3, R.drawable.widget_anim_dora_4, R.drawable.widget_anim_dora_5,
         },
+        {
+            R.drawable.widget_anim_kartopu_0, R.drawable.widget_anim_kartopu_1, R.drawable.widget_anim_kartopu_2,
+            R.drawable.widget_anim_kartopu_3, R.drawable.widget_anim_kartopu_4, R.drawable.widget_anim_kartopu_5,
+        },
+        {
+            R.drawable.widget_anim_bambu_0, R.drawable.widget_anim_bambu_1, R.drawable.widget_anim_bambu_2,
+            R.drawable.widget_anim_bambu_3, R.drawable.widget_anim_bambu_4, R.drawable.widget_anim_bambu_5,
+        },
+        {
+            R.drawable.widget_anim_tarcin_0, R.drawable.widget_anim_tarcin_1, R.drawable.widget_anim_tarcin_2,
+            R.drawable.widget_anim_tarcin_3, R.drawable.widget_anim_tarcin_4, R.drawable.widget_anim_tarcin_5,
+        },
+        {
+            R.drawable.widget_anim_tospik_0, R.drawable.widget_anim_tospik_1, R.drawable.widget_anim_tospik_2,
+            R.drawable.widget_anim_tospik_3, R.drawable.widget_anim_tospik_4, R.drawable.widget_anim_tospik_5,
+        },
     };
     static final int[][] FRAMES_SPY = {
         {
@@ -382,6 +486,22 @@ public class CepWidgetProvider extends AppWidgetProvider {
         {
             R.drawable.widget_anim_dora_spy_0, R.drawable.widget_anim_dora_spy_1, R.drawable.widget_anim_dora_spy_2,
             R.drawable.widget_anim_dora_spy_3, R.drawable.widget_anim_dora_spy_4, R.drawable.widget_anim_dora_spy_5,
+        },
+        {
+            R.drawable.widget_anim_kartopu_spy_0, R.drawable.widget_anim_kartopu_spy_1, R.drawable.widget_anim_kartopu_spy_2,
+            R.drawable.widget_anim_kartopu_spy_3, R.drawable.widget_anim_kartopu_spy_4, R.drawable.widget_anim_kartopu_spy_5,
+        },
+        {
+            R.drawable.widget_anim_bambu_spy_0, R.drawable.widget_anim_bambu_spy_1, R.drawable.widget_anim_bambu_spy_2,
+            R.drawable.widget_anim_bambu_spy_3, R.drawable.widget_anim_bambu_spy_4, R.drawable.widget_anim_bambu_spy_5,
+        },
+        {
+            R.drawable.widget_anim_tarcin_spy_0, R.drawable.widget_anim_tarcin_spy_1, R.drawable.widget_anim_tarcin_spy_2,
+            R.drawable.widget_anim_tarcin_spy_3, R.drawable.widget_anim_tarcin_spy_4, R.drawable.widget_anim_tarcin_spy_5,
+        },
+        {
+            R.drawable.widget_anim_tospik_spy_0, R.drawable.widget_anim_tospik_spy_1, R.drawable.widget_anim_tospik_spy_2,
+            R.drawable.widget_anim_tospik_spy_3, R.drawable.widget_anim_tospik_spy_4, R.drawable.widget_anim_tospik_spy_5,
         },
     };
     static final int[] FRAME_IDS = {
@@ -703,6 +823,14 @@ public class CepWidgetProvider extends AppWidgetProvider {
                 return 6;
             case "dora":
                 return 7;
+            case "kartopu":
+                return 8;
+            case "bambu":
+                return 9;
+            case "tarcin":
+                return 10;
+            case "tospik":
+                return 11;
             default:
                 return 0;
         }

@@ -3,9 +3,13 @@
  * Ton: Fıstık oyuncu, Bilge sakin ve az sözlü, Ceviz tutumlu/telaşlı, Diken kuru ve minimal, Karamel neşeli/sadık,
  * Pamuk tatlı, şefkatli ve biraz dramatik. Hamamcan (gizli) pişkin ve küfürbaz: duruma söver, kullanıcıya değil.
  * Dora (gizli) neşeli, cesur küçük kâşif: harita, sırt çantası, araya İspanyolca sözcükler.
+ * Kartopu, Bambu, Tarçın ve Tospik'in satırları quipsMore.ts'teki NEW_GUIDE'dadır.
  */
 import type { Lang, MascotKey } from '../mascot/characters';
 import type { StepId } from './steps';
+import { NEW_GUIDE } from '../mascot/quipsMore';
+
+type NewKey = keyof typeof NEW_GUIDE;
 
 type Line = { tr: string; en: string };
 const L = (tr: string, en: string): Line => ({ tr, en });
@@ -123,6 +127,7 @@ export const GUIDE_LINES: Record<MascotKey, Record<StepId, Line>> = {
     tile: L('Bildirim paneline bir kutucuk ekleyelim; kayıt bir kaydırma uzakta olsun.', 'Let’s add a quick settings tile so logging is one swipe away.'),
     settings: L('¡Lo hicimos! Rehberi Ayarlar’dan istediğin zaman tekrar açabilirsin. ¡Vámonos!', '¡Lo hicimos! Replay the guide from Settings anytime. ¡Vámonos!'),
   },
+  ...(NEW_GUIDE as Record<NewKey, Record<StepId, Line>>),
 };
 
 export const guideLine = (who: MascotKey, id: StepId, lang: Lang) => GUIDE_LINES[who][id][lang];

@@ -285,6 +285,18 @@ body[data-tour='1'] .mascot-quip {
 .widget-mock--dora {
   background: linear-gradient(transparent 64%, #6fa35a 64% 70%, #c9a86a 70%), radial-gradient(circle at 70% 30%, #fff3b0 0 10%, transparent 11%), linear-gradient(#8fd0e8, #d8f0f4 64%);
 }
+.widget-mock--kartopu {
+  background: linear-gradient(transparent 64%, #ffffff 64% 70%, #dcebf5 70%), radial-gradient(circle at 8px 8px, #ffffff 1.4px, transparent 1.8px) 0 0 / 16px 16px, linear-gradient(#b9d9ef, #e3f0f8 64%);
+}
+.widget-mock--bambu {
+  background: linear-gradient(transparent 66%, #c9b48a 66% 70%, #e6d7b2 70%), repeating-linear-gradient(90deg, transparent 0 18px, #8dc26f 18px 22px, transparent 22px 30px), #eef6e6;
+}
+.widget-mock--tarcin {
+  background: linear-gradient(transparent 64%, #a8643a 64% 70%, #d9a372 70%), radial-gradient(circle at 70% 30%, #f4c95d 0 9%, transparent 10%), linear-gradient(#f6d9b8, #fbe9d6 64%);
+}
+.widget-mock--tospik {
+  background: linear-gradient(transparent 64%, #e6d29c 64% 70%, #f1e3b8 70%), radial-gradient(ellipse at 75% 75%, #8fd0e8 0 14%, transparent 15%), linear-gradient(#d4ecf7, #e6f5e0 64%);
+}
 .widget-mock__mascot {
   position: absolute;
   left: 8px;
