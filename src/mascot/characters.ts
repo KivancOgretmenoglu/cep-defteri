@@ -1,12 +1,12 @@
 /**
- * Cep Defteri'nin maskotları: altı özgün hayvan karakter ve gizli kodla açılan iki karakter
+ * Cep Defteri'nin maskotları: on özgün hayvan karakter ve gizli kodla açılan iki karakter
  * (Hamamcan, iç anahtarı 'karafatma'; Dora, küçük kâşif).
  * Her biri 24×24 piksellik bir gövde çizimi, yüz ve aksesuarlar için bağlantı noktaları (anchors),
  * renk teması ve kişilik bilgisinden oluşur. Bu dosya saftır (tarayıcıya dokunmaz):
  * uygulama, Android simge üretici ve testler aynı tanımı kullanır.
  */
 
-export type PublicMascotKey = 'fistik' | 'bilge' | 'ceviz' | 'diken' | 'karamel' | 'pamuk';
+export type PublicMascotKey = 'fistik' | 'bilge' | 'ceviz' | 'diken' | 'karamel' | 'pamuk' | 'kartopu' | 'bambu' | 'tarcin' | 'tospik';
 /** Gizli maskotlar: seçicide yalnız Ayarlar'daki gizli kod girildikten sonra görünür (bkz. secret.ts). */
 export type SecretMascotKey = 'karafatma' | 'dora';
 export type MascotKey = PublicMascotKey | SecretMascotKey;
@@ -14,14 +14,15 @@ export type MascotKey = PublicMascotKey | SecretMascotKey;
  * Herkese açık maskotlar. Seçici ve misafir sahneleri bu listeyle çalışır.
  * Gizli maskotlar burada yoktur: seçicide kodla açılınca görünür, misafir olarak uğramazlar.
  */
-export const MASCOT_KEYS: PublicMascotKey[] = ['fistik', 'bilge', 'ceviz', 'diken', 'karamel', 'pamuk'];
+export const MASCOT_KEYS: PublicMascotKey[] = ['fistik', 'bilge', 'ceviz', 'diken', 'karamel', 'pamuk', 'kartopu', 'bambu', 'tarcin', 'tospik'];
 export const SECRET_KEYS: SecretMascotKey[] = ['karafatma', 'dora'];
 export const ALL_MASCOT_KEYS: MascotKey[] = [...MASCOT_KEYS, ...SECRET_KEYS];
 /**
  * Android'de simgesi ve ana ekran aracı olan maskotlar (gizliler dahil), bu sırayla: AppIconPlugin.KEYS,
  * CepWidgetProvider dizileri ve manifest'teki ".Icon_<anahtar>" takma adları aynı sırayı izler.
+ * Sıra sabittir: yeni maskotlar yalnız SONA eklenir (eski dizinler ve takma adlar değişmesin).
  */
-export const ANDROID_KEYS: MascotKey[] = ALL_MASCOT_KEYS;
+export const ANDROID_KEYS: MascotKey[] = ['fistik', 'bilge', 'ceviz', 'diken', 'karamel', 'pamuk', 'karafatma', 'dora', 'kartopu', 'bambu', 'tarcin', 'tospik'];
 export const isSecretMascot = (k: string | null | undefined): k is SecretMascotKey => (SECRET_KEYS as string[]).includes(k ?? '');
 export const DEFAULT_MASCOT: PublicMascotKey = 'fistik';
 
@@ -628,6 +629,158 @@ export const CHARACTERS: Record<MascotKey, Character> = {
       px(g, [[24, 22], [25, 23]], SS);
       px(g, [[20, 25], [21, 26], [22, 26], [23, 26], [24, 26], [25, 26], [26, 26], [27, 25]], INK);
       return g;
+    },
+  },
+  kartopu: {
+    key: 'kartopu',
+    fur: '#2E3442',
+    name: { tr: 'Kartopu', en: 'Snowball' },
+    species: { tr: 'Penguen', en: 'Penguin' },
+    intro: { tr: 'İyi günler efendim, ben Kartopu. Kayıtlarınızı buz gibi bir düzenle tutarım. Arada kayarım, o ayrı.', en: "Good day, I'm Snowball. I keep your records in ice-cool order. I do slip now and then, but that's another matter." },
+    traits: { tr: 'Kibar, biraz resmî, soğukkanlı ama sakar. Buzda kaymayı, balığı ve düzenli kaydı sever.', en: 'Polite, a bit formal, cool-headed but clumsy. Loves sliding on ice, fish and tidy records.' },
+    palette: { accent: '#A8323C', soft: '#F6DDDF', line: '#E5AEB3', paper: '#F1F3F5', darkAccent: '#F08A92', darkSoft: '#43202A', darkLine: '#713843', iconBg: '#DCEBF5' },
+    quipChance: 0.3,
+    signature: ['slide', 'waddle', 'shiver'],
+    anchors: { eye: [8, 9], eyeGap: 7, lid: '#3A4150', head: { x: 12, y: 3, w: 11 }, neck: { x: 12, y: 15, w: 12 }, hold: { l: [2, 16], r: [21, 16] }, blush: [[7, 12], [17, 12]] },
+    body() {
+      let g = grid();
+      const K = '#2E3442', KD = '#20242F', KL = '#454D60', Wb = '#FFFFFF', WS = '#E3ECF4', O = '#F29A38', OD = '#C9701C', R = '#D6404A', RD = '#A82A34';
+      ell(g, 12, 14.6, 8, 8.4, K);
+      ell(g, 12, 8.8, 6.6, 5.8, K);
+      ell(g, 3.6, 15.5, 1.7, 4.2, K); // kanatlar
+      ell(g, 20.4, 15.5, 1.7, 4.2, K);
+      g = outline(g);
+      // beyaz yüz maskesi ve göbek
+      ell(g, 9, 10, 3, 3.3, Wb);
+      ell(g, 16, 10, 3, 3.3, Wb);
+      ell(g, 12.5, 12.3, 4.2, 2.2, Wb);
+      ell(g, 12, 18, 5.3, 4.8, Wb);
+      px(g, [[15, 21], [16, 20], [16, 21], [17, 19]], WS);
+      // gaga
+      px(g, [[11, 12], [12, 12], [13, 12]], O);
+      px(g, [[12, 13]], OD);
+      // minik kırmızı atkı
+      rect(g, 6, 15, 12, 1, R);
+      px(g, [[15, 16], [16, 16], [15, 17], [16, 17]], R);
+      px(g, [[7, 15], [11, 15], [16, 17]], RD);
+      // kanat parlaklığı, başın tepesi
+      px(g, [[3, 13], [3, 14], [20, 13]], KL);
+      px(g, [[10, 3], [11, 3], [9, 4]], KL);
+      // ayaklar
+      rect(g, 7, 22, 4, 1, O);
+      rect(g, 13, 22, 4, 1, O);
+      px(g, [[8, 22], [14, 22]], OD);
+      return shadeEdge(g, K, KD);
+    },
+  },
+  bambu: {
+    key: 'bambu',
+    fur: '#2F2B30',
+    name: { tr: 'Bambu', en: 'Bamboo' },
+    species: { tr: 'Panda', en: 'Panda' },
+    intro: { tr: 'Hıımm... merhaba, ben Bambu. Yavaş ye, yavaş harca, keyfini çıkar. Deftere de yazalım tabii.', en: "Hmm... hi, I'm Bamboo. Eat slowly, spend slowly, enjoy it. And write it down, of course." },
+    traits: { tr: 'Rahat, tatlı uykucu, hiç acele etmez. Bambu çiğner, şekerleme yapar, telaşlıyı sakinleştirir.', en: 'Relaxed, sweetly sleepy, never in a rush. Chews bamboo, naps, calms you down.' },
+    palette: { accent: '#3C7533', soft: '#DFEED8', line: '#AFD3A2', paper: '#F1F4EE', darkAccent: '#8ACB78', darkSoft: '#1F331C', darkLine: '#37552F', iconBg: '#DFEED8' },
+    quipChance: 0.22,
+    signature: ['bamboo', 'roll', 'yawn'],
+    anchors: { eye: [8, 9], eyeGap: 7, lid: '#4A4450', head: { x: 12, y: 4, w: 12 }, neck: { x: 12, y: 15, w: 11 }, hold: { l: [2, 16], r: [20, 16] }, blush: [[6, 13], [18, 13]] },
+    body() {
+      let g = grid();
+      const Wf = '#F7F4EE', WS = '#E4DED2', K = '#2F2B30', KL = '#4A4450', P = '#F2A3A3';
+      disk(g, 5.5, 4.6, 2.4, K); // kulaklar
+      disk(g, 18.5, 4.6, 2.4, K);
+      ell(g, 12, 17.6, 7.4, 5, Wf);
+      ell(g, 12, 10.2, 8, 6.2, Wf);
+      ell(g, 5, 17, 2.1, 3, K); // kollar
+      ell(g, 19, 17, 2.1, 3, K);
+      ell(g, 8.3, 21.2, 2.4, 1.6, K); // bacaklar
+      ell(g, 15.7, 21.2, 2.4, 1.6, K);
+      g = outline(g);
+      // göz lekeleri: aşağı-dışa eğik damla; gözler (mürekkep) üstünde seçilsin diye bir ton açık
+      const EP = '#5E5764';
+      ell(g, 8.7, 10.6, 2.6, 2.9, EP);
+      ell(g, 16.3, 10.6, 2.6, 2.9, EP);
+      px(g, [[6, 12], [7, 13], [17, 13], [18, 12]], EP);
+      // burun ve ağız
+      px(g, [[11, 13], [12, 13]], K);
+      px(g, [[11, 14], [12, 14]], '#6B5F66');
+      px(g, [[6, 4], [18, 4]], KL);
+      px(g, [[5, 15], [18, 15]], KL);
+      // göbek ve pati yastıkları
+      tint(g, 12, 19, 4, 2.6, Wf, WS);
+      px(g, [[8, 21], [15, 21]], P);
+      return g;
+    },
+  },
+  tarcin: {
+    key: 'tarcin',
+    fur: '#E27A3B',
+    name: { tr: 'Tarçın', en: 'Cinnamon' },
+    species: { tr: 'Tilki', en: 'Fox' },
+    intro: { tr: 'Psst, ben Tarçın. İndirimi kokusundan bilirim ama listeye sadık kalırım. Akıllı alışveriş, akıllı defter.', en: "Psst, I'm Cinnamon. I can smell a discount, but I stick to the list. Smart shopping, smart books." },
+    traits: { tr: 'Kurnaz, meraklı, fırsat avcısı. Fiyat karşılaştırır, göz kırparak taktik verir; dürtüsel alışverişe asla.', en: 'Clever, curious, a bargain hunter. Compares prices, winks a tip at you; never impulse buys.' },
+    palette: { accent: '#1D6B6B', soft: '#D4ECE9', line: '#9ECECA', paper: '#EEF3F2', darkAccent: '#6CC3BC', darkSoft: '#173332', darkLine: '#2A5451', iconBg: '#D4ECE9' },
+    quipChance: 0.34,
+    signature: ['sniff', 'wink', 'tailwag'],
+    anchors: { eye: [8, 9], eyeGap: 7, lid: '#B9592A', head: { x: 12, y: 4, w: 10 }, neck: { x: 12, y: 15, w: 11 }, hold: { l: [2, 16], r: [16, 16] }, blush: [[6, 12], [17, 12]] },
+    body() {
+      let g = grid();
+      const O = '#E27A3B', OD = '#B9592A', C = '#FFF3E6', K = '#3A2A22', P = '#F2A3A3';
+      ell(g, 19.6, 15.5, 3.4, 6, O); // kabarık kuyruk
+      ell(g, 11.5, 17.6, 6.6, 5, O);
+      ell(g, 12, 10.2, 7.6, 5.8, O);
+      for (let r = 0; r < 6; r++) for (let i = 0; i <= r >> 1; i++) px(g, [[5 + i, 1 + r], [18 - i, 1 + r]], O); // sivri kulaklar
+      px(g, [[6, 5], [6, 6], [17, 5], [17, 6], [7, 6], [16, 6]], O);
+      g = outline(g);
+      px(g, [[5, 1], [5, 2], [18, 1], [18, 2]], K); // kulak uçları
+      px(g, [[6, 4], [6, 5], [17, 4], [17, 5]], P);
+      // beyaz yanaklar ve ağız çevresi (tilki maskesi)
+      ell(g, 8, 12.8, 3, 1.9, C);
+      ell(g, 16, 12.8, 3, 1.9, C);
+      ell(g, 12, 13.2, 2.4, 1.5, C);
+      px(g, [[11, 12], [12, 12]], K); // burun
+      px(g, [[11, 13]], '#C98F7A');
+      // göğüs, kuyruk ucu, koyu çoraplar
+      ell(g, 11.5, 18.6, 3.2, 3.2, C);
+      tint(g, 20.5, 20.2, 2.6, 2.2, O, C);
+      rect(g, 7, 21, 3, 1, K);
+      rect(g, 13, 21, 3, 1, K);
+      px(g, [[19, 11], [20, 12], [21, 14]], '#F2A15E');
+      return shadeEdge(g, O, OD);
+    },
+  },
+  tospik: {
+    key: 'tospik',
+    fur: '#7CC36A',
+    name: { tr: 'Tospik', en: 'Shelly' },
+    species: { tr: 'Kaplumbağa', en: 'Turtle' },
+    intro: { tr: 'Merhaba evlat, ben Tospik. Yavaş giden yol alır. Küçük ama düzenli adımlar, zamanla kocaman bir birikim olur.', en: "Hello, dear, I'm Shelly. Slow and steady goes far. Small, regular steps grow into big savings over time." },
+    traits: { tr: 'Çok sabırlı, uzun vadeci, sevecen. Acele etmez; kabuğuna çekilip düşünür, düzenli birikime inanır.', en: 'Very patient, long-term, warm. Never hurries; pulls into its shell to think, believes in steady saving.' },
+    palette: { accent: '#6E4A9A', soft: '#E8DDF3', line: '#C8B3E2', paper: '#F3F0F5', darkAccent: '#B79AE6', darkSoft: '#2E2340', darkLine: '#4C3B69', iconBg: '#E3F1D9' },
+    quipChance: 0.2,
+    signature: ['shell', 'nod', 'lookaround'],
+    anchors: { eye: [8, 8], eyeGap: 6, lid: '#5A9E4B', head: { x: 11.5, y: 3, w: 10 }, neck: { x: 12, y: 14, w: 12 }, hold: { l: [1, 16], r: [21, 16] }, blush: [[7, 11], [16, 11]], smile: [[11, 12], [12, 12]] },
+    body() {
+      let g = grid();
+      const Gs = '#7CC36A', GD = '#5A9E4B', Sh = '#5E7E36', SL = '#8DAF4E', SR = '#C9A55A', Pl = '#F1E0A6', PD = '#D8C07C';
+      ell(g, 12, 16.2, 10.2, 6.6, Sh); // kabuk (arkada, yanlardan taşar)
+      ell(g, 3.2, 15.4, 1.7, 2.6, Gs); // kollar
+      ell(g, 20.8, 15.4, 1.7, 2.6, Gs);
+      ell(g, 7, 21.4, 2.3, 1.6, Gs); // bacaklar
+      ell(g, 17, 21.4, 2.3, 1.6, Gs);
+      ell(g, 11.5, 8.6, 6.2, 5.6, Gs); // baş
+      g = outline(g);
+      // kabuk deseni ve kenar
+      for (const [x, y] of [[2, 13], [21, 13], [3, 18], [20, 18], [4, 11], [19, 11]] as [number, number][]) px(g, [[x, y], [x + 1, y]], SL);
+      for (let x = 3; x < 21; x++) if (g[22]?.[x] === Sh) g[22][x] = SR;
+      // karın kalkanı
+      ell(g, 12, 17.6, 5.6, 4.6, Pl);
+      for (const y of [16, 18, 20]) for (let x = 8; x < 17; x++) if (g[y][x] === Pl) g[y][x] = PD;
+      px(g, [[12, 14], [12, 15], [12, 16], [12, 17], [12, 18], [12, 19], [12, 20]], PD);
+      // baş parlaklığı, yanak
+      px(g, [[8, 4], [9, 4], [7, 5]], '#A6DB93');
+      px(g, [[3, 14], [20, 14]], '#A6DB93');
+      return shadeEdge(g, Gs, GD);
     },
   },
 };

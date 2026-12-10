@@ -23,6 +23,7 @@ export type ActionName =
   | 'glasses' | 'water' | 'write' | 'pages' | 'music' | 'shiver' | 'captip' | 'spylook' | 'glint' | 'psst' | 'study'
   | 'tailwag' | 'earflap' | 'stash' | 'curl' | 'leaf' | 'tilt' | 'bowfix' | 'nibble' | 'tea' | 'antenna' | 'scuttle' | 'map' | 'backpack' | 'vamos'
   | 'giggle' | 'jump' | 'spin' | 'hey' | 'dizzy' | 'tickle'
+  | 'slide' | 'waddle' | 'bamboo' | 'roll' | 'sniff' | 'wink' | 'shell'
   | 'note' | 'coins' | 'sprout' | 'confetti' | 'wiggle' | 'shrug' | 'disguise' | 'undisguise' | 'nod'
   | CategoryReaction;
 
@@ -400,6 +401,93 @@ export function buildAction(name: ActionName, ctx: ActionCtx): Frame[] {
       ];
     case 'nod':
       return [{ ms: 150, squash: true, eyes: 'closed' }, { ms: 150, dy: -1 }, { ms: 150, squash: true }, { ms: 120 }];
+
+    // ── Kartopu (penguen) ──
+    case 'slide': {
+      // Göbeğinin üstünde kayar: yana kayış, arkasında kar tozu, sonra toparlanır.
+      const snow = (x: number): R[] => [[x, OY + 22, 2, 1, '#E3ECF4'], [x - 2, OY + 21, 1, 1, '#CFE0EE'], [x + 3, OY + 21, 1, 1, '#FFFFFF']];
+      return [
+        { ms: 120, squash: true, eyes: 'happy' },
+        { ms: 150, squash: true, dx: 1, eyes: 'wide', over: snow(OX + 2) },
+        { ms: 170, squash: true, dx: 3, eyes: 'happy', over: snow(OX + 4), pop: P('Vııı!', 'Wheee!') },
+        { ms: 220, squash: true, dx: 3, eyes: 'happy', blush: true, over: snow(OX + 6) },
+        { ms: 180, dx: 1, eyes: 'squeeze' },
+        { ms: 200, eyes: 'happy', blush: true },
+      ];
+    }
+    case 'waddle':
+      return [
+        ...rep(3, (i) => [{ ms: 150, dx: i - 1, dy: -1, look: [1, 0] } as Frame, { ms: 150, dx: i - 1, squash: true, look: [1, 0] } as Frame]),
+        { ms: 300, eyes: 'happy', blush: true, pop: P('Paytak paytak!', 'Waddle waddle!') },
+      ];
+
+    // ── Bambu (panda) ──
+    case 'bamboo': {
+      // Bambu dalını çiğner: dal kısalır, yaprak sallanır.
+      const mx = Math.round((eyeL + eyeR + 2) / 2) - 1, my = eyeY + 4;
+      const stick = (len: number, leaf: number): R[] => [
+        [mx + 1, my, len, 2, '#8DC26F'], [mx + 1, my, len, 1, '#A9D68C'], ...(len > 4 ? ([[mx + 4, my, 1, 2, '#5E9E4E']] as R[]) : []),
+        [mx + len, my - 1 - leaf, 2, 1, '#5BAA5E'], [mx + len + 1, my - 2 - leaf, 2, 1, '#7DBA62'],
+      ];
+      return [
+        { ms: 180, look: [1, 1], props: stick(7, 0) },
+        { ms: 200, squash: true, eyes: 'closed', props: stick(7, 1) },
+        { ms: 200, eyes: 'half', props: stick(5, 0) },
+        { ms: 200, squash: true, eyes: 'closed', props: stick(5, 1) },
+        { ms: 200, eyes: 'half', props: stick(3, 0) },
+        { ms: 360, eyes: 'happy', blush: true, props: stick(3, 0), pop: P('Hıımm, nefis.', 'Mmm, lovely.') },
+      ];
+    }
+    case 'roll':
+      return [
+        { ms: 140, squash: true, eyes: 'closed' },
+        { ms: 150, squash: true, dx: 1, flip: true, eyes: 'closed' },
+        { ms: 150, squash: true, dx: 2, dy: 1, eyes: 'closed' },
+        { ms: 150, squash: true, dx: 1, flip: true, eyes: 'closed' },
+        { ms: 160, squash: true, eyes: 'closed' },
+        { ms: 380, eyes: 'happy', blush: true, pop: P('Yuvarlandım.', 'Rolled about.') },
+      ];
+
+    // ── Tarçın (tilki) ──
+    case 'sniff': {
+      const nx = Math.round((eyeL + eyeR + 2) / 2), ny = eyeY + 3;
+      const dots = (side: 1 | -1, n: number): R[] => rep(n, (i) => [[nx + side * (3 + i * 2), ny - (i % 2), 1, 1, '#8A857C'] as R]);
+      return [
+        { ms: 220, look: [-1, 1], over: dots(-1, 2) },
+        { ms: 220, look: [-1, 1], squash: true, over: dots(-1, 3) },
+        { ms: 220, look: [1, 1], over: dots(1, 2) },
+        { ms: 220, look: [1, 1], squash: true, over: dots(1, 3) },
+        { ms: 160, eyes: 'wide', look: [0, -1] },
+        { ms: 340, eyes: 'happy', blush: true, pop: P('Hıh, yakaladım!', 'Gotcha!') },
+      ];
+    }
+    case 'wink': {
+      // Göz kırpar: sol göz açık, sağ göz kapalı kavis; yanında küçük bir ışıltı.
+      const open: R[] = [[eyeL, eyeY, 2, 2, INK], [eyeL, eyeY, 1, 1, '#FFFFFF']];
+      const shut: R[] = [[eyeR - 1, eyeY + 1, 1, 1, INK], [eyeR, eyeY, 2, 1, INK], [eyeR + 2, eyeY + 1, 1, 1, INK]];
+      return [
+        { ms: 160, look: [1, 0] },
+        { ms: 520, eyes: 'none', blush: true, props: [...open, ...shut], over: star(eyeR + 4, eyeY - 4, '#FFFFFF'), pop: P('Aramızda.', 'Between us.') },
+        { ms: 200, eyes: 'happy' },
+      ];
+    }
+
+    // ── Tospik (kaplumbağa) ──
+    case 'shell': {
+      // Kabuğuna çekilir: baş kabuk kubbesiyle örtülür, kısa bir düşünme, sonra yavaşça çıkar.
+      const SH = '#5E7E36', SL = '#8DAF4E';
+      const dome: R[] = [
+        [OX + 7, OY + 6, 10, 1, SH], [OX + 6, OY + 7, 12, 1, SH], [OX + 5, OY + 8, 14, 6, SH],
+        [OX + 7, OY + 9, 3, 2, SL], [OX + 11, OY + 8, 3, 2, SL], [OX + 15, OY + 9, 2, 2, SL], [OX + 9, OY + 12, 2, 1, SL], [OX + 13, OY + 12, 2, 1, SL],
+        [OX + 6, OY + 5, 12, 1, INK], [OX + 5, OY + 6, 2, 1, INK], [OX + 17, OY + 6, 2, 1, INK], [OX + 4, OY + 7, 1, 7, INK], [OX + 19, OY + 7, 1, 7, INK],
+      ];
+      return [
+        { ms: 160, eyes: 'closed', squash: true },
+        { ms: 560, eyes: 'none', squash: true, props: dome, pop: P('Kabuktayım!', 'In my shell!') },
+        { ms: 300, eyes: 'half', squash: true },
+        { ms: 260, eyes: 'happy', blush: true },
+      ];
+    }
 
     // ── Kategoriye göre kayıt tepkileri (categoryReact.ts) — her biri ≤ ~1,2 sn ──
     default:

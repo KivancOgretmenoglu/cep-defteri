@@ -17,6 +17,8 @@ import { TxSheet, RefundSheet, ConfirmSheet } from './sheets/TxSheet';
 import { useT } from './i18n';
 import './ui/motion.css';
 import type { Key } from './i18n/core';
+import { useFestive } from './ui/festive';
+import { SantaHat } from './ui/SantaHat';
 import { ChunkBoundary, ScreenSkeleton, lazyNamed, preloadLazy } from './ui/lazy';
 
 // İlk Özet çizimi için gerekmeyenler ayrı parçalarda; ilk çizimden sonra boşta önceden indirilir.
@@ -184,6 +186,7 @@ function Toast() {
 export function App() {
   const t = useT();
   useTheme();
+  const festive = useFestive();
   useMascotTheme();
   useAppIconSync();
   usePriceRefreshOnOpen();
@@ -293,6 +296,7 @@ export function App() {
           <button data-tour="add" className={`tabbar__add ${sheet ? '' : loggedToday ? 'tabbar__add--glow' : 'tabbar__add--glow tabbar__add--nudge'}`} onClick={() => openSheet({ kind: 'add' })} aria-label={t('app.addTx')}>
             <span className="tabbar__aura" aria-hidden />
             <Plus size={28} strokeWidth={2.5} />
+            {festive && <SantaHat />}
           </button>
           {NAV.filter((n) => n.phone).slice(2).map((n) => (
             <button key={n.screen} data-tab={n.screen} data-tour={n.screen === 'invest' ? 'invest-tab' : undefined} className={`tabbar__item ${screen === n.screen ? 'is-on' : ''}`} aria-current={screen === n.screen ? 'page' : undefined} onClick={() => go(n.screen)}>

@@ -3,7 +3,7 @@ import * as A from '../domain/actions';
 import { emptyData } from '../domain/defaults';
 import { parseBackup, serializeBackup } from '../domain/backup';
 import { MASCOT_KEYS } from '../mascot/characters';
-import { GUIDE_STEPS, GUIDE_VERSION, filterSteps, guideOutdated, nextPresent, shouldAutoStart, shouldInvite } from './steps';
+import { GUIDE_STEPS, GUIDE_VERSION, SHORT_STEP_IDS, filterSteps, stepsFor, guideOutdated, nextPresent, shouldAutoStart, shouldInvite } from './steps';
 import { GUIDE_LINES } from './lines';
 import { placeBubble } from './layout';
 
@@ -14,6 +14,17 @@ describe('rehber adımları', () => {
     expect(ids(filterSteps(GUIDE_STEPS, { native: true }))).toContain('tile');
     expect(ids(filterSteps(GUIDE_STEPS, { native: false }))).not.toContain('tile');
     expect(filterSteps(GUIDE_STEPS, { native: false })).toHaveLength(GUIDE_STEPS.length - 1);
+  });
+
+  it('kısa rehber 3-4 adım, sırası korunur ve ayarlarla biter; detaylı rehber tüm adımlar', () => {
+    for (const native of [true, false]) {
+      const short = stepsFor('short', { native });
+      expect(short.length).toBeGreaterThanOrEqual(3);
+      expect(short.length).toBeLessThanOrEqual(4);
+      expect(ids(short)).toEqual([...SHORT_STEP_IDS]);
+      expect(short.at(-1)!.id).toBe('settings');
+      expect(stepsFor('full', { native })).toEqual(filterSteps(GUIDE_STEPS, { native }));
+    }
   });
 
   it('sıra: + → tutar → yeni kategori → … → widget → ayarlar (son)', () => {

@@ -696,7 +696,9 @@ export interface Availability {
 }
 
 export function periodEndFor(data: Data, today: ISODate): ISODate {
-  return data.settings.periodMode === 'days30' ? addDays(today, 29) : monthEnd(monthOf(today));
+  // Dönem her zaman takvim ayı (eski "30 gün" ayarı yok sayılır; bkz. planPeriod).
+  void data;
+  return monthEnd(monthOf(today));
 }
 
 export function availability(data: Data, today: ISODate): Availability {

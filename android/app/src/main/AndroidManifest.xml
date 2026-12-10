@@ -158,6 +158,62 @@
             </intent-filter>
         </activity-alias>
 
+        <activity-alias
+            android:name=".Icon_kartopu"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_kartopu"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_kartopu_round"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".Icon_bambu"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_bambu"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_bambu_round"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".Icon_tarcin"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_tarcin"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_tarcin_round"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".Icon_tospik"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_tospik"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_tospik_round"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- Ana ekran aracı: kullanılabilir para, boyuta göre düzen; çiplerden gelen yayınlar (WIDGET_QUICK/WIDGET_REFRESH) açık niyetle gelir. -->
         <receiver
             android:name=".CepWidgetProvider"

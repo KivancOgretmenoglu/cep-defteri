@@ -8,6 +8,7 @@
  */
 import type { MascotEvent } from './events';
 import type { Lang, MascotKey } from './characters';
+import { MORE, NEW_VOICES, SHARED_MORE, type PoolKey } from './quipsMore';
 
 type Line = { tr: string; en: string };
 type Pool = Line[];
@@ -236,7 +237,30 @@ export const VOICES: Record<MascotKey, Voice> = {
       party: [L('¡Feliz cumpleaños! Bugün kutlama günü!', '¡Feliz cumpleaños! Today we celebrate!')],
     },
   },
+  // Yeni maskotlar: Kartopu (penguen), Bambu (panda), Tarçın (tilki), Tospik (kaplumbağa) — quipsMore.ts
+  ...NEW_VOICES,
 };
+
+// ── Ek havuzlar (quipsMore.ts) ─────────────────────────
+for (const [k, pools] of Object.entries(MORE) as [MascotKey, Partial<Record<PoolKey, Pool>>][]) {
+  const v = VOICES[k] as unknown as Record<PoolKey, Pool | undefined>;
+  for (const [p, lines] of Object.entries(pools) as [PoolKey, Pool][]) v[p] = [...(v[p] ?? []), ...lines];
+}
+ANY_EXPENSE.push(...SHARED_MORE.anyExpense);
+ANY_INCOME.push(...SHARED_MORE.anyIncome);
+INVEST.push(...SHARED_MORE.invest);
+REFUND.push(...SHARED_MORE.refund);
+GOAL.push(...SHARED_MORE.goal);
+UNDO.push(...SHARED_MORE.undo);
+DEBT.push(...SHARED_MORE.debt);
+JOKES.push(...SHARED_MORE.jokes);
+TAP_POPS.push(...SHARED_MORE.pops);
+SHAKE.push(...SHARED_MORE.shake);
+NIGHT_LOG.push(...SHARED_MORE.nightLog);
+MORNING_LOG.push(...SHARED_MORE.morningLog);
+for (const [k, lines] of Object.entries(SHARED_MORE.expense)) EXPENSE[k] = [...(EXPENSE[k] ?? []), ...lines];
+for (const [k, lines] of Object.entries(SHARED_MORE.income)) INCOME[k] = [...(INCOME[k] ?? []), ...lines];
+for (const [k, lines] of Object.entries(SHARED_MORE.greet)) if (k in GREET) GREET[k as GreetKey].push(...lines);
 
 const last = new Map<Pool, Line>();
 /** Havuzdan rastgele seçer; aynı havuzdan art arda aynısını vermez. */

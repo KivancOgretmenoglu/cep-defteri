@@ -16,9 +16,9 @@ import { useMascot } from '../mascot/MascotNote';
 import { useReducedMotion } from '../mascot/lively';
 import { useLocked } from '../lock/lockState';
 import { useDevice } from '../store/device';
-import { GUIDE_STEPS, GUIDE_VERSION, filterSteps, nextPresent, shouldAutoStart, type GuideStep } from './steps';
+import { GUIDE_VERSION, nextPresent, stepsFor, shouldAutoStart, type GuideStep } from './steps';
 import { guideLine } from './lines';
-import { clearAutoGuide, startGuide, stopGuide, useGuide } from './state';
+import { clearAutoGuide, getGuide, startFullGuide, startGuide, stopGuide, useGuide } from './state';
 import { TileBody, WidgetBody } from './Bodies';
 import { placeBubble, type Box, type Frame } from './layout';
 import './guide.css';
@@ -129,7 +129,8 @@ function Coach() {
   const t = useT();
   const m = useMascot();
   const reduced = useReducedMotion();
-  const steps = useMemo(() => filterSteps(GUIDE_STEPS, { native: isNative() }), []);
+  const guideMode = useMemo(() => getGuide().mode, []);
+  const steps = useMemo(() => stepsFor(guideMode, { native: isNative() }), [guideMode]);
   const [shown, setShown] = useState<Shown | null>(null);
   const [frame, setFrame] = useState<Frame>(() => ({ vw: window.innerWidth, vh: window.innerHeight, top: 10, bottom: window.innerHeight - 10 }));
   const [bh, setBh] = useState(190);
@@ -368,7 +369,20 @@ function Coach() {
             ))}
           </div>
           <div className="coach__foot">
-            <button type="button" className="btn btn--ghost btn--small coach__skiptext" onClick={finish}>{t('guide.skip')}</button>
+            {isLast && guideMode === 'short' ? (
+              <button
+                type="button"
+                className="btn btn--secondary btn--small coach__more"
+                onClick={() => {
+                  finish();
+                  startFullGuide();
+                }}
+              >
+                {t('guide.detailed')}
+              </button>
+            ) : (
+              <button type="button" className="btn btn--ghost btn--small coach__skiptext" onClick={finish}>{t('guide.skip')}</button>
+            )}
             {canBack && (
               <button type="button" className="btn btn--secondary btn--small" onClick={back} aria-label={t('guide.back')}>
                 <ChevronLeft size={16} aria-hidden />

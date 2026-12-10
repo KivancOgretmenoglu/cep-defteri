@@ -97,7 +97,7 @@ export function Home() {
     mascotEvent({ type: 'hide-totals', hidden: !hide });
   };
   const H = (v: number) => (hide ? hiddenMoney() : formatMoney(v));
-  const periodText = data.settings.periodMode === 'days30' ? t('home.periodDays30', { date: shortDate(av.periodEnd) }) : t('home.periodMonth', { month: monthName(month) });
+  const periodText = t('home.periodMonth', { month: monthName(month) });
 
   return (
     <div className="screen screen--home">

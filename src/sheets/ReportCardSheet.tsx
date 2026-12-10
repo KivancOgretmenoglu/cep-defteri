@@ -15,6 +15,10 @@ import { closeSheet, go } from '../ui/nav';
 import { Sheet } from '../ui/kit';
 import { useData, useLookups } from '../ui/hooks';
 import { shareImage } from '../platform';
+import { CategoryDonut } from '../ui/CategoryDonut';
+import { ActiveDays, BudgetMeter, StatTiles, type TileData } from '../ui/SummaryVisuals';
+import { CatIcon } from '../ui/icons';
+import { monthOf } from '../domain/dates';
 
 /** Biten ayın kısa karnesi: yalnızca o ayın kayıtlarından; yorum bütçe tanımlıysa bütçeye göre. */
 export function ReportCardSheet({ month }: { month: string }) {
@@ -58,6 +62,20 @@ export function ReportCardSheet({ month }: { month: string }) {
   if (r.topCategory) lines.push([t('rc.top'), `${cats.get(r.topCategory.id) ? catName(cats.get(r.topCategory.id)) : '—'} · ${formatMoney(r.topCategory.amount)}`]);
   if (r.spendingChange !== null) lines.push([t('rc.vsPrev'), formatMoney(r.spendingChange, { sign: true })]);
   lines.push([t('rc.activeDays'), t('common.days', { n: r.activeDays })]);
+
+  const tiles: TileData[] = [
+    { kind: 'income', label: t('tx.income'), value: s.income },
+    { kind: 'spend', label: t('txs.spending'), value: s.spending },
+    { kind: 'net', label: t('rep.net'), value: r.net, sign: true },
+  ];
+  if (s.contributions) tiles.push({ kind: 'invest', label: t('home.statInvest'), value: s.contributions });
+  const catRows = [...s.spendingByCategory.entries()]
+    .filter(([, v]) => v > 0)
+    .map(([id, v]) => {
+      const c = cats.get(id);
+      return { id, value: v, color: c?.color ?? '#8A857C', name: c ? catName(c) : t('rep.uncategorized'), icon: c?.icon ?? 'dots' };
+    });
+  const activeSet = new Set(data.txs.filter((x) => monthOf(x.date) === month).map((x) => x.date));
 
   const comment =
     b.budget === null
@@ -150,11 +168,26 @@ export function ReportCardSheet({ month }: { month: string }) {
         </div>
         {party && <p className="rcard__cheer" role="status">{t('rc.celebrate')}</p>}
         <p className="rcard__comment">{comment}</p>
-        <dl className="kv">
-          {lines.map(([k, v]) => (
-            <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
-          ))}
-        </dl>
+        <StatTiles tiles={tiles} />
+        {b.budget !== null && <BudgetMeter spent={b.spent} budget={b.budget} />}
+        {catRows.length > 0 && (
+          <div className="rcard__block">
+            <h3>{t('viz.categories')}</h3>
+            <CategoryDonut rows={catRows} max={5} />
+          </div>
+        )}
+        <div className="rcard__block">
+          <h3>{t('rc.activeDays')} · {t('common.days', { n: r.activeDays })}</h3>
+          <ActiveDays month={month} days={activeSet} />
+        </div>
+        <div className="week__chips">
+          {r.topCategory && (
+            <span className="chip-soft" style={{ '--cat': cats.get(r.topCategory.id)?.color } as React.CSSProperties}>
+              <CatIcon icon={cats.get(r.topCategory.id)?.icon ?? 'dots'} size={14} /> {t('rc.top')}: {cats.get(r.topCategory.id) ? catName(cats.get(r.topCategory.id)) : '—'}
+            </span>
+          )}
+          {r.spendingChange !== null && <span className="chip-soft">{t('rc.vsPrev')}: {formatMoney(r.spendingChange, { sign: true })}</span>}
+        </div>
         {b.budget !== null && b.usedPct !== null && <p className="note-line">{t('rc.usedPct', { pct: pctForm(b.usedPct, 'acc') })}</p>}
         {r.biggestExpense && <p className="note-line">{t('rc.biggest')} {r.biggestExpense.note || catName(cats.get(r.biggestExpense.categoryId ?? ''))} · {formatMoney(r.biggestExpense.amount)} ({shortDate(r.biggestExpense.date)})</p>}
         <p className="note-line">{t('rc.basis', { month: monthLabel(month) })}</p>

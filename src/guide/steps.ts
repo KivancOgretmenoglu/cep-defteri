@@ -44,6 +44,16 @@ export const GUIDE_STEPS: GuideStep[] = [
   { id: 'settings', screen: 'home', target: first('settings'), mood: 'celebrate' },
 ];
 
+/** İlk açılıştaki kısa rehber: yalnız olmazsa olmazlar. Sonunda "Detaylı rehber" düğmesi tam turu açar. */
+export const SHORT_STEP_IDS: readonly StepId[] = ['add', 'amount', 'eye', 'settings'];
+export type GuideMode = 'short' | 'full';
+
+/** Kipe göre adımlar: kısa rehber yalnız SHORT_STEP_IDS'i (aynı sırayla) gösterir. */
+export function stepsFor(mode: GuideMode, env: { native: boolean }): GuideStep[] {
+  const all = filterSteps(GUIDE_STEPS, env);
+  return mode === 'full' ? all : all.filter((s) => SHORT_STEP_IDS.includes(s.id));
+}
+
 /** Ortama göre baştan elenecek adımlar (yalnız-APK adımları tarayıcıda). Hedefi olmayanlar çalışırken atlanır. */
 export function filterSteps(steps: GuideStep[], env: { native: boolean }): GuideStep[] {
   return steps.filter((s) => !s.apkOnly || env.native);

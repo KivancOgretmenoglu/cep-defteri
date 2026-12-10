@@ -77,6 +77,10 @@ const TREAT_COLORS: Record<MascotKey, [string, string]> = {
   bilge: ['#E6B23C', '#B5862A'],
   ceviz: ['#8A5A2B', '#5C3A17'],
   pamuk: ['#F08A3C', '#C9652A'],
+  kartopu: ['#9CC6E4', '#5F93BC'],
+  bambu: ['#7DBA62', '#4F8A3C'],
+  tarcin: ['#8E5BB8', '#643C8C'],
+  tospik: ['#8FD07A', '#5E9E4E'],
   karafatma: ['#E8C25A', '#C99A2E'],
   dora: ['#F2D94E', '#C9A82E'],
 };

@@ -464,7 +464,7 @@ export function PlanSheet({ planId, preset, draft: pre }: { planId?: ID; preset?
               </Field>
               {(() => {
                 const a = parseMoney(amount), n = Number(instN);
-                return a && n >= 2 && n <= 60 ? <p className="note-line">{T('plan.instCalc', { a: formatMoney(a), n })} <b>{formatMoney(a * n)}</b>. {T('plan.instLast', { date: shortDate(installmentEnd(startDate, n), today) })}</p> : null;
+                return a && n >= 2 && n <= 60 ? <p className="note-line">{T('plan.instCalc', { a: formatMoney(a, { reveal: true }), n })} <b>{formatMoney(a * n, { reveal: true })}</b>. {T('plan.instLast', { date: shortDate(installmentEnd(startDate, n), today) })}</p> : null;
               })()}
               <p className="note-line">{T('plan.instHintPre')} <b>{T('plan.instHintBold')}</b>{T('plan.instHintPost')}</p>
             </>

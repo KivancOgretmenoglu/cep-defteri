@@ -9,7 +9,7 @@ import { dayTotals, heatLevel, monthGrid } from '../domain/calendar';
 import { dayOfMonth, type ISODate, type MonthKey } from '../domain/dates';
 import { useT } from '../i18n';
 import { getLang } from '../i18n/lang';
-import { formatMoney, shortDate } from '../i18n/format';
+import { formatMoney, moneyHidden, shortDate } from '../i18n/format';
 
 const WD = {
   tr: ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'],
@@ -18,6 +18,7 @@ const WD = {
 
 /** Hücrede kısa tutar: 1.250 TL → "1,3B" yerine tam lira; 10.000 üstü "12B" (en: "12k"). */
 function short(m: number): string {
+  if (moneyHidden()) return '•••';
   const lira = Math.round(m / 100);
   const en = getLang() === 'en';
   if (lira >= 10000) return `${Math.round(lira / 1000)}${en ? 'k' : 'B'}`;

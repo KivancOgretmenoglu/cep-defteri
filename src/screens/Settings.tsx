@@ -19,7 +19,8 @@ import { SecuritySettings, NotificationSettings, AutoBackupSettings, WidgetSetti
 import { appIconSupported, followIcon } from '../native/appIcon';
 import { MascotSettings } from '../mascot/MascotSettings';
 import { SecretCode } from '../mascot/SecretCode';
-import { startGuide } from '../guide/state';
+import { startFullGuide, startGuide } from '../guide/state';
+import { festiveSeason, setFestiveOff, useFestiveOff } from '../ui/festive';
 import { characterOf } from '../mascot/characters';
 import { FeedbackSettings } from '../ui/Feedback';
 import { download, downloadBackup, downloadCSV, RestorePicker, startDemo } from './dataActions';
@@ -84,6 +85,7 @@ export function Settings() {
 
         <MascotSettings iconRow={appIconSupported() ? <IconFollowRow /> : undefined}>
           <TourReplay />
+          <FestiveRow />
           <details className="details">
             <summary>{t('set.rulesTitle')}</summary>
             <ul className="rules">
@@ -199,6 +201,20 @@ export function Settings() {
   );
 }
 
+/** Yılbaşı süsleri (yalnız dönem içinde görünür): ışık zinciri, şapkalar, kartlarda kar. Cihaza özel tercih. */
+function FestiveRow() {
+  const t = useT();
+  const today = useStore((s) => s.today);
+  const off = useFestiveOff();
+  if (!festiveSeason(today)) return null;
+  return (
+    <label className="check-row">
+      <input type="checkbox" checked={!off} onChange={(e) => setFestiveOff(!e.target.checked)} />
+      <span>{t('festive.setting')}<small>{t('festive.hint')}</small></span>
+    </label>
+  );
+}
+
 /** Android: uygulama simgesi seçili maskotu izlesin mi. Kapatınca varsayılan (kedi) simgeye döner. */
 function IconFollowRow() {
   const t = useT();
@@ -229,7 +245,10 @@ function TourReplay() {
         {t('guide.replay')}
         <small>{t('guide.replayHint')}</small>
       </span>
-      <button type="button" className="btn btn--secondary btn--small" onClick={startGuide}>{t('guide.show')}</button>
+      <div className="btn-row">
+        <button type="button" className="btn btn--secondary btn--small" onClick={() => startGuide()}>{t('guide.short')}</button>
+        <button type="button" className="btn btn--secondary btn--small" onClick={startFullGuide}>{t('guide.detailed')}</button>
+      </div>
     </div>
   );
 }

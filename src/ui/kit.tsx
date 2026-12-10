@@ -5,13 +5,16 @@ import { addMonths, type MonthKey } from '../domain/dates';
 import { decimalSep, formatMoney, hiddenMoney, moneyParts, moneyToInput, moneyUnit, parseMoney, monthLabel } from '../i18n/format';
 import { useT } from '../i18n';
 import { useCountUp } from './motion';
+import { useStore } from '../store/store';
 
 // ── Tutar gösterimi ────────────────────────────────────
 /** Gizli tutar gösterimi (bakiye gizleme açıkken). */
 export const HIDDEN = '•••••';
 
-export function Amount({ value: target, size = 'md', sign = false, tone, className = '', hide = false, animate = false }: { value: Money; size?: 'sm' | 'md' | 'lg' | 'xl'; sign?: boolean; tone?: 'pos' | 'neg' | 'invest' | 'muted'; className?: string; hide?: boolean; /** Değer değişince kısa sayma (ilk çizimde ve gizliyken yok) */ animate?: boolean }) {
+export function Amount({ value: target, size = 'md', sign = false, tone, className = '', hide: hideProp = false, reveal = false, animate = false }: { value: Money; size?: 'sm' | 'md' | 'lg' | 'xl'; sign?: boolean; tone?: 'pos' | 'neg' | 'invest' | 'muted'; className?: string; hide?: boolean; /** Gizle modunda da göster (form içi, kullanıcının yazdığı tutar) */ reveal?: boolean; /** Değer değişince kısa sayma (ilk çizimde ve gizliyken yok) */ animate?: boolean }) {
   const t = useT();
+  const hiddenAll = useStore((s) => !!s.data.settings.hideTotals);
+  const hide = hideProp || (hiddenAll && !reveal);
   const value = useCountUp(target, animate && !hide);
   const en = t.lang === 'en';
   if (hide)

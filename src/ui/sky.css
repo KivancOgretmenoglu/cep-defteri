@@ -232,3 +232,55 @@
     animation: none;
   }
 }
+
+/* ── Yılbaşı ışık zinciri ── */
+.garland {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--safe-t);
+  height: 20px;
+  pointer-events: none;
+}
+.garland__wire {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 16px;
+}
+.garland__wire path {
+  fill: none;
+  stroke: color-mix(in srgb, #2f5a3a 70%, var(--ink-3));
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+.garland__bulb {
+  position: absolute;
+  width: 6px;
+  height: 8px;
+  margin-left: -3px;
+  border-radius: 2px 2px 3px 3px;
+  background: var(--b);
+  box-shadow: 0 0 6px 1px color-mix(in srgb, var(--b) 60%, transparent);
+  animation: bulb-twinkle 1.8s steps(2, jump-none) var(--d) infinite alternate;
+}
+.garland__bulb::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: -2px;
+  width: 4px;
+  height: 2px;
+  background: #5c6b5f;
+}
+.garland__bulb--0 { --b: #e0473c; }
+.garland__bulb--1 { --b: #f2c14e; }
+.garland__bulb--2 { --b: #3fa66a; }
+.garland__bulb--3 { --b: #4f9ee0; }
+@keyframes bulb-twinkle {
+  from { opacity: 1; }
+  to { opacity: 0.45; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garland__bulb { animation: none; }
+}
