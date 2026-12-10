@@ -4543,6 +4543,179 @@ def cue_aktuel(t0, skip=0, o=None):
     put(SFX, crickets(F - PFF - 0.7), T(PFF + 0.65), 0.45, pan=0.3)
     takip_sfx(T, o)
 
+def cue_gofret(t0, skip=0, o=None):
+    """Gofret tuzağı (gofret.js'teki çekimlerle aynı takvim): reyon (floresan uğultusu, mırıltı); alışverişçiler gofrete uzanır,
+    "kızacak"ta dördü birden homurdanır, öfke işaretleri patlar; "ama"da kamera yıldıza itilir; "indirim"de tını; "değil"de
+    kırmızı çarpı iki damgayla iner (çarpma, vızıltı, dram vuruşu); yıldıza dalış (yükselen vınlama, flaşta çarpma) · marketin
+    önü (rüzgâr, uzak kalabalık): adımlar, düşünce balonu, otomatik kapının "ding-dong"u ve kanat kayışı · reyon: kamçı, yıldızın
+    sözcükleri yükselen tınılarla, "gördün"de zıplama, ışıltı ve altı gofret uçar (kucağa konuşlar) · çıkış: kamçı, kapı, fırlama,
+    fiş yazıcısı, plan balonu, "çıktın"da yazar kasa · oda (akşam, cırcır): kamçı, gofretler masaya düşer, takvime plan tınıları,
+    "?"de soru tınısı (bekleme yok, müzik sürer); "evet"te onay, kaynak hapı, ayraç; hızlandırılmış zamanda hızlı saat tiktakı,
+    çatırtılar ve buruşan ambalajlar; "2 GÜN"e kayan düdük ve damga; "biter"de yutkunma, tahta tık, alçak vuruş · kural:
+    kamçı, adımlar, Fıstık zıplar; tek gofret yukarı uçar; "kampanya"da yıldız şıngırdar; "sana"da iki "hayır" tıkırtısı;
+    "değil"de yıldız söner (tıslama, inen düdük), Ceviz zıplar, konfeti · kapanış: kamçı, VS damgası, iki taraf için iki tını;
+    takip kartı."""
+    o = o or {}
+    T = at(t0, skip)
+    if 'see' not in o:  # döngü sahnesi: yalnız müzik ve geçiş sesi
+        return
+    g = o.get
+    ANGRY, PUSH, INDR, DEGIL, DIVE, IN = g('angry'), g('push'), g('indirim'), g('degil'), g('dive'), g('in')
+    THINK, DOOR, SEE, TOK, GOR = g('think'), g('door'), g('see'), [g('uc'), g('al'), g('iki'), g('ode')], g('gor')
+    OUTT, FIS, CIK = g('out'), g('fis'), g('cik')
+    Q, PLAN, QM, ANS, EVET = g('q'), g('plan'), g('qmark'), g('ans'), g('evet')
+    HAFTA, LAPSE, GUN, BITER = g('hafta'), g('lapse'), g('gun'), g('biter')
+    RULE, ONE, KAMP, SANA, DEG2 = g('rule'), g('one'), g('kamp'), g('sana'), g('deg2')
+    CTA, STOK, TEK = g('cta'), g('stok'), g('tek')
+
+    def hum(d):  # floresan uğultusu
+        t = tt(d)
+        x = np.sin(2 * np.pi * 100 * t) * 0.5 + np.sin(2 * np.pi * 200 * t) * 0.2 + lp(noise(d), 400) * 0.6
+        return x * np.clip(t / 0.1, 0, 1) * np.clip((d - t) / 0.15, 0, 1)
+
+    def step(v=0.4):  # zeminde adım
+        return lp(noise(0.07), 700) * expd(0.07, 40) * 1.4 * v
+
+    def grumble(d=0.45, f=120):  # kızgın homurtu: titreyen testere, ağız formantı
+        t = tt(d)
+        x = wave_(phase(f * (1 + 0.06 * np.sin(2 * np.pi * 7 * t))), 'saw') * 0.5
+        x = bp(x, 250, 1400) * (0.6 + 0.4 * np.sin(2 * np.pi * 11 * t) ** 2)
+        return x * np.sin(np.pi * t / d) ** 0.5 * 0.8
+
+    def slide(d=0.3):  # otomatik kapı kanadı kayar
+        t = tt(d)
+        return bp(noise(d), 300, 1500) * np.sin(np.pi * t / d) ** 0.8 * 0.35
+
+    def printer(d=0.32):  # fiş yazıcısı: motor vızıltısı ve hızlı tıkırtılar
+        t = tt(d)
+        x = lp(wave_(phase(glide(900, 1150, d)), 'square'), 2500) * 0.05
+        x += bp(noise(d), 2500, 6000) * np.abs(np.sin(2 * np.pi * 16 * t)) ** 8 * 0.5
+        return x * np.clip(t / 0.02, 0, 1) * np.clip((d - t) / 0.03, 0, 1)
+
+    def deflate(d=0.55):  # yıldız söner: tıslama, titreyen inen ton
+        t = tt(d)
+        x = hp(noise(d), 2500) * 0.3 + wave_(phase(glide(420, 110, d)), 'saw') * 0.1 * (0.6 + 0.4 * np.sin(2 * np.pi * 24 * t))
+        return lp(x, 6000) * np.clip(t / 0.03, 0, 1) * (1 - t / d) ** 0.7
+
+    # 1 · kanca: reyon; alışverişçiler uzanır (hareket 0,5 sn içinde), "kızacak"ta dönüp homurdanır
+    put(AMB, hum(IN + 0.1) * 0.05, T(0))
+    put(AMB, murmur(IN + 0.1) * 0.3, T(0), pan=0.2)
+    put(SFX, bloop(420, 900, 0.07, 0.25), T(0.05), 0.4, pan=-0.4)
+    put(SFX, bloop(520, 1100, 0.07, 0.25), T(0.2), 0.35, pan=0.4)
+    put(SFX, slam_hit(0.8), T(ANGRY), 0.22)
+    for i, (f, pn) in enumerate(((150, -0.5), (175, 0.5), (110, -0.7), (128, 0.7))):
+        put(SFX, grumble(0.45, f), T(ANGRY + i * 0.06), 0.35, pan=pn)
+        put(SFX, bloop(700, 1500, 0.05, 0.2), T(ANGRY + i * 0.06 + 0.07), 0.35, pan=pn)  # öfke işareti
+    put(SFX, whoosh(0.95, 200, 1300, 0.35), T(PUSH), 0.3)
+    put(SFX, pling(1568, 0.12, 0.45), T(INDR), 0.8)
+    for k in range(2):  # iki çarpı çubuğu
+        put(SFX, stamp(), T(DEGIL + k * 0.07), 0.55)
+    put(SFX, slam_hit(1.0), T(DEGIL), 0.3)
+    put(SFX, buzzer(0.2), T(DEGIL + 0.1), 0.18)
+    put(SFX, boom(0.6), T(DEGIL), 0.3)
+    put(SFX, riser(IN - DIVE + 0.02), T(DIVE), 0.3)
+    put(SFX, whoosh(0.32, 400, 3000, 0.6), T(DIVE + 0.02), 0.3)
+    put(SFX, slam_hit(1.1), T(IN), 0.32)
+    # 2 · marketin önü: rüzgâr, uzak kalabalık; adımlar; düşünce balonu; kapı açılır (ding-dong, kanat), Ceviz girer
+    put(AMB, wind(SEE + 0.3 - IN) * 0.22, T(IN))
+    put(AMB, murmur(SEE + 0.3 - IN) * 0.12, T(IN), pan=-0.3)
+    for j, tm in enumerate(np.arange(IN + 0.1, DOOR + 0.3, 0.32)):
+        put(SFX, step(0.45), T(tm), pan=-0.6 + 0.25 * j)
+    put(SFX, bloop(380, 800, 0.1, 0.3), T(THINK), 0.5, pan=-0.2)
+    put(SFX, pling(1319, 0.08, 0.4), T(THINK + 0.12), 0.6, pan=-0.2)
+    put(SFX, fm_bell(659, 0.6, 0.16), T(DOOR - 0.32))
+    put(SFX, fm_bell(523, 0.8, 0.16), T(DOOR - 0.14))
+    put(SFX, slide(0.26), T(DOOR - 0.3), 0.8)
+    put(SFX, whoosh(0.3, 1200, 400, 0.3), T(DOOR + 0.05), 0.2)
+    put(SFX, slide(0.24), T(DOOR + 0.42), 0.6)
+    # 3 · reyon: kamçı; yıldızın sözcükleri tek tek; "gördün"de zıplama, ışıltı, altı gofret uçar ve konar
+    put(AMB, hum(OUTT + 0.3 - SEE) * 0.05, T(SEE))
+    put(AMB, murmur(OUTT + 0.3 - SEE) * 0.22, T(SEE), pan=0.3)
+    put(SFX, stereo_move(whoosh(0.28, 400, 3200, 0.7), 0.7, -0.7), T(SEE - 0.03), 0.38)
+    for t_, f in zip(TOK, (1047, 1319, 1568, 2093)):
+        put(SFX, pling(f, 0.12, 0.4), T(t_))
+    put(SFX, boing(0.42, 0.35), T(GOR), 0.45, pan=-0.4)
+    put(SFX, jingle(0.12, 7), T(GOR), 0.8, pan=-0.3)
+    for i in range(6):
+        put(SFX, stereo_move(whoosh(0.24, 600, 3000, 0.4), 0.1, -0.4), T(GOR - 0.05 + i * 0.04), 0.14)
+        put(SFX, lp(noise(0.05), 1600) * expd(0.05, 50), T(GOR + 0.21 + i * 0.04), 0.35, pan=-0.4)  # kucağa konar
+    # 4 · çıkış: kamçı; kapı; kucak dolusu fırlar; fiş yazıcısı; plan balonu; "çıktın"da yazar kasa
+    put(SFX, stereo_move(whoosh(0.28, 400, 3200, 0.7), 0.7, -0.7), T(OUTT - 0.03), 0.38)
+    put(AMB, wind(Q + 0.3 - OUTT) * 0.2, T(OUTT))
+    put(SFX, fm_bell(659, 0.5, 0.12), T(OUTT + 0.02))
+    put(SFX, boing(0.4, 0.3), T(OUTT + 0.04), 0.4)
+    put(SFX, lp(kick(0.6), 260), T(OUTT + 0.44), 0.3)
+    put(SFX, slide(0.24), T(OUTT + 0.5), 0.5)
+    put(SFX, printer(0.32), T(FIS), 0.8, pan=0.5)
+    put(SFX, bloop(380, 800, 0.1, 0.3), T(FIS + 0.16), 0.45, pan=-0.5)
+    put(SFX, boing(0.35, 0.3), T(CIK), 0.35)
+    put(SFX, cash_register(), T(CIK + 0.05), 0.4, pan=0.4)
+    # 5 · oda (akşam): kamçı; kartlar uçup gider; gofretler masaya düşer; takvime plan; "?" (bekleme yok)
+    put(SFX, stereo_move(whoosh(0.28, 400, 3200, 0.7), 0.7, -0.7), T(Q - 0.03), 0.38)
+    put(AMB, lp(noise(RULE + 0.3 - Q), 600) * 0.05, T(Q))
+    put(SFX, crickets(RULE - Q), T(Q + 0.2), 0.12, pan=-0.5)
+    put(SFX, stereo_move(whoosh(0.3, 500, 2400, 0.4), 0.0, 0.8), T(Q + 0.24), 0.16)
+    for ii in range(6):
+        put(SFX, lp(kick(0.45), 300), T(Q + 0.04 + ii * 0.04 + 0.2), 0.22, pan=0.4)
+        put(SFX, lp(noise(0.04), 2500) * expd(0.04, 60), T(Q + 0.04 + ii * 0.04 + 0.2), 0.1, pan=0.4)
+    for i, m in enumerate((72, 74, 76, 77, 79, 81)):
+        put(SFX, pluck(m, 0.1, 'square', 0.5, cut=4500, v=0.16), T(PLAN + i * 0.1), pan=-0.4 + 0.15 * i)
+    put(SFX, bloop(500, 900, 0.12, 0.3), T(QM), 0.6, pan=0.4)
+    put(SFX, bloop(700, 1300, 0.14, 0.3), T(QM + 0.13), 0.6, pan=0.4)
+    # 6 · cevap: kaynak hapı, "evet"te onay; ayraç; hızlandırılmış zaman: hızlı tiktak, çatırtılar, ambalajlar; "2 GÜN"; "biter"
+    put(SFX, bloop(600, 1200, 0.07, 0.2), T(ANS + 0.12), 0.4)
+    put(SFX, ding_ding(), T(EVET), 0.25)
+    put(SFX, pling(1568, 0.1, 0.5), T(EVET + 0.05), pan=0.4)
+    put(SFX, bloop(420, 900, 0.09, 0.3), T(HAFTA), 0.45)
+    for i in range(6):
+        put(SFX, tick(True, 0.18), T(HAFTA + i * 0.07), pan=-0.4 + 0.15 * i)
+    for k, tm in enumerate(np.arange(LAPSE, LAPSE + 0.78, 0.05)):
+        put(SFX, tick(k % 2 == 0, 0.22), T(tm))
+    put(SFX, whoosh(0.4, 300, 2200, 0.4), T(LAPSE), 0.16, pan=-0.6)
+    put(SFX, whoosh(0.4, 300, 2200, 0.4), T(LAPSE + 0.39), 0.16, pan=-0.6)
+    for i in range(6):
+        put(SFX, chomp(), T(LAPSE + i * 0.12 + 0.13), 0.28, pan=-0.1)
+        put(SFX, paper_tear(0.08), T(LAPSE + i * 0.12 + 0.14), 0.18, pan=0.6)
+    put(SFX, slide_whistle(1700, 600, 0.26), T(GUN), 0.12)
+    put(SFX, stamp(), T(GUN + 0.13), 0.5, pan=-0.3)
+    put(SFX, gulp(), T(BITER), 0.3)
+    put(SFX, woodblock(False), T(BITER + 0.05), 0.6)
+    put(SFX, boom(0.4), T(BITER), 0.25)
+    # 7 · kural: kamçı; adımlar; Fıstık zıplayarak gelir; tek gofret yukarı; yıldız ayartır; "hayır" tıkırtısı; yıldız söner
+    put(SFX, stereo_move(whoosh(0.28, 400, 3200, 0.7), 0.7, -0.7), T(RULE - 0.03), 0.38)
+    put(AMB, hum(CTA + 0.3 - RULE) * 0.05, T(RULE))
+    put(AMB, murmur(CTA + 0.3 - RULE) * 0.22, T(RULE), pan=0.3)
+    for j in range(2):
+        put(SFX, step(0.45), T(RULE + 0.1 + j * 0.25), pan=-0.7 + 0.3 * j)
+    put(SFX, stereo_move(whoosh(0.42, 300, 2000, 0.5), 0.9, 0.4), T(RULE + 0.25), 0.28)
+    put(SFX, boing(0.4, 0.3), T(RULE + 0.27), 0.4, pan=0.6)
+    put(SFX, lp(kick(0.5), 260), T(RULE + 0.67), 0.28, pan=0.5)
+    put(SFX, whoosh(0.26, 600, 2600, 0.4), T(ONE), 0.25, pan=-0.2)
+    put(SFX, pling(1568, 0.12, 0.45), T(ONE + 0.26), pan=-0.4)
+    put(SFX, boing(0.4, 0.3), T(ONE + 0.27), 0.35, pan=-0.4)
+    for k in range(4):
+        put(SFX, jingle(0.08, 5), T(KAMP + k * 0.12), 0.8, pan=0.1)
+    put(SFX, woodblock(True), T(SANA + 0.04), 0.55, pan=-0.3)
+    put(SFX, woodblock(False), T(SANA + 0.16), 0.55, pan=-0.3)
+    put(SFX, deflate(0.55), T(DEG2), 0.4)
+    put(SFX, slide_whistle(1300, 300, 0.5), T(DEG2 + 0.03), 0.12)
+    put(SFX, boing(0.42, 0.3), T(DEG2 + 0.1), 0.35, pan=-0.4)
+    put(SFX, popper(), T(DEG2 + 0.1), 0.3, pan=0.5)
+    for k, f in enumerate((1319, 1568, 2093)):
+        put(SFX, pling(f, 0.1, 0.45), T(DEG2 + 0.14 + k * 0.06), pan=0.5)
+    # 8 · kapanış: VS; iki taraf için iki tını; "Yoruma yaz" hapı; takip kartı
+    put(SFX, stereo_move(whoosh(0.28, 400, 3200, 0.7), 0.7, -0.7), T(CTA - 0.03), 0.38)
+    put(SFX, stamp(), T(CTA + 0.3), 0.6)
+    put(SFX, slam_hit(1.0), T(CTA + 0.32), 0.25)
+    put(SFX, boom(0.5), T(CTA + 0.32), 0.25)
+    put(SFX, bloop(440, 900, 0.1, 0.3), T(STOK), 0.5, pan=-0.5)
+    put(SFX, boing(0.42, 0.3), T(STOK + 0.02), 0.3, pan=-0.5)
+    put(SFX, bloop(600, 1200, 0.07, 0.2), T(STOK + 0.1), 0.35)
+    put(SFX, bloop(560, 1150, 0.1, 0.3), T(TEK), 0.5, pan=0.5)
+    put(SFX, boing(0.42, 0.3), T(TEK + 0.02), 0.3, pan=0.5)
+    takip_sfx(T, o)
+
+
 CUES = {k[4:]: v for k, v in globals().items() if k.startswith('cue_')}
 
 # ═════════ ANA MÜZİK ═════════

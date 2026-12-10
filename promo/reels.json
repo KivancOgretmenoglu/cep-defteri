@@ -9540,5 +9540,203 @@
         "assets/voice/ortak/takip.mp3"
       ]
     ]
+  },
+  "gofret-tuzagi": {
+    "title": "Gofret tuzağı (kavram: \"3 al 2 öde\" çoklu alım kampanyası; birim fiyat düşer ama sepet büyür, evdeki stok tüketimi hızlandırır: Ailawadi ve Neslin 1998, Journal of Marketing Research; kullanıcı isteğiyle tartışmalı kanca \"Herkes kızacak ama bu kampanya indirim değil\", karşı görüş videoda cevaplanır; ara soru beklemesiz; çekim dizisi: reyonda dev 3 AL 2 ÖDE yıldızı ve kızgın alışverişçiler, kırmızı çarpı, marketin önü ve düşünce balonu (1 gofret 10 TL), yıldızın sözcükleri parlar, kucak dolusu gofretle çıkış ve fiş (6 gofret 40 TL), yurt odasında haftalık takvim ve hızlandırılmış zaman (2 günde biter), tek gofret kuralı ve sönen yıldız, VS kapanış; gerçek marka yok, fiyatlar örnek; Sahne serisi)",
+    "end": 22.8,
+    "loop": true,
+    "musicGain": 0.45,
+    "noMusicVariant": true,
+    "limiter": true,
+    "musicPlan": [
+      [
+        0,
+        3.36,
+        "thriller",
+        {
+          "bpm": 120
+        }
+      ],
+      [
+        3.36,
+        7.08,
+        "pop",
+        {
+          "bpm": 128
+        }
+      ],
+      [
+        7.08,
+        9.25,
+        "thriller",
+        {
+          "bpm": 128
+        }
+      ],
+      [
+        9.25,
+        16.85,
+        "pop",
+        {
+          "bpm": 124
+        }
+      ],
+      [
+        16.85,
+        22.5,
+        "pop",
+        {
+          "bpm": 124
+        }
+      ],
+      [
+        22.5,
+        22.8,
+        "thriller",
+        {
+          "bpm": 120
+        }
+      ]
+    ],
+    "voiceDuck": {
+      "release": 0.25,
+      "music": 0.22
+    },
+    "captionPixel": true,
+    "captionY": 590,
+    "captionMaxWords": 3,
+    "captionUntil": 16.85,
+    "boxes": [
+      [
+        0,
+        3.02,
+        "Bu kampanya<br><b>indirim değil</b>",
+        300,
+        {
+          "size": 88,
+          "pulse": true
+        }
+      ],
+      [
+        16.93,
+        19.3,
+        "Stok yapan mı<br><b>tek alan mı?</b>",
+        300,
+        {
+          "size": 80,
+          "pulse": true
+        }
+      ],
+      [
+        17.03,
+        19.3,
+        "Yoruma yaz",
+        620,
+        {
+          "size": 56,
+          "quiet": true
+        }
+      ],
+      [
+        22.5,
+        22.8,
+        "Bu kampanya<br><b>indirim değil</b>",
+        300,
+        {
+          "size": 88,
+          "pulse": true,
+          "quiet": true
+        }
+      ]
+    ],
+    "scenes": [
+      [
+        "gofret",
+        0,
+        {
+          "angry": 0.51,
+          "push": 1.24,
+          "indirim": 2.37,
+          "degil": 2.84,
+          "dive": 3.02,
+          "in": 3.36,
+          "think": 3.56,
+          "door": 4.19,
+          "see": 4.7,
+          "uc": 4.76,
+          "al": 4.96,
+          "iki": 5.16,
+          "ode": 5.36,
+          "gor": 5.56,
+          "out": 6.0,
+          "fis": 6.12,
+          "cik": 6.56,
+          "q": 7.08,
+          "plan": 7.61,
+          "qmark": 8.64,
+          "ans": 9.25,
+          "evet": 9.92,
+          "hafta": 11.05,
+          "lapse": 11.99,
+          "gun": 12.32,
+          "biter": 12.76,
+          "rule": 13.3,
+          "one": 14.39,
+          "kamp": 15.55,
+          "sana": 16.02,
+          "deg2": 16.25,
+          "cta": 16.85,
+          "stok": 16.93,
+          "tek": 18.33,
+          "follow": 19.3,
+          "tapf": 21.75,
+          "dim": 22.23
+        }
+      ],
+      [
+        "gofret",
+        22.5,
+        {
+          "wdur": 0.3
+        }
+      ]
+    ],
+    "voiceTempo": 1.2,
+    "voiceFilter": "brand",
+    "voiceFiles": [
+      [
+        0.1,
+        "assets/voice/gofret/g1.mp3",
+        "Herkes kızacak ama bu kampanya, indirim değil."
+      ],
+      [
+        3.36,
+        "assets/voice/gofret/g2.mp3",
+        "Bir gofret almaya girdin. \"Üç al iki öde\" gördün, altıyla çıktın!"
+      ],
+      [
+        7.08,
+        "assets/voice/gofret/g3.mp3",
+        "Ama zaten yiyecektin, değil mi?"
+      ],
+      [
+        9.25,
+        "assets/voice/gofret/g4.mp3",
+        "Yiyecektin, evet. Ama bir haftalık gofret, evde iki günde biter!"
+      ],
+      [
+        13.3,
+        "assets/voice/gofret/g5.mp3",
+        "Senin kuralın: bir tane lazımsa, kampanya sana değil."
+      ],
+      [
+        16.85,
+        "assets/voice/gofret/g6.mp3"
+      ],
+      [
+        19.3,
+        "assets/voice/ortak/takip.mp3"
+      ]
+    ]
   }
 }

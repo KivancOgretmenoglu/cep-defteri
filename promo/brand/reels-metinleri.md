@@ -1021,3 +1021,39 @@ Aktüelden aldıklarını Cep Defteri'ne yaz; ay sonunda plansız alışverişin
 **Kaynaklar:** Reklam Kurulu kılavuzu (16.01.2024, Ticaret Bakanlığı Tüketicinin Korunması ve Piyasa Gözetimi Genel Müdürlüğü sitesindeki PDF); Ticari Reklam ve Haksız Ticari Uygulamalar Yönetmeliği (Resmî Gazete, 10.01.2015); kıtlık etkisi için Barton ve ark. (2022), "Scarcity tactics in marketing: A meta-analysis of product scarcity effects on consumer purchase intentions", Journal of Retailing 98(4). Wansink kaynaklı çalışmalar (kişi başı sınır deneyleri) güvenilirlik sorunları nedeniyle kullanılmadı.
 
 **Yayın notu:** Kapak karesi 0,0 sn (KAP marketin kepengi, kuyruk, "Bu kuyruk bir tuzak") ya da 8,6 sn (tabela ve "STOK: ? ADET"). İlk yorumu sabitle: "İndirim stokla sınırlıysa, reklamda stok adedi açıkça yazılmalı. Senin aktüelden alıp hiç kullanmadığın ne? (Videodaki market uydurma, adet örnek.)" Yorumlarda gerçek market adı verme ve marketler arası kıyas yapma; soru gelirse kılavuza yönlendir. Beklemesiz ara soru deneme: yayından sonra ilk 3 sn geçme oranını, izlenme grafiğinde 7–9 sn'yi ve yorum sayısını `iade-saati` ve `aile-boyu` ile karşılaştır. Müziksiz sürüm (`aktuel-tuzagi-muziksiz.mp4`) trend sesle A/B için hazır.
+
+## 41 · gofret-tuzagi (kavram: çoklu alım kampanyası, "3 al 2 öde" / tanesi ucuzlar ama sepet büyür, evdeki stok tüketimi hızlandırabilir, Sahne serisi, tartışmalı kanca (deneme), beklemesiz ara soru, seslendirme: Buğra, döngülü, 22,8 sn)
+
+**Neden bu video:** Kullanıcı sorusu (10 Aralık 2026): "Bu olaya çikolata gofret indirimlerini de mi eklesek? Durduk yere daha çok alıyorlar." Aktüel bölümüne eklenmedi (bir video, tek tuzak); fikir listesindeki 42. maddenin market biçimiyle birleşip ayrı bölüm oldu. Kullanıcı isteği: "Azıcık linç yiyecek, tartışma yaratacak şekilde söyleyelim." Ton: kışkırtıcı ama savunulabilir kanca ("Herkes kızacak ama bu kampanya indirim değil"); karşı görüş videonun içinde sorulup cevaplanır ("Ama zaten yiyecektin, değil mi?"); enflasyon ve stok itirazı açıklamada ve sabit yorumda kabul edilir. Kırmızı çizgiler: beden ve kilo yok (konu para); izleyiciye laf yok (tuzağa düşen Ceviz); gerçek marka, market ve ambalaj yok (ambalajda yalnız "GOFRET"); kampanyaya "dolandırıcılık" denmez (kampanya yasal, tuzak alışkanlıkta); "yoruma X yaz" yemi yok; ara soruda bekleme yok.
+
+**Akış (çekim dizisi):** Kanca: reyonda dev "3 AL 2 ÖDE" yıldızı ve tepeleme gofret sepeti; gofrete uzanan Bilge, Pamuk, Karamel, Diken; ekranda "Bu kampanya indirim değil"; "kızacak"ta dördü kameraya döner, öfke işaretleri; "ama"da kamera yıldıza itilir, "değil"de kırmızı çarpı iner, kamera yıldıza dalar (0–3,36) · marketin önü: Ceviz yürüyerek gelir, düşünce balonunda 1 gofret, 10 TL; otomatik kapıdan girer (3,36–4,94) · reyon: yıldızın sözcükleri seslendirmeyle tek tek parlar, "gördün"de altı gofret sepetten Ceviz'in kucağına uçar (4,7–6,24) · çıkış: kucak dolusu gofretle kapıdan fırlar; fiş "6 GOFRET, TOPLAM 40 TL" (örnek etiketi) ve yanında plan balonu "10 TL" (6,0–7,3) · soru: yurt odası, akşam; gofretler masaya dökülür, takvimde her güne bir gofret, "değil mi"de "?" zıplar; bekleme yok (7,08–9,25) · cevap: "evet"te yeşil onay; "haftalık"ta takvimin altında "1 HAFTA" ayracı; "evde"de hızlandırılmış zaman: pencerede iki gün geçer, gofretler tek tek yenir, ambalajlar birikir, takvimdeki gofretler ilk iki güne kayar ve biter, ayraç "2 GÜN"; "biter"de Ceviz şaşkın; tepede kaynak hapı: "Kaynak: Ailawadi ve Neslin, 1998 / Evde stok artınca tüketim hızlanabiliyor" (9,37–12,95, 3,6 sn) (9,25–13,3) · kural: reyon; Ceviz sepetten tek gofret alıp başının üstünde tutar, "kampanya"da yıldız ayartır, "sana değil"de Ceviz başını sallar, yıldız söner ve sarkar, gözlüklü Fıstık sevinir (13,3–16,85) · kapanış: VS; solda gofret yığınının arkasında Karamel (stok yapan), sağda tek gofretli Ceviz (tek alan); ekranda "Stok yapan mı, tek alan mı?" ve "Yoruma yaz" (16,85–19,3) · takip kartı · kancaya dönüş (22,5–22,8).
+
+**Seslendirme satırları** (`assets/voice/gofret/g1…g6.mp3`, ortak `assets/voice/ortak/takip.mp3`; ElevenLabs akışı "Cep Defteri · Gofret tuzağı seslendirme"; hepsi ilk üretimde UYGUN):
+1. `[dramatic]` Herkes kızacak ama bu kampanya, indirim değil. (3,22 dB)
+2. `[energetic]` Bir gofret almaya girdin. "Üç al iki öde" gördün, altıyla çıktın! (2,90 dB)
+3. `[curious]` Ama zaten yiyecektin, değil mi? (4,73 dB)
+4. `[excited]` Yiyecektin, evet. Ama bir haftalık gofret, evde iki günde biter! (4,51 dB)
+5. `[playful]` Senin kuralın: bir tane lazımsa, kampanya sana değil. (3,37 dB)
+6. `[curious]` Stok yapan mı haklı, tek alan mı? (4,77 dB, kapanış sorusu, altyazısız) + ortak takip satırı
+
+**Açıklama:**
+```
+"3 al 2 öde" indirim mi, sepet büyütme mi? 🍫
+Stok yapan mı haklı, tek alan mı? Yoruma yaz 👇
+📌 Kaydet; bir dahaki kampanya rafının önünde lazım olacak.
+
+Bir gofret almaya girip altıyla çıkmak çok kolay. Tanesi ucuzluyor ama sepet büyüyor: aklındaki 10 TL kasada 40 TL oluyor (örnek fiyatlar).
+"Zaten yiyecektim" diyorsan haklısın; ama evde stok artınca tüketim de hızlanabiliyor. Pazarlama araştırmaları, promosyonla eve fazla alınan bazı ürünlerin daha hızlı tüketildiğini gösteriyor. Bir haftalık gofret evde iki günde bitebiliyor.
+Stok yapan da her zaman haksız değil: her gün kullandığın, bozulmayan bir ürünse ve fiyatlar hızla artıyorsa kampanya işine yarayabilir. Ölçü şu: kampanya olmasa da o kadar alır ve o hızla tüketir miydin?
+Senin kuralın: bir tane lazımsa, kampanya sana değil.
+Kaynak: Ailawadi ve Neslin (1998), Journal of Marketing Research 35(3). Videodaki market ve fiyatlar uydurma; kampanyalar yasal, tuzak alışveriş alışkanlığında.
+
+Kampanya görünce sepeti dolduran arkadaşına gönder.
+Kampanyadan aldıklarını Cep Defteri'ne yaz; ay sonunda "ucuza aldım" dediklerinin toplamını gör. Cep Defteri Android'de ücretsiz 👉 link profilde
+
+#indirim #kampanya #marketalışverişi #atıştırmalık #öğrencibütçesi #paraipuçları #cepdefteri
+```
+
+**Kaynaklar:** Ailawadi, K. L. ve Neslin, S. A. (1998), "The Effect of Promotion on Consumption: Buying More and Consuming It Faster", Journal of Marketing Research 35(3), 390–398, DOI 10.2307/3152036: hanelerin tüketim hızı sabit değil, evdeki stoğa göre artıyor; veriler yoğurt ve ketçap tarama paneli, yoğurt stoğa çok daha duyarlı. Gofret için doğrudan veri yok; bu yüzden videoda "hızlanabiliyor" denildi. Wansink kaynaklı çalışmalar (stok ve tüketim, kişi başı sınır) güvenilirlik sorunları nedeniyle kullanılmadı. Çoklu alım kampanyalarının reklamı Reklam Kurulu'nun fiyat reklamları kılavuzunun genel çerçevesine giriyor; "X al Y öde"ye özel bir kural bulunamadı, videoda yasal iddia yok.
+
+**Yayın notu:** Kapak karesi 0,0 sn (dev yıldız, kalabalık, "Bu kampanya indirim değil") ya da 12,9 sn (boş takvim, "2 GÜN"). İlk yorumu sabitle: "Kampanya yasal ve bazen gerçekten işe yarar: her gün kullandığın, bozulmayan bir ürünü fiyatlar artmadan stoklamak mantıklı olabilir. Tuzak, bir tane lazımken altı tane almak; evde stok olunca hepsi çabuk bitiyor, harcama büyüyor. Sen hangi taraftasın: stok mu, tek mi? (Videodaki fiyatlar örnek.)" Tartışmalı kanca denemesi: yorumlarda itirazı kabul et, kimseyi küçümseme; kilo, beden ve sağlık yorumlarına girme; gerçek marka ya da market adı verme; kampanyaya "dolandırıcılık" deme. Beklemesiz ara sorunun ikinci denemesi: `aktuel-tuzagi` ile birlikte ilk 3 sn geçme oranını, izlenme grafiğinde 7–9 sn'yi ve yorum sayısını `iade-saati` ve `aile-boyu` ile karşılaştır. Müziksiz sürüm (`gofret-tuzagi-muziksiz.mp4`) trend sesle A/B için hazır.
