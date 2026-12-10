@@ -8,7 +8,7 @@ import type { Key } from '../i18n/core';
 import { accountIndex, availability, budgetStatus, occurrences, pendingUntil, type BudgetState } from '../domain/ledger';
 import * as A from '../domain/actions';
 import { commit } from '../store/store';
-import { Chip, Progress, SectionHead, Segmented, inputFromMoney } from '../ui/kit';
+import { Chip, Progress, SectionHead, inputFromMoney } from '../ui/kit';
 import { go, openSheet } from '../ui/nav';
 import { useData, useLookups } from '../ui/hooks';
 import { MascotNote, EmptyState, SceneEmpty } from '../mascot/MascotNote';
@@ -220,19 +220,6 @@ export function Budget() {
         <p className="muted">
           {t('bud.howBody')}
         </p>
-        <div className="setting-row">
-          <span>{t('bud.period')}</span>
-          <Segmented
-            size="sm"
-            label={t('bud.period')}
-            value={data.settings.periodMode}
-            onChange={(v) => commit((d) => A.updateSettings(d, { periodMode: v }))}
-            options={[
-              { value: 'month', label: t('bud.periodMonth') },
-              { value: 'days30', label: t('bud.period30') },
-            ]}
-          />
-        </div>
         <ReserveRow />
         <button className="link" onClick={() => go('home')}>{t('common.backHome')}</button>
       </section>

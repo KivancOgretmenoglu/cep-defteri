@@ -144,15 +144,16 @@ export function widgetMascot(data: Data): MascotKey {
 
 export function periodLabel(data: Data, today: ISODate, periodEnd: ISODate, lang: Lang = widgetLang(data)): string {
   const s = STR[lang];
-  if (data.settings.periodMode === 'month') return s.monthEnd(monthOf(today));
-  return s.until(periodEnd);
+  // Dönem her zaman takvim ayı (eski "30 gün" ayarı yok sayılır).
+  void data, periodEnd;
+  return s.monthEnd(monthOf(today));
 }
 
 /** Dar araç için kısa dönem: "Ekim sonu" / "13 Kasım" (en: "end of Oct" / "to 13 Nov"). */
 export function periodLabelShort(data: Data, today: ISODate, periodEnd: ISODate, lang: Lang = widgetLang(data)): string {
   const s = STR[lang];
-  if (data.settings.periodMode === 'month') return s.monthEndShort(monthOf(today));
-  return s.untilShort(periodEnd);
+  void data, periodEnd;
+  return s.monthEndShort(monthOf(today));
 }
 
 export interface WidgetOpts {

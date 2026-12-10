@@ -11,11 +11,11 @@
  */
 import type { Data, ID } from './types';
 import type { Money } from './money';
-import { addDays, diffDays, maxDate, monthEnd, monthOf, monthStart, type ISODate } from './dates';
+import { addDays, diffDays, monthEnd, monthOf, monthStart, type ISODate } from './dates';
 import { accountIndex, balanceSeries, isDaily, occurrences, planIsInflow, type BalancePoint } from './ledger';
 
 export interface PlanLine {
-  /** Çizginin ilk günü (dönem başı ya da ilk günlük hesabın açıldığı gün). */
+  /** Çizginin ilk günü (ayın 1'i). */
   from: ISODate;
   /** Dönemin son günü (tabana ulaşılması istenen gün). */
   to: ISODate;
@@ -33,21 +33,17 @@ export interface PlanLine {
 }
 
 /**
- * Plan çizgisinin dönemi. Aylık modda takvim ayı; 30 günlük modda ilk günlük hesabın açılışından itibaren
- * art arda gelen 30 günlük dilimler (kayan pencere her gün kayacağı için çizgi anlamsızlaşırdı).
+ * Plan çizgisinin dönemi: her zaman takvim ayı (1'inden ay sonuna). Bütçe sekmesi de takvim ayını kullanır; ikisi
+ * kurulum gününe göre farklı günlerden başlamasın diye ilk ay da 1'inden başlar (sonradan açılan hesap basamak olur).
+ * Eski "30 gün" ayarı (settings.periodMode = 'days30') veride kalır ama dönemi değiştirmez.
  */
 export function planPeriod(data: Data, today: ISODate): { from: ISODate; to: ISODate } | null {
   const daily = data.accounts.filter(isDaily);
   if (daily.length === 0) return null;
   const first = daily.map((a) => a.openingDate).reduce((a, b) => (a < b ? a : b));
   if (first > today) return null;
-  if (data.settings.periodMode === 'days30') {
-    const k = Math.floor(diffDays(today, first) / 30);
-    const from = addDays(first, k * 30);
-    return { from, to: addDays(from, 29) };
-  }
   const m = monthOf(today);
-  return { from: maxDate(monthStart(m), first), to: monthEnd(m) };
+  return { from: monthStart(m), to: monthEnd(m) };
 }
 
 /** Planlı kalemin günlük hesaplara etkisi (+ giriş, − çıkış). */

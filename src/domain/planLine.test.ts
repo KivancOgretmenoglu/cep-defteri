@@ -79,22 +79,23 @@ describe('harcama planı çizgisi', () => {
     expect(at(d, '2026-10-31')).toBe(TL(8500));
   });
 
-  it('30 günlük mod: ilk hesaptan itibaren art arda 30 günlük dilimler', () => {
+  it('eski "30 gün" ayarı dönemi değiştirmez: her zaman takvim ayı (Bütçe sekmesiyle aynı)', () => {
     let { d } = withPlans();
+    const month = planLine(d, TODAY)!;
     d = A.updateSettings(d, { periodMode: 'days30' });
-    expect(planPeriod(d, TODAY)).toEqual({ from: '2026-10-01', to: '2026-10-30' });
+    expect(planPeriod(d, TODAY)).toEqual({ from: '2026-10-01', to: '2026-10-31' });
     expect(planPeriod(d, '2026-09-30')).toEqual({ from: '2026-09-01', to: '2026-09-30' });
-    expect(planLine(d, TODAY)!.points.at(-1)!.balance).toBe(TL(2000));
+    expect(planLine(d, TODAY)).toEqual(month);
   });
 
-  it('dönem ortasında açılan hesap: ilk veri gününden başlar, sonraki açılışlar basamak olur', () => {
+  it('ay ortasında kurulum: çizgi yine ayın 1’inden başlar, hesap açılışları basamak olur', () => {
     let { d } = setup('2026-10-05');
     d = A.addAccount(d, { name: 'Nakit', kind: 'cash', openingBalance: TL(500), openingDate: '2026-10-12' }).data;
     d = A.updateSettings(d, { monthEndFloor: TL(1000) });
     const l = planLine(d, TODAY)!;
-    expect(l.from).toBe('2026-10-05');
-    expect(l.start).toBe(TL(10000));
-    expect(l.plannedNetOut).toBe(-TL(500));
+    expect(l.from).toBe('2026-10-01');
+    expect(l.start).toBe(0);
+    expect(l.plannedNetOut).toBe(-TL(10500));
     expect(l.points.at(-1)!.balance).toBe(TL(1000));
   });
 

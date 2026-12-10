@@ -5,7 +5,7 @@ import { addDays, monthEnd, monthOf, type ISODate } from '../domain/dates';
 import { formatMoney, hiddenMoney, shortDate } from '../i18n/format';
 import { useT } from '../i18n';
 import type { Key } from '../i18n/core';
-import { balanceProjection, balanceSeries, isDaily, periodEndFor, trackingStart } from '../domain/ledger';
+import { balanceProjection, balanceSeries, isDaily, trackingStart } from '../domain/ledger';
 import * as A from '../domain/actions';
 import { spendingGap, spendingPlan, type SpendingPlan, type SpendingGap } from '../domain/spendingPlan';
 import { commit } from '../store/store';
@@ -61,7 +61,7 @@ export function Balance() {
     if (from < start) from = start;
     const ids = acc === 'all' ? undefined : [acc];
     const history = balanceSeries(data, from, today, ids);
-    const end = data.settings.periodMode === 'days30' ? periodEndFor(data, today) : monthEnd(monthOf(today));
+    const end = monthEnd(monthOf(today));
     const projection = balanceProjection(data, today, end, ids);
     const txCount = new Map<ISODate, number>();
     const idSet = new Set(ids ?? daily.map((a) => a.id));

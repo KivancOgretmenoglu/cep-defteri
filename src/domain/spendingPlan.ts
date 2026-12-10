@@ -104,7 +104,7 @@ export function spendingPlan(data: Data, today: ISODate): SpendingPlan | null {
   if (B !== null && B > 0) {
     source = 'budget';
     allowance = B;
-    if (data.settings.periodMode !== 'days30') fullDays = daysInMonth(monthOf(to));
+    fullDays = daysInMonth(monthOf(to));
   } else if (floor !== null && floor >= 0) {
     source = 'floor';
     const daily = data.accounts.filter(isDaily);
