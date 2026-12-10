@@ -8,12 +8,19 @@ import type { Category } from '../domain/types';
 import { categoryName } from '../domain/defaults';
 import { ActionError } from '../domain/actions';
 import { getLang } from './lang';
+import { getState } from '../store/store';
 import { pct, type PctForm } from '../domain/tr';
 import { priceDecimals, roundPrice, type AssetUnit } from '../domain/assets';
 
 export type { Money } from '../domain/money';
 
-export const formatMoney = (m: M.Money, opts: { sign?: boolean; compact?: boolean; unit?: boolean } = {}) => M.formatMoney(m, { ...opts, lang: getLang() });
+/**
+ * Gizle modu (settings.hideTotals): açıkken ekrandaki tüm tutarlar maskelenir (gelir, gider, bakiye, grafik ekseni...).
+ * Form alanları (moneyToInput) etkilenmez. Kullanıcının o an yazdığı tutardan türeyen form içi bilgi için { reveal: true }.
+ */
+export const moneyHidden = () => !!getState().data.settings.hideTotals;
+export const formatMoney = (m: M.Money, opts: { sign?: boolean; compact?: boolean; unit?: boolean; reveal?: boolean } = {}) =>
+  !opts.reveal && moneyHidden() ? M.hiddenMoney(getLang()) : M.formatMoney(m, { sign: opts.sign, compact: opts.compact, unit: opts.unit, lang: getLang() });
 export const moneyParts = (m: M.Money) => M.moneyParts(m, getLang());
 export const moneyToInput = (m: M.Money) => M.moneyToInput(m, getLang());
 export const parseMoney = (input: string) => M.parseMoney(input, getLang());

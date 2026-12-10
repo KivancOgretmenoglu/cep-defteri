@@ -227,7 +227,7 @@ export function OpeningLots({ rows, onChange }: { rows: LotRow[]; onChange: (row
           </button>
         )}
       </div>
-      {total > 0 && <p className="note-line">{T('asset.openingValue', { amount: formatMoney(total) })}</p>}
+      {total > 0 && <p className="note-line">{T('asset.openingValue', { amount: formatMoney(total, { reveal: true }) })}</p>}
     </>
   );
 }
@@ -432,8 +432,8 @@ function UnitQtyFields({ unit, dir, amount, held, initial, onChange, onAmount }:
       </div>
       {fill !== null && (
         <p className="note-line">
-          {T('stock.fillHint', { qty: formatQty(T, typedQty!, unit), amount: formatMoney(fill) })}{' '}
-          <button type="button" className="link link--small" onClick={() => onAmount!(moneyToInput(fill))}>{T('stock.fillAmount', { amount: formatMoney(fill) })}</button>
+          {T('stock.fillHint', { qty: formatQty(T, typedQty!, unit), amount: formatMoney(fill, { reveal: true }) })}{' '}
+          <button type="button" className="link link--small" onClick={() => onAmount!(moneyToInput(fill))}>{T('stock.fillAmount', { amount: formatMoney(fill, { reveal: true }) })}</button>
         </p>
       )}
       {stock && <StockQuoteLine unit={unit} side={dir === 'in' ? 'sell' : 'buy'} />}
@@ -441,7 +441,7 @@ function UnitQtyFields({ unit, dir, amount, held, initial, onChange, onAmount }:
         {stock
           ? suggested ? T('stock.editHint', { price: formatUnitPrice(suggested, unit) }) : isFundUnit(unit) ? T('stock.fundNote') : T('asset.noPrice')
           : live && suggested
-            ? T('asset.liveNote', { side: T(dir === 'in' ? 'asset.side.sell' : 'asset.side.buy'), price: formatMoney(suggested), ago: agoText(T, live.at) })
+            ? T('asset.liveNote', { side: T(dir === 'in' ? 'asset.side.sell' : 'asset.side.buy'), price: formatMoney(suggested, { reveal: true }), ago: agoText(T, live.at) })
             : T('asset.noPrice')}{' '}
         {T('asset.calcHint')}
         {dir === 'out' && <> · {T('asset.held', { qty: formatQty(T, held, unit) })}</>}
@@ -516,7 +516,7 @@ export function useManualPrice(account: Account, onDone: () => void, onError: (m
         <>
           <p className="muted">{T('asset.priceQ', { unit: u, money: moneyUnit() })}</p>
           <PriceInput label={T('asset.unitPriceLabel', { unit: u })} value={price} onChange={setPrice} />
-          {live && <p className="note-line">{T('asset.priceLine', { unit: u, price: formatMoney(live.buy), ago: agoText(T, live.at) })}{live.source !== 'live' ? ` · ${T(live.source === 'manual' ? 'asset.src.manual' : 'asset.src.estimate')}` : ''}</p>}
+          {live && <p className="note-line">{T('asset.priceLine', { unit: u, price: formatMoney(live.buy, { reveal: true }), ago: agoText(T, live.at) })}{live.source !== 'live' ? ` · ${T(live.source === 'manual' ? 'asset.src.manual' : 'asset.src.estimate')}` : ''}</p>}
         </>
       )}
       <div className="btn-row">
@@ -549,7 +549,7 @@ export function StockQuoteLine({ unit, side }: { unit: StockUnit; side: 'buy' | 
   if (!usd) return <p className="note-line">{T('stock.priceLine', { unit: stockSymbol(unit), price: formatQuote(q.price, 'USD'), ago: src })} · {T('stock.noUsd')}</p>;
   return (
     <p className="note-line">
-      {T('stock.usdLine', { sym: stockSymbol(unit), usd: formatQuote(q.price, 'USD'), rate: formatMoney(side === 'sell' ? usd.sell : usd.buy, { compact: false }) })} · {src}
+      {T('stock.usdLine', { sym: stockSymbol(unit), usd: formatQuote(q.price, 'USD'), rate: formatMoney(side === 'sell' ? usd.sell : usd.buy, { compact: false, reveal: true }) })} · {src}
     </p>
   );
 }

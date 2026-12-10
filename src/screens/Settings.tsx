@@ -19,7 +19,7 @@ import { SecuritySettings, NotificationSettings, AutoBackupSettings, WidgetSetti
 import { appIconSupported, followIcon } from '../native/appIcon';
 import { MascotSettings } from '../mascot/MascotSettings';
 import { SecretCode } from '../mascot/SecretCode';
-import { startGuide } from '../guide/state';
+import { startFullGuide, startGuide } from '../guide/state';
 import { characterOf } from '../mascot/characters';
 import { FeedbackSettings } from '../ui/Feedback';
 import { download, downloadBackup, downloadCSV, RestorePicker, startDemo } from './dataActions';
@@ -229,7 +229,10 @@ function TourReplay() {
         {t('guide.replay')}
         <small>{t('guide.replayHint')}</small>
       </span>
-      <button type="button" className="btn btn--secondary btn--small" onClick={startGuide}>{t('guide.show')}</button>
+      <div className="btn-row">
+        <button type="button" className="btn btn--secondary btn--small" onClick={() => startGuide()}>{t('guide.short')}</button>
+        <button type="button" className="btn btn--secondary btn--small" onClick={startFullGuide}>{t('guide.detailed')}</button>
+      </div>
     </div>
   );
 }

@@ -372,7 +372,7 @@ export function TxSheet({ txId, preset }: { txId?: ID; preset?: { type?: string;
             <span className="quick-row__group" role="group" aria-label={T('defaults.quickAmounts')}>
               {quick.map((m) => (
                 <Chip key={m} className="chip--amount" on={parseMoney(amount) === m} onClick={() => setAmount(inputFromMoney(m))}>
-                  {formatMoney(m)}
+                  {formatMoney(m, { reveal: true })}
                 </Chip>
               ))}
             </span>
@@ -490,7 +490,7 @@ export function TxSheet({ txId, preset }: { txId?: ID; preset?: { type?: string;
                 {(() => {
                   const total = parseMoney(amount), share = parseMoney(splitShare);
                   return total && share && share < total ? (
-                    <p className="note-line">{T('txs.splitNote1')} <b>{formatMoney(total - share)}</b>{T('txs.splitNote2', { name: accounts.get(splitPerson)?.name ?? '' })} <b>{formatMoney(share)}</b>{T('txs.splitNote3', { total: formatMoney(total) })}</p>
+                    <p className="note-line">{T('txs.splitNote1')} <b>{formatMoney(total - share, { reveal: true })}</b>{T('txs.splitNote2', { name: accounts.get(splitPerson)?.name ?? '' })} <b>{formatMoney(share, { reveal: true })}</b>{T('txs.splitNote3', { total: formatMoney(total, { reveal: true }) })}</p>
                   ) : null;
                 })()}
               </div>
@@ -742,7 +742,7 @@ export function RefundSheet({ txId }: { txId: ID }) {
           </small>
         </span>
       </div>
-      <MoneyInput big label={T('ref.amount', { max: formatMoney(max) })} value={amount} onChange={setAmount} autoFocus onEnter={save} />
+      <MoneyInput big label={T('ref.amount', { max: formatMoney(max, { reveal: true }) })} value={amount} onChange={setAmount} autoFocus onEnter={save} />
       <fieldset className="block">
         <legend>{T('ref.whichAccount')}</legend>
         <div className="chip-row">
