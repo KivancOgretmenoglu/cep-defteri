@@ -4374,6 +4374,175 @@ def cue_iade(t0, skip=0, o=None):
     put(SFX, lp(kick(0.5), 260), T(TE + 0.55), 0.25, pan=0.5)
     takip_sfx(T, o)
 
+def cue_aktuel(t0, skip=0, o=None):
+    """Aktüel tuzağı (aktuel.js'teki çekimlerle aynı takvim): şafakta sokak (rüzgâr, uzak kuşlar, kuyrukta mırıltı); kepenk
+    tıkırdar, "kuyruk"ta kamera kayışı; "tuzak"ta kepenk fırlar (metal sürtünme, tepeye çarpma), dram vuruşu ve kırmızı nabız;
+    kapıya dalış (yükselen vınlama, flaşta çarpma); reyon (floresan uğultusu): tabela zincirle iner (çarpma, zincir şıkırtısı),
+    Ceviz koşar (hızlı adımlar, önden geçen kalabalık, ayak kayması), liste (kâğıt), çarpılı airfryer (iki hata bip'i),
+    "kaptın"da zıplama, kutu dönerek uçar ve patilere oturur (tınılar, konfeti); soru (kamera kayışı, levha iner, "?"de soru
+    tınısı; bekleme ve geri sayım yok, müzik sürer); cevap (Fıstık zıplayıp konar, kaynak hapı, "40" damgası ve çan,
+    "ZORUNLU" damgası, Ceviz'e "bonk"); kural (kamçı, üç işaret tınısı, kalem çizgisi ve çarpılar, yutkunma, airfryer sepetten
+    fırlar, konfeti); kapanış (balkonda rüzgâr ve cırcır böcekleri, bot söner: tıslama ve inen düdük); takip kartı."""
+    o = o or {}
+    T = at(t0, skip)
+    if 'grab' not in o:  # döngü sahnesi: yalnız müzik ve geçiş sesi
+        return
+    g = o.get
+    RT, KQ, TZ, DV, IN = g('rattle'), g('kuyruk'), g('tuzak'), g('dive'), g('in')
+    SG, RUN, LS, YK, GR = g('sign'), g('run'), g('list'), g('yok'), g('grab')
+    Q, DR, QM, ANS, KAC, WR, ZR = g('q'), g('drop'), g('qmark'), g('ans'), g('kac'), g('write'), g('zor')
+    RL, CK, LW, STK, BK = g('rule'), g('chk'), g('listw'), g('strike'), g('back')
+    CTA, PFF, F = g('cta'), g('pff'), g('follow')
+
+    def clank(v=0.6):  # metal darbe ve inharmonik tını (cue_oda'daki asma kilit)
+        out = np.zeros(int(0.5 * SR))
+        x = bp(noise(0.05), 1500, 7000) * expd(0.05, 70) * 0.8
+        b = fm_bell(587, 0.5, 0.3, ratio=2.76)
+        out[: len(x)] += x
+        out[: len(b)] += b[: len(out)]
+        return out * v
+
+    def rattle(d=0.45):  # kepenk tıkırdar: aktuel.js'teki |sin(40 t)| salınımıyla aynı vuruşlar, sönerek
+        t = tt(d)
+        return bp(noise(d), 900, 5000) * np.abs(np.sin(40 * t)) ** 6 * (1 - t / d) * 0.9
+
+    def shutter(d=0.26):  # kepenk kalkar: metal sürtünme, tıkırtı, yükselen gıcırtı (cue_oda)
+        t = tt(d)
+        x = bp(noise(d), 600, 3500) * (0.5 + 0.5 * (np.sin(2 * np.pi * 38 * t) > 0)) * 0.6
+        x += wave_(phase(glide(180, 420, d)), 'saw') * 0.08
+        return lp(x, 4000) * np.sin(np.pi * t / d) ** 0.6
+
+    def chains(d=0.5):  # zincir şıkırtısı: düzensiz, sönen metal tıklar
+        out = np.zeros(int((d + 0.1) * SR))
+        tm = 0.0
+        while tm < d:
+            c = bp(noise(0.03), 2500, 8000) * expd(0.03, 120) * (1 - tm / d)
+            i = int(tm * SR)
+            out[i : i + len(c)] += c
+            tm += rng.uniform(0.025, 0.07)
+        return out * 0.8
+
+    def step(v=0.4):  # zeminde adım (cue_oda)
+        return lp(noise(0.07), 700) * expd(0.07, 40) * 1.4 * v
+
+    def skid(d=0.22):  # ayak kayması: kısa lastik gıcırtısı
+        t = tt(d)
+        f = 1700 + 300 * np.sin(2 * np.pi * 30 * t)
+        x = np.sin(2 * np.pi * phase(f)) * 0.3 + bp(noise(d), 1200, 3500) * 0.4
+        return x * np.sin(np.pi * t / d) ** 0.7 * 0.5
+
+    def hum(d):  # floresan uğultusu
+        t = tt(d)
+        x = np.sin(2 * np.pi * 100 * t) * 0.5 + np.sin(2 * np.pi * 200 * t) * 0.2 + lp(noise(d), 400) * 0.6
+        return x * np.clip(t / 0.1, 0, 1) * np.clip((d - t) / 0.15, 0, 1)
+
+    def marker(d=0.16):  # keçeli kalem çizgisi
+        t = tt(d)
+        return bp(noise(d), 1500, 6000) * (0.6 + 0.4 * np.sin(np.pi * t / d)) * np.clip((d - t) / 0.03, 0, 1) * 0.5
+
+    def deflate(d=0.6):  # bot söner: tıslama ve titreyen lastik
+        t = tt(d)
+        x = hp(noise(d), 2500) * 0.35 + wave_(phase(glide(320, 90, d)), 'saw') * 0.12 * (0.6 + 0.4 * np.sin(2 * np.pi * 25 * t))
+        return lp(x, 6000) * np.clip(t / 0.03, 0, 1) * (1 - t / d) ** 0.7
+
+    # 1 · kanca: şafakta sokak; kuyrukta mırıltı; kepenk tıkırdar; "kuyruk"ta kamera kapıya kayar
+    put(AMB, wind(IN + 0.2) * 0.25, T(0))
+    put(AMB, murmur(IN + 0.2) * 0.35, T(0), pan=-0.2)
+    for t_, pn in ((0.15, 0.6), (1.4, -0.5)):
+        put(SFX, critter(2600, 2, 0.12), T(t_), 0.22, pan=pn)
+    put(SFX, bloop(300, 620, 0.08, 0.25), T(0.02), 0.5, pan=0.4)  # Ceviz'in sabırsız zıplaması
+    put(SFX, clank(0.5), T(RT), pan=-0.2)
+    put(SFX, rattle(0.45), T(RT), 0.6, pan=-0.2)
+    put(SFX, stereo_move(whoosh(0.6, 300, 1400, 0.4), 0.5, -0.4), T(KQ), 0.18)
+    # "tuzak": kepenk fırlar, tepeye çarpar; dram vuruşu
+    put(SFX, shutter(0.26), T(TZ - 0.02), 0.5, pan=-0.2)
+    put(SFX, clank(0.4), T(TZ + 0.24), pan=-0.2)
+    st = sting()[int(0.44 * SR):]
+    put(SFX, st[: int(0.55 * SR)] * np.clip((int(0.55 * SR) - np.arange(int(0.55 * SR))) / (0.25 * SR), 0, 1), T(TZ), 0.35)
+    put(SFX, boom(0.6), T(TZ), 0.3)
+    # kapıya dalış: yükselen vınlama, flaşta çarpma
+    put(SFX, riser(IN - DV + 0.02), T(DV), 0.3)
+    put(SFX, whoosh(0.34, 400, 3000, 0.6), T(DV + 0.02), 0.3)
+    put(SFX, slam_hit(1.1), T(IN), 0.35)
+    # 2 · reyon: floresan; tabela zincirle iner, çarpar, zincirler şıkırdar
+    put(AMB, hum(RL + 0.3 - IN) * 0.05, T(IN))
+    put(AMB, murmur(RL + 0.3 - IN) * 0.18, T(IN), pan=0.3)
+    put(SFX, whoosh(0.3, 2000, 400, 0.5), T(SG), 0.25)
+    put(SFX, clank(0.5), T(SG + 0.3))
+    put(SFX, lp(kick(0.7), 260), T(SG + 0.3), 0.35)
+    put(SFX, chains(0.6), T(SG + 0.32), 0.3)
+    # Ceviz koşar gelir (hızlı adımlar), önden kalabalık geçer, ayak kayması; hız çizgileri
+    put(SFX, stereo_move(whoosh(0.5, 300, 2600, 0.6), -0.8, 0.0), T(RUN), 0.25)
+    for j in range(6):
+        put(SFX, step(0.5), T(RUN + 0.05 + j * 0.09), pan=-0.6 + 0.12 * j)
+    for k, off in enumerate((0.12, 0.28)):
+        put(SFX, stereo_move(whoosh(0.55, 250, 1800, 0.5), -0.9, 0.9), T(RUN + off + 0.1), 0.2)
+        for j in range(5):
+            put(SFX, step(0.35), T(RUN + off + 0.12 + j * 0.11), pan=-0.7 + 0.35 * j)
+    put(SFX, skid(0.22), T(RUN + 0.58), 0.6, pan=-0.3)
+    put(SFX, lp(noise(0.25), 1200) * expd(0.25, 12), T(RUN + 0.6), 0.35, pan=-0.3)  # toz
+    # liste: kâğıt hışırtısı; çarpılı airfryer: iki hata bip'i
+    put(SFX, paper_tear(0.14), T(LS), 0.3, pan=0.3)
+    put(SFX, bloop(420, 900, 0.09, 0.3), T(LS + 0.02), 0.6, pan=0.3)
+    put(SFX, bloop(500, 1100, 0.08, 0.3), T(YK), 0.5, pan=0.5)
+    put(SFX, buzzer(0.12), T(YK + 0.14), 0.25, pan=0.5)
+    put(SFX, buzzer(0.12), T(YK + 0.22), 0.22, pan=0.5)
+    # "kaptın": liste uçar, Ceviz zıplar, kutu dönerek patilere oturur, konfeti; iniş
+    put(SFX, stereo_move(whoosh(0.3, 600, 2800, 0.5), 0.2, 0.9), T(GR - 0.05), 0.3)
+    put(SFX, boing(0.35, 0.35), T(GR), 0.45, pan=-0.3)
+    put(SFX, stereo_move(whoosh(0.22, 500, 3200, 0.6), 0.2, -0.3), T(GR + 0.01), 0.3)
+    for k, f in enumerate((1047, 1319, 1568, 2093)):
+        put(SFX, pling(f, 0.12, 0.45), T(GR + 0.21 + k * 0.05), pan=-0.3)
+    put(SFX, popper(), T(GR + 0.24), 0.3, pan=-0.3)
+    put(SFX, lp(kick(0.6), 260), T(GR + 0.42), 0.3, pan=-0.3)
+    # 3 · soru: kamera tabelaya çıkar, levha iner, "?"de soru tınısı (bekleme yok, müzik sürer)
+    put(SFX, stereo_move(whoosh(0.32, 500, 2200, 0.45), 0.0, 0.0), T(Q - 0.03), 0.25)
+    put(SFX, whoosh(0.25, 1800, 500, 0.4), T(DR), 0.2)
+    put(SFX, clank(0.45), T(DR + 0.26))
+    put(SFX, chains(0.35), T(DR + 0.28), 0.25)
+    put(SFX, bloop(500, 900, 0.12, 0.3), T(QM), 0.6)
+    put(SFX, bloop(700, 1300, 0.14, 0.3), T(QM + 0.13), 0.6)
+    # 4 · cevap: Fıstık zıplayarak gelir, matkap kutularına konar; kaynak hapı; "40" damgası; "ZORUNLU" damgası, Ceviz'e bonk
+    put(SFX, stereo_move(whoosh(0.42, 300, 2000, 0.5), 0.9, 0.4), T(ANS), 0.3)
+    put(SFX, boing(0.4, 0.3), T(ANS + 0.02), 0.4, pan=0.6)
+    put(SFX, bloop(600, 1200, 0.07, 0.2), T(ANS + 0.12), 0.4)  # kaynak hapı
+    put(SFX, cardboard(), T(ANS + 0.42), 0.4, pan=0.5)
+    put(SFX, lp(kick(0.5), 240), T(ANS + 0.42), 0.3, pan=0.5)
+    put(SFX, bloop(560, 1000, 0.08, 0.25), T(KAC), 0.35)
+    put(SFX, stamp(), T(WR), 0.6)
+    put(SFX, ding_ding(), T(WR + 0.08), 0.28)
+    put(SFX, pling(1568, 0.1, 0.5), T(WR + 0.1), pan=0.5)
+    put(SFX, stamp(), T(ZR), 0.7, pan=-0.2)
+    put(SFX, lp(crunch(), 4000), T(ZR + 0.02), 0.2, pan=-0.2)
+    put(SFX, boing(0.3, 0.3), T(ZR + 0.05), 0.4, pan=-0.4)
+    put(SFX, woodblock(False), T(ZR + 0.05), 0.6, pan=-0.4)
+    # 5 · kural: kamçı; üç işaret tınısı; airfryer satırı gelir; kalem çizgisi ve çarpılar; yutkunma; airfryer fırlar, konfeti
+    put(SFX, stereo_move(whoosh(0.28, 400, 3200, 0.7), 0.7, -0.7), T(RL - 0.03), 0.4)
+    for i, m in enumerate((79, 83, 86)):
+        put(SFX, pluck(m, 0.12, 'square', 0.5, cut=4500, v=0.22), T(CK + i * 0.25), pan=-0.2 + 0.1 * i)
+        put(SFX, tick(True, 0.2), T(CK + i * 0.25), pan=-0.2 + 0.1 * i)
+    put(SFX, stereo_move(whoosh(0.25, 800, 2400, 0.4), 0.6, 0.0), T(LW), 0.2)
+    put(SFX, bloop(300, 520, 0.1, 0.3), T(LW + 0.08), 0.5)
+    put(SFX, marker(0.16), T(STK), 0.45)
+    put(SFX, slam_hit(0.9), T(STK + 0.05), 0.3)
+    put(SFX, buzzer(0.2), T(STK + 0.08), 0.18)
+    put(SFX, gulp(), T(STK + 0.25), 0.3, pan=-0.4)
+    put(SFX, boing(0.4, 0.35), T(BK), 0.45, pan=-0.3)
+    put(SFX, stereo_move(whoosh(0.5, 400, 2600, 0.5), -0.3, 0.9), T(BK + 0.02), 0.28)
+    put(SFX, popper(), T(BK + 0.1), 0.25, pan=0.4)
+    for k, f in enumerate((1319, 1568, 2093)):
+        put(SFX, pling(f, 0.1, 0.45), T(BK + 0.12 + k * 0.06), pan=0.4)
+    # 6 · kapanış: balkon; rüzgâr ve cırcır böcekleri (utanç sessizliği); bot söner; takip kartı
+    put(SFX, stereo_move(whoosh(0.3, 400, 2800, 0.6), 0.7, -0.6), T(CTA - 0.03), 0.35)
+    put(AMB, wind(F + 3.6 - CTA) * 0.3, T(CTA))
+    put(SFX, crickets(PFF - CTA - 0.1), T(CTA + 0.15), 0.6, pan=0.3)
+    put(SFX, deflate(0.6), T(PFF), 0.35, pan=-0.5)
+    put(SFX, slide_whistle(1300, 280, 0.55), T(PFF + 0.04), 0.12, pan=-0.5)
+    put(SFX, flutter(0.4), T(PFF + 0.1), 0.2, pan=-0.5)
+    put(SFX, boing(0.3, 0.3), T(PFF + 0.05), 0.4, pan=0.4)  # Ceviz irkilir
+    put(SFX, crickets(F - PFF - 0.7), T(PFF + 0.65), 0.45, pan=0.3)
+    takip_sfx(T, o)
+
 CUES = {k[4:]: v for k, v in globals().items() if k.startswith('cue_')}
 
 # ═════════ ANA MÜZİK ═════════

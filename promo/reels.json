@@ -9352,5 +9352,193 @@
         "assets/voice/ortak/takip.mp3"
       ]
     ]
+  },
+  "aktuel-tuzagi": {
+    "title": "Aktüel tuzağı (kavram: \"stoklarla sınırlı\" kıtlık baskısı ve aktüel günü plansız alım; resmî kural: stok sınırı varsa adedi reklamda açıkça yazılır, Reklam Kurulu kılavuzu; uydurma 3 harfli market \"KAP\", gerçek marka yok; kullanıcı isteğiyle ara soru 3 sn beklemesiz (deneme); çekim dizisi: şafakta kepenk önünde kuyruk, kepenk fırlar, reyona dalış, koşu ve kapış, tabela + \"STOK: ? ADET\", Fıstık \"40\" damgalar, dev liste, balkondaki aktüel mezarlığı; adet ve tutarlar örnek; Sahne serisi)",
+    "end": 21.9,
+    "loop": true,
+    "musicGain": 0.45,
+    "noMusicVariant": true,
+    "limiter": true,
+    "musicPlan": [
+      [
+        0,
+        3.12,
+        "thriller",
+        {
+          "bpm": 120
+        }
+      ],
+      [
+        3.12,
+        7.3,
+        "pop",
+        {
+          "bpm": 128
+        }
+      ],
+      [
+        7.3,
+        9.28,
+        "thriller",
+        {
+          "bpm": 128
+        }
+      ],
+      [
+        9.28,
+        15.9,
+        "pop",
+        {
+          "bpm": 124
+        }
+      ],
+      [
+        15.9,
+        21.6,
+        "pop",
+        {
+          "bpm": 124
+        }
+      ],
+      [
+        21.6,
+        21.9,
+        "thriller",
+        {
+          "bpm": 120
+        }
+      ]
+    ],
+    "voiceDuck": {
+      "release": 0.25,
+      "music": 0.22
+    },
+    "captionPixel": true,
+    "captionY": 590,
+    "captionMaxWords": 3,
+    "captionUntil": 15.9,
+    "boxes": [
+      [
+        0,
+        2.8,
+        "Bu kuyruk<br><b>bir tuzak</b>",
+        300,
+        {
+          "size": 88,
+          "pulse": true
+        }
+      ],
+      [
+        15.98,
+        18.4,
+        "Aktüelden alıp<br><b>kullanmadığın ne?</b>",
+        300,
+        {
+          "size": 80,
+          "pulse": true
+        }
+      ],
+      [
+        16.08,
+        18.4,
+        "Yoruma yaz",
+        620,
+        {
+          "size": 56,
+          "quiet": true
+        }
+      ],
+      [
+        21.6,
+        21.9,
+        "Bu kuyruk<br><b>bir tuzak</b>",
+        300,
+        {
+          "size": 88,
+          "pulse": true,
+          "quiet": true
+        }
+      ]
+    ],
+    "scenes": [
+      [
+        "aktuel",
+        0,
+        {
+          "rattle": 0.28,
+          "kuyruk": 0.9,
+          "tuzak": 2.47,
+          "dive": 2.8,
+          "in": 3.12,
+          "sign": 3.25,
+          "run": 4.4,
+          "list": 5.55,
+          "yok": 5.88,
+          "grab": 6.55,
+          "q": 7.3,
+          "drop": 7.92,
+          "qmark": 8.32,
+          "ans": 9.28,
+          "kac": 10.27,
+          "write": 11.1,
+          "zor": 11.87,
+          "rule": 12.62,
+          "chk": 12.95,
+          "listw": 13.7,
+          "strike": 14.21,
+          "back": 14.74,
+          "cta": 15.9,
+          "pff": 16.9,
+          "follow": 18.42,
+          "tapf": 20.87,
+          "dim": 21.35
+        }
+      ],
+      [
+        "aktuel",
+        21.6,
+        {
+          "wdur": 0.3
+        }
+      ]
+    ],
+    "voiceTempo": 1.2,
+    "voiceFilter": "brand",
+    "voiceFiles": [
+      [
+        0.1,
+        "assets/voice/aktuel/a1.mp3",
+        "Aktüel günü bu kuyruk... aslında bir tuzak."
+      ],
+      [
+        3.15,
+        "assets/voice/aktuel/a2.mp3",
+        "\"Stoklarla sınırlı\" yazısı seni koşturur. Listende yoktu, ama kaptın!"
+      ],
+      [
+        7.38,
+        "assets/voice/aktuel/a3.mp3",
+        "Peki stokta kaç tane var?"
+      ],
+      [
+        9.28,
+        "assets/voice/aktuel/a4.mp3",
+        "Sınırlıysa, kaç tane olduğunu açıkça yazmak zorunda!"
+      ],
+      [
+        12.72,
+        "assets/voice/aktuel/a5.mp3",
+        "Senin kuralın: listende yoksa, sepette de yok."
+      ],
+      [
+        15.98,
+        "assets/voice/aktuel/a6.mp3"
+      ],
+      [
+        18.42,
+        "assets/voice/ortak/takip.mp3"
+      ]
+    ]
   }
 }

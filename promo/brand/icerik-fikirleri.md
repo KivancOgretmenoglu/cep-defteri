@@ -34,7 +34,7 @@ Rakam içeren her örnek "örnek" diye etiketlensin.
 
 ### Satıcıların numaraları
 11. **Bedava kargo** – "50 TL kargo için 300 TL harcadın".
-12. **Kıtlık baskısı** – "'Son 2 ürün' yazısı neden hep orada?".
+12. **Kıtlık baskısı** – "'Son 2 ürün' yazısı neden hep orada?". ✅ üretildi (aktuel-tuzagi, 21,9 sn: aktüel günü uydurma KAP marketin kepengi önünde kuyruk, "STOKLARLA SINIRLI!" tabelası, "STOK: ? ADET", kaynak Reklam Kurulu kılavuzu: stok sınırlıysa adet açıkça yazılır; beklemesiz ara soru denemesi. 42. madde ayrı bölüm olarak duruyor)
 13. **99'lu fiyat** – "199,99'a neden 100 TL diyorsun?".
 14. **Birim fiyat** – "Büyük paket her zaman ucuz değil" · raf etiketinde kg/litre fiyatı.
 15. **Gizli ek ücret** – "Bilet 400 TL'ydi, ödemede 520 oldu".

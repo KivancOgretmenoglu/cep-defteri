@@ -664,6 +664,7 @@ window.ready = (async () => {
   if (typeof defineNar === 'function') defineNar();
   if (typeof defineAile === 'function') defineAile();
   if (typeof defineIade === 'function') defineIade();
+  if (typeof defineAktuel === 'function') defineAktuel();
   for (const [type, t0, opts = {}] of reel.scenes) {
     OPTS = opts;
     SCENES[type](t0, opts);

@@ -984,3 +984,40 @@ Kaynak: Mesafeli Sözleşmeler Yönetmeliği (Resmî Gazete, 27.11.2014), md. 9,
 ```
 
 **Yayın notu:** Kapak karesi 0,0 sn (neon montlu Fıstık, "1.500 TL" etiketi, saat ve takvim, "Bu 1.500 TL hâlâ senin") ya da 8,0 sn (VS ekranı, "KARAR VER / Sen mi, satıcı mı?"). İlk yorumu sabitle: "İade hakkı teslimden itibaren 14 gün; satıcının anlaşmalı kargosuyla göndermek ücretsiz. Senin dolabında iade bekleyen ne var? (Tutarlar örnek.)" Karar anındaki soru izleyicinin cevaplayabileceği iki seçenek (sen mi, satıcı mı?); çağrılar sonda: kapanış sorusu + "Yoruma yaz", ardından ortak takip satırı ve kartı. Videodaki örnek (giysi) cayma hakkı kapsamında; istisnalar (md. 15) açıklamada. Elektronik ürünlerle ilgili 2022 ve 2025 değişikliklerini anlatan haberler birbirini tutmadığı için elektronikten videoda da açıklamada da söz edilmedi; yorumlarda sorulursa güncel metne (mevzuat.gov.tr) yönlendir. Önce deneme reelsi olarak paylaşıp ilk 3 sn geçme oranına bak.
+
+## 40 · aktuel-tuzagi (kavram: "stoklarla sınırlı" kıtlık baskısı / aktüel günü plansız alım, Sahne serisi, beklemesiz ara soru (deneme), seslendirme: Buğra, döngülü, 21,9 sn)
+
+**Neden bu video:** Kullanıcı sorusu (10 Aralık 2026): "Yaklaşan 3 harfli marketlerin indirimlerini söylesek çalışır mı?" Haftalık katalog listesi yerine aktüel gününün tuzağını anlatan bir bölüm yapıldı. Katalog listesi her hafta bayatlar, markaların reklamı gibi durur ve fiyat hatası riski taşır; tuzak her hafta geçerli kalır. Fikir listesindeki 12. madde (Kıtlık baskısı) aktüel gününe uyarlandı. Bilgi resmî kaynaklı: indirim stokla sınırlıysa stok adedi reklamda açıkça yazılmalı. Gerçek market adı, logo ya da ürün yok; market uydurma ("KAP", 3 harf).
+
+**Kullanıcı isteği, deneme:** "Arada soruyu sorarken bu sefer beklemeyelim; o 3 saniyelik beklemeye gerek var mı emin olamıyorum." Ara soru ("Peki stokta kaç tane var?") retorik bir dönüm noktası: karar anı, geri sayım ve bant durması yok, altyazı sürer, cevap hemen gelir. İzleyicinin cevaplayabileceği soru sondaki kapanış sorusu. Sonuç `iade-saati` ve `aile-boyu` ile karşılaştırılacak (izlenme-rehberi, 9. kural).
+
+**Akış (çekim dizisi):** Kanca: şafakta KAP marketin kepengi önünde kuyruk (Bilge, Pamuk, Karamel, Diken), önde sabırsız Ceviz; ekranda "Bu kuyruk bir tuzak"; kepenk tıkırdar, "kuyruk"ta kamera kapıya kayar, "tuzak"ta kepenk fırlar, içeride kırmızı ışıkta "STOKLARLA SINIRLI!", kamera kapıdan dalar (0–3,12) · aktüel reyonu: tabela tavandan zincirle iner; Ceviz koşar, önden kalabalık geçer; listesi (süt, ekmek, yumurta) ve çarpılı airfryer; "kaptın"da zıplar, kutu dönerek patilerine uçar (3,12–7,3) · soru: kamera tabelaya çıkar, altına "STOK: _ ADET" levhası iner, "?" zıplar; bekleme yok (7,3–9,28) · cevap: gözlüklü Fıstık zıplayıp matkap kutularına konar; "açıkça"da levhaya "40" damgalanır (örnek etiketi), "zorunda"da "ZORUNLU" damgası, Ceviz'in gözleri çarpı; tepede kaynak hapı: "Kaynak: Reklam Kurulu fiyat reklamları kılavuzu / Stok sınırlıysa adedi açıkça yazılmalı" (9,4–12,97, 3,6 sn) (9,28–12,62) · kural: dev listede süt, ekmek, yumurta işaretlenir, "airfryer" satırı gelir ve çizilir; airfryer Ceviz'in sepetinden fırlar, Fıstık sevinir (12,62–15,9) · kapanış: balkonda aktüelden alınıp açılmamış eşyalar (şişme bot, airfryer, matkap, kamp sandalyesi, örümcek ağı), bot söner, Ceviz utanır; ekranda "Aktüelden alıp kullanmadığın ne?" ve "Yoruma yaz" (15,9–18,42) · takip kartı (Ceviz el sallar, "Takip et"e dokunuşta zıplar) · kancaya dönüş (21,6–21,9).
+
+**Seslendirme satırları** (`assets/voice/aktuel/a1…a6.mp3`, ortak `assets/voice/ortak/takip.mp3`; ElevenLabs akışı "Cep Defteri · Aktüel tuzağı seslendirme"; hepsi UYGUN):
+1. `[dramatic]` Aktüel günü bu kuyruk... aslında bir tuzak. (4,76 dB)
+2. `[energetic]` "Stoklarla sınırlı" yazısı seni koşturur. Listende yoktu, ama kaptın! (3,81 dB)
+3. `[curious]` Peki stokta kaç tane var? (4,61 dB)
+4. `[excited]` Sınırlıysa, kaç tane olduğunu açıkça yazmak zorunda! (4,22 dB)
+5. `[playful]` Senin kuralın: listende yoksa, sepette de yok. (4,14 dB)
+6. `[curious]` Aktüelden alıp hiç kullanmadığın ne var? (3,95 dB, kapanış sorusu, altyazısız) + ortak takip satırı
+
+**Açıklama:**
+```
+"Stoklarla sınırlı" yazısı seni koşturmak için orada ⏳
+Aktüelden alıp hiç kullanmadığın ne var? Yoruma yaz 👇
+📌 Kaydet; bir sonraki aktüel gününden önce lazım olacak.
+
+Aktüel günü kapıda kuyruk, rafta "stoklarla sınırlı" yazısı: acele ettikçe listende olmayan ürünü sepete atmak kolaylaşıyor. Kıtlık mesajlarının satın alma isteğini artırdığı pazarlama araştırmalarında iyi bilinen bir etki.
+Peki stokta kaç tane var? İndirim stokla sınırlıysa, reklamda stok adedinin açıkça yazılması gerekiyor. Adet yazmayan "sınırlı" sözü sana bilgi vermiyor, yalnızca acele ettiriyor.
+Senin kuralın: listende yoksa sepette de yok. Kataloğa bakıp almak istediğini önceden listene yaz; listede olmayan için bir gün bekle.
+Kaynak: Reklam Kurulu, Fiyat Bilgisi İçeren Reklamlar ile İndirimli Satış Reklamları ve Ticari Uygulamaları Hakkında Kılavuz (2024). Videodaki market uydurma; adet örnek.
+
+Aktüel günü kuyruğa giren arkadaşına gönder.
+Aktüelden aldıklarını Cep Defteri'ne yaz; ay sonunda plansız alışverişin ne tuttuğunu gör. Cep Defteri Android'de ücretsiz 👉 link profilde
+
+#aktüel #indirim #marketalışverişi #tüketicihakları #öğrencibütçesi #paraipuçları #cepdefteri
+```
+
+**Kaynaklar:** Reklam Kurulu kılavuzu (16.01.2024, Ticaret Bakanlığı Tüketicinin Korunması ve Piyasa Gözetimi Genel Müdürlüğü sitesindeki PDF); Ticari Reklam ve Haksız Ticari Uygulamalar Yönetmeliği (Resmî Gazete, 10.01.2015); kıtlık etkisi için Barton ve ark. (2022), "Scarcity tactics in marketing: A meta-analysis of product scarcity effects on consumer purchase intentions", Journal of Retailing 98(4). Wansink kaynaklı çalışmalar (kişi başı sınır deneyleri) güvenilirlik sorunları nedeniyle kullanılmadı.
+
+**Yayın notu:** Kapak karesi 0,0 sn (KAP marketin kepengi, kuyruk, "Bu kuyruk bir tuzak") ya da 8,6 sn (tabela ve "STOK: ? ADET"). İlk yorumu sabitle: "İndirim stokla sınırlıysa, reklamda stok adedi açıkça yazılmalı. Senin aktüelden alıp hiç kullanmadığın ne? (Videodaki market uydurma, adet örnek.)" Yorumlarda gerçek market adı verme ve marketler arası kıyas yapma; soru gelirse kılavuza yönlendir. Beklemesiz ara soru deneme: yayından sonra ilk 3 sn geçme oranını, izlenme grafiğinde 7–9 sn'yi ve yorum sayısını `iade-saati` ve `aile-boyu` ile karşılaştır. Müziksiz sürüm (`aktuel-tuzagi-muziksiz.mp4`) trend sesle A/B için hazır.
