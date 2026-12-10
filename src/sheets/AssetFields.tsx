@@ -15,7 +15,7 @@ import {
 import { assetQuantities } from '../domain/ledger';
 import type { QuoteSource } from '../domain/stocks';
 import type { Key } from '../i18n/core';
-import { formatMoney, formatQuote, formatUnitPrice, moneyToInput, moneyUnit, parseMoney, parseUnitPrice, unitPriceToInput } from '../i18n/format';
+import { formatMoney, formatQuote, formatUnitPrice, moneyToInput, moneyUnit, parseMoney, parseUnitPrice, pctSigned, unitPriceToInput } from '../i18n/format';
 import { useT, type TFn } from '../i18n';
 import { getLang } from '../i18n/lang';
 import { unitLabel, unitShortLabel } from '../i18n/units';
@@ -210,6 +210,7 @@ export function OpeningLots({ rows, onChange }: { rows: LotRow[]; onChange: (row
                 <PriceInput label={T('asset.unitPriceLabel', { unit: u })} value={r.price} onChange={(price) => patch(r.id, { price })} unit={r.unit} />
               </div>
               {isFundUnit(r.unit) && !prices.quotes[r.unit] ? <p className="note-line">{T('stock.fundNote')}</p> : isStockUnit(r.unit) && <StockQuoteLine unit={r.unit} side="buy" />}
+              <LotVsLive row={r} live={prices.book[r.unit]?.buy ?? null} />
             </li>
           );
         })}
@@ -229,6 +230,20 @@ export function OpeningLots({ rows, onChange }: { rows: LotRow[]; onChange: (row
       </div>
       {total > 0 && <p className="note-line">{T('asset.openingValue', { amount: formatMoney(total, { reveal: true }) })}</p>}
     </>
+  );
+}
+
+/** Açılış satırı: girilen alış fiyatı güncel fiyattan farklıysa bugünkü kâr/zarar önizlemesi. */
+function LotVsLive({ row, live }: { row: LotRow; live: Money | null }) {
+  const T = useT();
+  const q = parseQty(row.qty, getLang()), p = parseUnitPrice(row.price, row.unit);
+  if (!q || !p || !live || p === live) return null;
+  const pnl = Math.round(q * live) - Math.round(q * p);
+  const tone = pnl > 0 ? 'tone-pos' : pnl < 0 ? 'tone-warn' : '';
+  return (
+    <p className="note-line">
+      <span className={tone}>{T('asset.lotVsLive', { price: formatUnitPrice(live, row.unit), pnl: formatMoney(pnl, { sign: true, reveal: true }), pct: pctSigned(((live - p) / p) * 100) })}</span>
+    </p>
   );
 }
 

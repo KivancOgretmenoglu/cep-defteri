@@ -19,6 +19,8 @@ import type { AssetHolding, AssetPosition } from '../domain/ledger';
 import { isFundUnit, isStockUnit, roundQty, unitOrder, type AssetLot, type AssetUnit } from '../domain/assets';
 import { formatQuote, formatUnitPrice, pctSigned } from '../i18n/format';
 import { getLang } from '../i18n/lang';
+import { returnSummary } from '../domain/returns';
+import { ReturnTiles } from '../ui/SummaryVisuals';
 import type { Key } from '../i18n/core';
 
 export function Invest() {
@@ -97,6 +99,7 @@ export function Invest() {
     );
   }
   const { st, m, events, goals } = view;
+  const ret = returnSummary(st);
   const reached = goals.find((g) => g.reached);
   const near = goals.find((g) => !g.reached && g.pct >= 80);
   const isArchived = !!st.account.archived;
@@ -151,6 +154,13 @@ export function Invest() {
           </div>
         </section>
 
+        {ret && (
+          <section className="card" aria-labelledby="ret-h">
+            <SectionHead id="ret-h" title={t('ret.title')} />
+            <ReturnTiles r={ret} />
+          </section>
+        )}
+
         <section className="card" aria-labelledby="contrib-h">
           <SectionHead id="contrib-h" title={t('inv.yourMoney')} />
           <dl className="kv">
@@ -160,7 +170,7 @@ export function Invest() {
             <div className="kv__strong"><dt>{t('inv.net')} <small>{t('inv.netHint')}</small></dt><dd>{formatMoney(st.netContribution)}</dd></div>
             <div><dt>{t('inv.prior')}</dt><dd>{st.account.priorContribution != null ? formatMoney(st.account.priorContribution) : st.account.openingBalance === 0 ? '—' : t('inv.unknown')}</dd></div>
           </dl>
-          <ValueDiff diff={st.valueDiff} basis={st.basis} onFix={() => openSheet({ kind: 'account', accountId })} />
+          {!ret && <ValueDiff diff={st.valueDiff} basis={st.basis} onFix={() => openSheet({ kind: 'account', accountId })} />}
         </section>
 
         <section className="card" aria-labelledby="goal-h">

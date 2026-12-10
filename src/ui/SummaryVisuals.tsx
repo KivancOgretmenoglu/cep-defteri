@@ -3,7 +3,9 @@
  * ve önceki döneme göre ok), bütçe çubuğu, aktif gün noktaları. Tutarlar gizle modunda formatMoney ile maskelenir.
  */
 import { useMemo, useState, type ReactNode } from 'react';
-import { ArrowDownRight, ArrowUpRight, Coins, Scale, ShoppingBag, Sprout, Star } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Coins, Scale, ShoppingBag, Sprout, Star, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
+import { pctSigned } from '../i18n/format';
+import type { ReturnSummary } from '../domain/returns';
 import { useT } from '../i18n';
 import { formatMoney, pctPlain } from '../i18n/format';
 import { dayOfMonth, daysInMonth, monthOf, monthShort } from '../domain/dates';
@@ -173,6 +175,40 @@ export function BudgetMeter({ spent, budget }: { spent: Money; budget: Money }) 
       <div className="budget-meter__bar" role="img" aria-label={pctPlain(pct)}>
         <span style={{ width: `${Math.min(100, pct)}%` }} className={pct > 100 ? 'is-over' : ''} />
       </div>
+    </div>
+  );
+}
+
+/** Yatırım: maliyet → güncel değer → getiri (tutar ve basit yüzde) ve iki çubukla karşılaştırma. */
+export function ReturnTiles({ r }: { r: ReturnSummary }) {
+  const t = useT();
+  const up = r.gain >= 0;
+  const max = Math.max(r.cost, r.value, 1);
+  return (
+    <div className="ret">
+      <ul className="tiles tiles--3">
+        <li className="tile tile--cost">
+          <span className="tile__icon"><Wallet size={17} aria-hidden /></span>
+          <span className="tile__label">{t('ret.cost')}</span>
+          <b className="tile__value">{formatMoney(r.cost)}</b>
+        </li>
+        <li className="tile tile--invest">
+          <span className="tile__icon"><Sprout size={17} aria-hidden /></span>
+          <span className="tile__label">{t('ret.value')}</span>
+          <b className="tile__value">{formatMoney(r.value)}</b>
+        </li>
+        <li className={`tile ${up ? 'tile--gain' : 'tile--loss'}`}>
+          <span className="tile__icon">{up ? <TrendingUp size={17} aria-hidden /> : <TrendingDown size={17} aria-hidden />}</span>
+          <span className="tile__label">{t('ret.gain')}</span>
+          <b className="tile__value">{formatMoney(r.gain, { sign: true })}</b>
+          {r.pct !== null && <span className="delta">{pctSigned(r.pct)}</span>}
+        </li>
+      </ul>
+      <div className="ret__bars" role="img" aria-label={t('ret.aria', { cost: formatMoney(r.cost), value: formatMoney(r.value) })}>
+        <span className="ret__bar ret__bar--cost" style={{ width: `${(r.cost / max) * 100}%` }}><small>{t('ret.cost')}</small></span>
+        <span className="ret__bar ret__bar--value" style={{ width: `${(r.value / max) * 100}%` }}><small>{t('ret.value')}</small></span>
+      </div>
+      <p className="note-line">{t(r.partial ? 'ret.notePartial' : 'ret.note')}</p>
     </div>
   );
 }
