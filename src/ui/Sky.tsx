@@ -6,6 +6,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { seasonFxFor, skyBand, skyBody, type SeasonFx, type SkyBand } from '../mascot/seasonal';
 import { useStore } from '../store/store';
+import { useFestive } from './festive';
 import './sky.css';
 
 /** Bant tonları: `a` üst, `b` orta renk; `p` kâğıda karışım oranı (%). Testler kontrastı bu değerlerle doğrular. */
@@ -113,10 +114,12 @@ export function Sky() {
   } as React.CSSProperties;
   const ref = useSunLane();
   const fx = seasonFxFor(useStore((s) => s.today));
+  const festive = useFestive();
   return (
     <div ref={ref} className="sky" data-band={band} style={style} aria-hidden="true">
       <span className="sky__stars" />
       <SeasonLayer fx={fx} />
+      {festive && <Garland />}
       <span className={`sky-body sky-body--${body.kind}`}>
         <Pixel rows={body.kind === 'sun' ? SUN : MOON} cls={body.kind} />
       </span>
@@ -164,6 +167,28 @@ function SeasonLayer({ fx }: { fx: SeasonFx }) {
           style={{ '--x': `${x}%`, '--delay': `${-delay}s`, '--dur': `${fx === 'snow' ? dur : dur * 1.3}s`, '--s': `${fx === 'snow' ? size : size + 2}px`, '--top': `${top}%`, '--hue': i % 3 } as React.CSSProperties}
         />
       ))}
+    </span>
+  );
+}
+
+/** Işık zinciri: üç sarkan kavis boyunca yanıp sönen piksel ampuller (yılbaşı süsü, bkz. festive.ts). */
+const SWAGS = 3;
+const BULBS = 18;
+const sag = (x: number) => 1 + 4.5 * Math.sin(Math.PI * ((x * SWAGS) % 1));
+function Garland() {
+  const wire = Array.from({ length: 61 }, (_, i) => {
+    const x = i / 60;
+    return `${i ? 'L' : 'M'}${(x * 100).toFixed(2)} ${sag(x).toFixed(2)}`;
+  }).join(' ');
+  return (
+    <span className="garland">
+      <svg className="garland__wire" viewBox="0 0 100 10" preserveAspectRatio="none">
+        <path d={wire} />
+      </svg>
+      {Array.from({ length: BULBS }, (_, i) => {
+        const x = (i + 0.5) / BULBS;
+        return <i key={i} className={`garland__bulb garland__bulb--${i % 4}`} style={{ left: `${x * 100}%`, top: `${sag(x) * 1.6 - 1}px`, '--d': `${(i % 3) * 0.6 + (i % 2) * 0.25}s` } as React.CSSProperties} />;
+      })}
     </span>
   );
 }

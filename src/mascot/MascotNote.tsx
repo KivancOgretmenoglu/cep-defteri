@@ -6,6 +6,7 @@ import { useLively, type Lively } from './lively';
 import { HOME_OUTFITS, OUTFITS } from './render';
 import { characterOf, type Lang } from './characters';
 import { examActive, homeOutfit, pajamaTime, seasonFor } from './seasonal';
+import { useFestive } from '../ui/festive';
 import { specialDay } from '../domain/special';
 import { useNow } from '../ui/Sky';
 import { Plus } from 'lucide-react';
@@ -80,7 +81,9 @@ export function MascotNote({ mood, text, why, outfit, size = 92, action, compact
   // Gece 22–06 ana ekran maskotu pijamalı (ajan > sınav > özel gün > pijama > seçilen kıyafet)
   const night = pajamaTime(useNow());
   const mine = outfit === 'spy' ? 'plain' : outfit;
-  const want = home ? homeOutfit({ spy: hideTotals, exam: m.exam, season: m.season, night, user: mine }) : mine;
+  // Yılbaşı süsleri açıkken (1 Ara–7 Oca) sade kıyafetli ana ekran maskotu Noel şapkası takar; selamlar takvime göre kalır.
+  const festive = useFestive();
+  const want = home ? homeOutfit({ spy: hideTotals, exam: m.exam, season: m.season ?? (festive ? 'newyear' : null), night, user: mine }) : mine;
   const lv = useLively({ who: m.who, lang: m.lang, name: m.name, season: m.season, exam: m.exam, mood, outfit: want, quips: m.quips, home, spy: home && hideTotals, priority: home ? 0 : 1, ref });
 
   const seenPulse = useRef(pulse);

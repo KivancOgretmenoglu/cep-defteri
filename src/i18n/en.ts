@@ -649,6 +649,8 @@ export const en: Dict = {
   'viz.activeDays': "Entries on {n} of {total} days",
   'viz.categories': "Categories",
   'viz.biggest': "Biggest expense",
+  'festive.setting': "Holiday decorations",
+  'festive.hint': "Fairy lights and Santa hats. They go away on their own on January 7.",
   'donut.total': "Spent",
   'donut.rest': "Others ({n})",
   'donut.aria': "Category shares: {list}",

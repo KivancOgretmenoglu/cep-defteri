@@ -652,6 +652,8 @@ export const tr = {
   'viz.activeDays': "{total} günün {n} gününde kayıt var",
   'viz.categories': "Kategoriler",
   'viz.biggest': "En büyük harcama",
+  'festive.setting': "Yılbaşı süsleri",
+  'festive.hint': "Işık zinciri ve Noel şapkaları. 7 Ocak'ta kendiliğinden kalkar.",
   'donut.total': "Harcama",
   'donut.rest': "Diğerleri ({n})",
   'donut.aria': "Kategori payları: {list}",
