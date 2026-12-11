@@ -7,8 +7,8 @@ import { ArrowDownRight, ArrowUpRight, Coins, Scale, ShoppingBag, Sprout, Star, 
 import { pctSigned } from '../i18n/format';
 import type { ReturnSummary } from '../domain/returns';
 import { useT } from '../i18n';
-import { formatMoney, pctPlain } from '../i18n/format';
-import { dayOfMonth, daysInMonth, monthOf, monthShort } from '../domain/dates';
+import { formatMoney, pctPlain, shortDate } from '../i18n/format';
+import { daysInMonth } from '../domain/dates';
 import type { Money } from '../domain/money';
 import type { Category, Data, ID } from '../domain/types';
 import { weekView } from '../domain/week';
@@ -93,7 +93,7 @@ export function WeekCard({ data, today, cats, catName }: { data: Data; today: st
   const w = useMemo(() => weekView(data, today), [data, today]);
   const [sel, setSel] = useState<string | null>(null);
   const max = Math.max(1, ...w.days.map((d) => d.spending));
-  const range = `${dayOfMonth(w.from)} ${monthShort(monthOf(w.from))} – ${dayOfMonth(w.to)} ${monthShort(monthOf(w.to))}`;
+  const range = `${shortDate(w.from)} – ${shortDate(w.to)}`;
   const picked = w.days.find((d) => d.date === sel);
   const top = w.top ? cats.get(w.top.id) : undefined;
   return (
