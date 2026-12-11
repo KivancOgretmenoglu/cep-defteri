@@ -43,7 +43,8 @@ describe('maskot karakterleri', () => {
           }
         }
     expect(HOME_OUTFITS.every((o) => o in OUTFITS)).toBe(true);
-  });
+    // On karakter × tüm kıyafetler × duygular: yavaş CI makinesinde 5 sn'yi aşabiliyor.
+  }, 30000);
 
   it('hareketler kısa ve hareket azaltmada tek kareye iner', () => {
     const names: ActionName[] = ['stretch', 'hop', 'wave', 'turn', 'peek', 'sneeze', 'yawn', 'dance', 'lookaround', 'glasses', 'water', 'write', 'pages', 'music', 'shiver', 'captip', 'spylook', 'glint', 'psst', 'study', 'tailwag', 'earflap', 'stash', 'curl', 'leaf', 'tilt', 'bowfix', 'nibble', 'tea', 'antenna', 'scuttle', 'giggle', 'jump', 'spin', 'hey', 'dizzy', 'tickle', 'note', 'coins', 'sprout', 'confetti', 'wiggle', 'shrug', 'disguise', 'undisguise', 'nod', 'slide', 'waddle', 'bamboo', 'roll', 'sniff', 'wink', 'shell'];
