@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Archive, ArchiveRestore, ArrowDownLeft, ArrowUpRight, ChevronRight, Plus, RefreshCw, Target, Pencil, Trash2 } from 'lucide-react';
-import type { ID } from '../domain/types';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Archive, ArchiveRestore, ArrowDownLeft, ArrowUpRight, ChevronRight, Minus, Plus, RefreshCw, Target, Pencil, Trash2, Wallet } from 'lucide-react';
+import type { Account, ID } from '../domain/types';
 import type { Money } from '../domain/money';
 import { monthEnd, monthOf, monthStart } from '../domain/dates';
 import { formatMoney, hiddenMoney, pctForm, pctPlain, shortDate } from '../i18n/format';
@@ -15,19 +15,28 @@ import { MascotNote, SceneEmpty, LiveMascot } from '../mascot/MascotNote';
 import { refreshPrices, usePrices } from '../store/prices';
 import { useStockList } from '../store/stockList';
 import { agoText, formatQty, quoteSourceText, unitName, unitShort } from '../sheets/AssetFields';
-import type { AssetHolding, AssetPosition } from '../domain/ledger';
-import { isFundUnit, isStockUnit, roundQty, unitOrder, type AssetLot, type AssetUnit } from '../domain/assets';
+import type { AssetPosition } from '../domain/ledger';
+import { isFundUnit, isStockUnit, type AssetLot } from '../domain/assets';
 import { formatQuote, formatUnitPrice, pctSigned } from '../i18n/format';
 import { getLang } from '../i18n/lang';
-import { returnSummary } from '../domain/returns';
+import { combineReturns, returnSummary } from '../domain/returns';
 import { ReturnTiles } from '../ui/SummaryVisuals';
 import type { Key } from '../i18n/core';
+import type { StockQuote } from '../domain/stocks';
 
+/**
+ * Yatırım ekranı, sade düzen:
+ * 1. Portföyün: toplam değer, kâr/zarar, günlük değişim, dağılım ve büyük Al / Sat düğmeleri.
+ * 2. Varlıkların: tüm hesaplardaki altın/döviz/kripto/hisse/fon satırları (dokun → ayrıntı) ve TL hesaplar.
+ * 3. Hedefler.
+ * 4. Hesap ayrıntıları (katlanır): para ekle/çek, değer güncelle, maliyet, katkılar, grafik, geçmiş.
+ */
 export function Invest() {
   const t = useT();
   const { data, today } = useData();
   const prices = usePrices();
   const book = prices.book;
+  const hide = data.settings.hideTotals;
   const hasAsset = data.accounts.some((a) => isInvestment(a) && a.asset);
   // Hisse adları gömülü listeden gelir (ilk ihtiyaçta yüklenir).
   useStockList();
@@ -40,10 +49,17 @@ export function Invest() {
   const [sel, setSel] = useState<ID | null>(null);
   // Arşivden açılan hesap ayrı tutulur: görüntülenen hesap arşivlenince ana görünüm aktif bir hesaba geçer.
   const [archSel, setArchSel] = useState<ID | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const detailsRef = useRef<HTMLElement>(null);
   const accountId = archSel && archivedAccs.some((a) => a.id === archSel) ? archSel : sel && invAccounts.some((a) => a.id === sel) ? sel : invAccounts[0]?.id;
-  const openArchived = (id: ID) => {
-    setArchSel(id);
-    window.scrollTo?.({ top: 0, behavior: 'smooth' });
+  const showDetails = (id: ID, archived = false) => {
+    if (archived) setArchSel(id);
+    else {
+      setSel(id);
+      setArchSel(null);
+    }
+    setDetailsOpen(true);
+    setTimeout(() => detailsRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }), 30);
   };
   const archivedSection = archivedAccs.length > 0 && (
     <section className="card card--span" aria-label={t('accdel.archivedSection', { n: archivedAccs.length })}>
@@ -52,10 +68,10 @@ export function Invest() {
         <ul className="acc-list">
           {archivedAccs.map((a) => (
             <li key={a.id}>
-              <button className="acc-row" onClick={() => openArchived(a.id)}>
+              <button className="acc-row" onClick={() => showDetails(a.id, true)}>
                 <Archive size={18} aria-hidden />
                 <span className="acc-row__name">{a.name}</span>
-                <Amount value={investmentState(data, a.id, book)!.currentValue} tone="invest" hide={data.settings.hideTotals} />
+                <Amount value={investmentState(data, a.id, book)!.currentValue} tone="invest" hide={hide} />
               </button>
             </li>
           ))}
@@ -76,16 +92,15 @@ export function Invest() {
       // Altın/döviz hesabında elle değer kaydı yoktur; geçmiş noktaları işlemlerin kendisidir.
       ...st.history.filter((v) => !st.asset || v.isOpening).map((v) => ({ kind: v.isOpening ? 'opening' : 'value', date: v.date, seq: v.seq, amount: v.value, id: v.id ?? 'opening', note: undefined, other: undefined, unit: undefined, qty: undefined, unitPrice: undefined, lots: v.isOpening ? st.account.asset?.opening : undefined })),
     ].sort((a, b) => (a.date === b.date ? b.seq - a.seq : a.date < b.date ? 1 : -1));
-    const goals = data.goals.filter((g) => g.accountId === accountId).map((g) => goalProgress(data, g)!);
-    return { st, m, events, goals };
+    return { st, m, events };
   }, [data, accountId, month, book]);
-  // Tüm altın/döviz hesaplarındaki miktarlar, tür tür toplanmış: "15 gram · 3 çeyrek · 150 USD"
-  const totals = new Map<AssetUnit, number>();
-  for (const a of data.accounts) {
-    if (!isInvestment(a) || !a.asset || a.archived) continue;
-    for (const p of investmentState(data, a.id, book)!.asset!.positions) totals.set(p.unit, (totals.get(p.unit) ?? 0) + p.qty);
-  }
-  const holdings = [...totals].sort((a, b) => unitOrder(a[0], b[0])).map(([unit, qty]) => ({ unit, qty: roundQty(qty, unit) }));
+
+  // Tüm aktif hesapların durumu: toplam, kâr/zarar, varlık satırları ve hedefler buradan.
+  const all = useMemo(() => invAccounts.map((a) => investmentState(data, a.id, book)!), [data, invAccounts, book]);
+  const goals = useMemo(
+    () => data.goals.filter((g) => invAccounts.some((a) => a.id === g.accountId)).map((g) => goalProgress(data, g)).filter((g): g is NonNullable<typeof g> => !!g),
+    [data, invAccounts],
+  );
 
   if (!accountId || !view) {
     return (
@@ -98,11 +113,12 @@ export function Invest() {
       </div>
     );
   }
-  const { st, m, events, goals } = view;
+  const { st, m, events } = view;
   const ret = returnSummary(st);
   const reached = goals.find((g) => g.reached);
   const near = goals.find((g) => !g.reached && g.pct >= 80);
   const isArchived = !!st.account.archived;
+  const goalAcc = isArchived ? invAccounts[0]?.id : accountId;
 
   return (
     <div className="screen">
@@ -110,139 +126,142 @@ export function Invest() {
         <div className="head-with-back invest-head">
           <h1>{t('nav.invest')}</h1>
           {/* Yatırım ekranının maskotu takım elbiseli; toplamlar gizliyse gizli ajan */}
-          <LiveMascot outfit={data.settings.hideTotals ? 'spy+suit' : 'suit'} mood="happy" size={56} />
+          <LiveMascot outfit={hide ? 'spy+suit' : 'suit'} mood="happy" size={56} />
         </div>
-        {invAccounts.length > 1 && (
-          <div className="chip-row">
-            {invAccounts.map((a) => <Chip key={a.id} on={a.id === accountId} onClick={() => { setSel(a.id); setArchSel(null); }}>{a.name}</Chip>)}
-          </div>
-        )}
-        {holdings.length > 0 && !data.settings.hideTotals && (
-          <p className="muted invest-holdings">{t('asset.holding')}: {holdings.map((h) => formatQty(t, h.qty, h.unit)).join(' · ')}</p>
-        )}
       </header>
 
       <div className="invest-grid">
-        <PortfolioCard />
-        {isArchived && (
-          <section className="card card--span callout archived-banner" role="status">
-            <span>{t('accdel.archivedBanner')}</span>
-            <span className="btn-row">
-              <button className="btn btn--secondary btn--small" onClick={() => { const id = st.account.id; commit((d) => A.setAccountArchived(d, id, false), t('acc.unarchived')); setSel(id); setArchSel(null); }}><ArchiveRestore size={16} /> {t('acc.unarchive')}</button>
-              {invAccounts.length > 0 && <button className="btn btn--ghost btn--small" onClick={() => setArchSel(null)}>{t('accdel.backToActive')}</button>}
-            </span>
+        <PortfolioHero states={all} hasAsset={invAccounts.some((a) => !!a.asset)} />
+        <HoldingsCard states={all} onTlAccount={(id) => showDetails(id)} />
+
+        {goalAcc && (
+          <section className="card" aria-labelledby="goal-h">
+            <SectionHead id="goal-h" title={t('inv.goals')} action={<button className="link" onClick={() => openSheet({ kind: 'goal', accountId: goalAcc })}><Plus size={16} /> {t('inv.goal')}</button>} />
+            {(reached || near) && (
+              <MascotNote
+                compact
+                size={64}
+                outfit={hide ? 'spy+suit' : 'suit'}
+                mood={reached ? 'celebrate' : 'happy'}
+                text={reached ? t('inv.goalDone', { goal: reached.goal.title, amount: formatMoney(reached.current) }) : t('inv.goalNear', { goal: near!.goal.title, pct: pctForm(near!.pct, 'locYou') })}
+                why={t('inv.goalWhy')}
+              />
+            )}
+            {goals.length === 0 ? (
+              <p className="muted"><Target size={15} aria-hidden /> {t('inv.goalsEmpty', { amount: formatMoney(1000000) })}</p>
+            ) : (
+              <ul className="goal-list">
+                {goals.map((g) => (
+                  <li key={g.goal.id}>
+                    <button className="goal-row" onClick={() => openSheet({ kind: 'goal', goalId: g.goal.id })}>
+                      <span className="goal-row__head">
+                        <span>{g.goal.title}</span>
+                        <span>{formatMoney(g.current)} / {formatMoney(g.goal.target)}</span>
+                      </span>
+                      <Progress value={g.current} max={g.goal.target} tone={g.reached ? 'pos' : 'invest'} label={t('inv.goalLabel', { goal: g.goal.title })} />
+                      <small>{g.reached ? t('inv.reached') : `${pctPlain(g.pct)} · ${t('inv.left', { amount: formatMoney(g.goal.target - g.current) })}`}{!g.priorKnown ? t('inv.priorUnknownNote') : ''}</small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         )}
-        <section className="card invest-hero" aria-labelledby="inv-h">
-          <div className="invest-hero__top">
-            <h2 id="inv-h" className="label">{st.account.name} · {t('inv.currentValue')}</h2>
-            <button className="icon-btn" onClick={() => openSheet({ kind: 'account', accountId })} aria-label={t('inv.editAccount')}><Pencil size={18} /></button>
-          </div>
-          <Amount value={st.currentValue} size="xl" tone="invest" hide={data.settings.hideTotals} />
-          {st.asset ? (
-            <AssetBreakdown accountId={st.account.id} asset={st.asset} failed={prices.failed} loading={prices.loading} hide={data.settings.hideTotals} />
-          ) : (
-          <p className="invest-hero__date">
-            {st.lastValuation.isOpening ? t('inv.openingValue') : t('inv.lastValue')}: {data.settings.hideTotals ? hiddenMoney() : formatMoney(st.lastValuation.value)} · {shortDate(st.lastValuation.date, today)}
-            {st.flowsSinceValuation !== 0 && <> · {t('inv.flowsAdded', { amount: formatMoney(st.flowsSinceValuation, { sign: true }) })}</>}
-          </p>
+
+        <section className="card card--span inv-details" aria-labelledby="det-h" ref={detailsRef}>
+          <SectionHead id="det-h" title={t('invx.accounts')} action={<button className="link" onClick={() => openSheet({ kind: 'account', kindPreset: 'investment' })}><Plus size={16} /> {t('invx.newAcc')}</button>} />
+          {invAccounts.length > 1 && !isArchived && (
+            <div className="chip-row">
+              {invAccounts.map((a) => <Chip key={a.id} on={a.id === accountId} onClick={() => { setSel(a.id); setArchSel(null); setDetailsOpen(true); }}>{a.name}</Chip>)}
+            </div>
           )}
-          <div className="btn-row">
-            <button className="btn btn--primary" onClick={() => openSheet({ kind: 'valuation', accountId })}><RefreshCw size={17} /> {st.asset ? t('asset.setPrice') : t('inv.updateValue')}</button>
-            <button className="btn btn--secondary" onClick={() => openSheet({ kind: 'add', preset: { type: 'invest', direction: 'in', accountId } })}><ArrowDownLeft size={17} /> {t('inv.moveIn')}</button>
-            <button className="btn btn--ghost" onClick={() => openSheet({ kind: 'add', preset: { type: 'invest', direction: 'out', accountId } })}><ArrowUpRight size={17} /> {t('inv.withdraw')}</button>
-          </div>
-        </section>
-
-        {ret && (
-          <section className="card" aria-labelledby="ret-h">
-            <SectionHead id="ret-h" title={t('ret.title')} />
-            <ReturnTiles r={ret} />
-          </section>
-        )}
-
-        <section className="card" aria-labelledby="contrib-h">
-          <SectionHead id="contrib-h" title={t('inv.yourMoney')} />
-          <dl className="kv">
-            <div><dt>{t('inv.thisMonth')}</dt><dd className="tone-invest">{formatMoney(m.contributions)}</dd></div>
-            <div><dt>{t('inv.totalIn')} <small>{t('inv.totalInHint', { date: shortDate(st.account.openingDate, today) })}</small></dt><dd>{formatMoney(st.contributed)}</dd></div>
-            <div><dt>{t('inv.withdrawn')}</dt><dd>{formatMoney(st.withdrawn)}</dd></div>
-            <div className="kv__strong"><dt>{t('inv.net')} <small>{t('inv.netHint')}</small></dt><dd>{formatMoney(st.netContribution)}</dd></div>
-            <div><dt>{t('inv.prior')}</dt><dd>{st.account.priorContribution != null ? formatMoney(st.account.priorContribution) : st.account.openingBalance === 0 ? '—' : t('inv.unknown')}</dd></div>
-          </dl>
-          {!ret && <ValueDiff diff={st.valueDiff} basis={st.basis} onFix={() => openSheet({ kind: 'account', accountId })} />}
-        </section>
-
-        <section className="card" aria-labelledby="goal-h">
-          <SectionHead id="goal-h" title={t('inv.goals')} action={<button className="link" onClick={() => openSheet({ kind: 'goal', accountId })}><Plus size={16} /> {t('inv.goal')}</button>} />
-          {(reached || near) && (
-            <MascotNote
-              compact
-              size={64}
-              outfit={data.settings.hideTotals ? 'spy+suit' : 'suit'}
-              mood={reached ? 'celebrate' : 'happy'}
-              text={reached ? t('inv.goalDone', { goal: reached.goal.title, amount: formatMoney(reached.current) }) : t('inv.goalNear', { goal: near!.goal.title, pct: pctForm(near!.pct, 'locYou') })}
-              why={t('inv.goalWhy')}
-            />
+          {isArchived && (
+            <div className="callout archived-banner" role="status">
+              <span>{t('accdel.archivedBanner')}</span>
+              <span className="btn-row">
+                <button className="btn btn--secondary btn--small" onClick={() => { const id = st.account.id; commit((d) => A.setAccountArchived(d, id, false), t('acc.unarchived')); setSel(id); setArchSel(null); }}><ArchiveRestore size={16} /> {t('acc.unarchive')}</button>
+                {invAccounts.length > 0 && <button className="btn btn--ghost btn--small" onClick={() => setArchSel(null)}>{t('accdel.backToActive')}</button>}
+              </span>
+            </div>
           )}
-          {goals.length === 0 ? (
-            <p className="muted"><Target size={15} aria-hidden /> {t('inv.goalsEmpty', { amount: formatMoney(1000000) })}</p>
-          ) : (
-            <ul className="goal-list">
-              {goals.map((g) => (
-                <li key={g.goal.id}>
-                  <button className="goal-row" onClick={() => openSheet({ kind: 'goal', goalId: g.goal.id })}>
-                    <span className="goal-row__head">
-                      <span>{g.goal.title}</span>
-                      <span>{formatMoney(g.current)} / {formatMoney(g.goal.target)}</span>
+          <details className="inv-details__box" open={detailsOpen || isArchived} onToggle={(e) => setDetailsOpen(e.currentTarget.open)} data-testid="inv-details">
+            <summary>
+              <span className="inv-details__name">{st.account.name}<small>{t('invx.accountsHint')}</small></span>
+              <Amount value={st.currentValue} tone="invest" hide={hide} />
+            </summary>
+
+            <div className="btn-row inv-details__actions">
+              <button className="btn btn--secondary btn--small" onClick={() => openSheet({ kind: 'add', preset: { type: 'invest', direction: 'in', accountId } })}><Plus size={16} /> {t('invx.addMoney')}</button>
+              <button className="btn btn--secondary btn--small" onClick={() => openSheet({ kind: 'add', preset: { type: 'invest', direction: 'out', accountId } })}><Minus size={16} /> {t('invx.takeMoney')}</button>
+              <button className="btn btn--ghost btn--small" onClick={() => openSheet({ kind: 'valuation', accountId })}><RefreshCw size={16} /> {st.asset ? t('asset.setPrice') : t('inv.updateValue')}</button>
+              <button className="icon-btn" onClick={() => openSheet({ kind: 'account', accountId })} aria-label={t('inv.editAccount')}><Pencil size={18} /></button>
+            </div>
+            {!st.asset && (
+              <p className="invest-hero__date">
+                {st.lastValuation.isOpening ? t('inv.openingValue') : t('inv.lastValue')}: {hide ? hiddenMoney() : formatMoney(st.lastValuation.value)} · {shortDate(st.lastValuation.date, today)}
+                {st.flowsSinceValuation !== 0 && <> · {t('inv.flowsAdded', { amount: formatMoney(st.flowsSinceValuation, { sign: true }) })}</>}
+              </p>
+            )}
+
+            {ret && (
+              <div className="inv-details__part">
+                <h3 className="label">{t('ret.title')}</h3>
+                <ReturnTiles r={ret} />
+              </div>
+            )}
+
+            <div className="inv-details__part">
+              <h3 className="label">{t('inv.yourMoney')}</h3>
+              <dl className="kv">
+                <div><dt>{t('inv.thisMonth')}</dt><dd className="tone-invest">{formatMoney(m.contributions)}</dd></div>
+                <div><dt>{t('inv.totalIn')} <small>{t('inv.totalInHint', { date: shortDate(st.account.openingDate, today) })}</small></dt><dd>{formatMoney(st.contributed)}</dd></div>
+                <div><dt>{t('inv.withdrawn')}</dt><dd>{formatMoney(st.withdrawn)}</dd></div>
+                <div className="kv__strong"><dt>{t('inv.net')} <small>{t('inv.netHint')}</small></dt><dd>{formatMoney(st.netContribution)}</dd></div>
+                <div><dt>{t('inv.prior')}</dt><dd>{st.account.priorContribution != null ? formatMoney(st.account.priorContribution) : st.account.openingBalance === 0 ? '—' : t('inv.unknown')}</dd></div>
+              </dl>
+              {!ret && <ValueDiff diff={st.valueDiff} basis={st.basis} onFix={() => openSheet({ kind: 'account', accountId })} />}
+            </div>
+
+            <div className="inv-details__part">
+              <h3 className="label">{t('inv.chartTitle')}</h3>
+              <ValueChart history={[...st.history.map((h) => ({ date: h.date, value: h.value })), ...(st.asset && st.asset.positions.some((p) => p.price !== null) ? [{ date: today, value: st.currentValue }] : [])]} />
+              <p className="note-line">{st.asset ? t('asset.chartNote') : t('inv.chartNote')}</p>
+            </div>
+
+            <div className="inv-details__part">
+              <h3 className="label">{t('inv.history')}</h3>
+              <ul className="inv-events">
+                {events.map((e) => (
+                  <li key={e.kind + e.id} className={`inv-ev inv-ev--${e.kind}`}>
+                    <span className="inv-ev__date">{shortDate(e.date, today)}</span>
+                    <span className="inv-ev__main">
+                      {e.kind === 'contribution' && <>{st.asset && e.unit ? t('trade.buy') : t('inv.ev.contribution')} <small>{t('inv.ev.from', { name: e.other ?? '' })}{e.note ? ` · ${e.note}` : ''}</small></>}
+                      {e.kind === 'withdrawal' && <>{st.asset && e.unit ? t('trade.sell') : t('inv.ev.withdrawal')} <small>{t('inv.ev.to', { name: e.other ?? '' })}{e.note ? ` · ${e.note}` : ''}</small></>}
+                      {e.kind === 'investment-internal' && <>{t('inv.ev.internal')}</>}
+                      {e.kind === 'value' && <>{t('inv.ev.value')} <small>{t('inv.ev.valueHint')}</small></>}
+                      {e.kind === 'opening' && <>{t('inv.ev.opening')} <small>{t('inv.ev.openingHint')}</small></>}
+                      {st.asset && e.unit && e.qty !== undefined && e.unitPrice !== undefined && (
+                        <small className="inv-ev__qty">{isStockUnit(e.unit) ? '' : `${unitName(t, e.unit)}: `}{t('asset.ev.qty', { qty: formatQty(t, e.qty, e.unit), unit: unitShort(t, e.unit), price: formatUnitPrice(e.unitPrice, e.unit) })}</small>
+                      )}
+                      {st.asset && e.lots && e.lots.length > 0 && (
+                        <small className="inv-ev__qty">{t('asset.ev.openingQty', { qty: e.lots.map((l) => formatQty(t, l.qty, l.unit)).join(' + ') })}</small>
+                      )}
                     </span>
-                    <Progress value={g.current} max={g.goal.target} tone={g.reached ? 'pos' : 'invest'} label={t('inv.goalLabel', { goal: g.goal.title })} />
-                    <small>{g.reached ? t('inv.reached') : `${pctPlain(g.pct)} · ${t('inv.left', { amount: formatMoney(g.goal.target - g.current) })}`}{!g.priorKnown ? t('inv.priorUnknownNote') : ''}</small>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section className="card" aria-labelledby="chart-h">
-          <SectionHead id="chart-h" title={t('inv.chartTitle')} />
-          <ValueChart history={[...st.history.map((h) => ({ date: h.date, value: h.value })), ...(st.asset && st.asset.positions.some((p) => p.price !== null) ? [{ date: today, value: st.currentValue }] : [])]} />
-          <p className="note-line">{st.asset ? t('asset.chartNote') : t('inv.chartNote')}</p>
-        </section>
-
-        <section className="card card--span" aria-labelledby="hist-h">
-          <SectionHead id="hist-h" title={t('inv.history')} />
-          <ul className="inv-events">
-            {events.map((e) => (
-              <li key={e.kind + e.id} className={`inv-ev inv-ev--${e.kind}`}>
-                <span className="inv-ev__date">{shortDate(e.date, today)}</span>
-                <span className="inv-ev__main">
-                  {e.kind === 'contribution' && <>{t('inv.ev.contribution')} <small>{t('inv.ev.from', { name: e.other ?? '' })}{e.note ? ` · ${e.note}` : ''}</small></>}
-                  {e.kind === 'withdrawal' && <>{t('inv.ev.withdrawal')} <small>{t('inv.ev.to', { name: e.other ?? '' })}{e.note ? ` · ${e.note}` : ''}</small></>}
-                  {e.kind === 'investment-internal' && <>{t('inv.ev.internal')}</>}
-                  {e.kind === 'value' && <>{t('inv.ev.value')} <small>{t('inv.ev.valueHint')}</small></>}
-                  {e.kind === 'opening' && <>{t('inv.ev.opening')} <small>{t('inv.ev.openingHint')}</small></>}
-                  {st.asset && e.unit && e.qty !== undefined && e.unitPrice !== undefined && (
-                    <small className="inv-ev__qty">{isStockUnit(e.unit) ? '' : `${unitName(t, e.unit)}: `}{t('asset.ev.qty', { qty: formatQty(t, e.qty, e.unit), unit: unitShort(t, e.unit), price: formatUnitPrice(e.unitPrice, e.unit) })}</small>
-                  )}
-                  {st.asset && e.lots && e.lots.length > 0 && (
-                    <small className="inv-ev__qty">{t('asset.ev.openingQty', { qty: e.lots.map((l) => formatQty(t, l.qty, l.unit)).join(' + ') })}</small>
-                  )}
-                </span>
-                <span className="inv-ev__amt">
-                  {e.kind === 'contribution' ? '+' : e.kind === 'withdrawal' ? '−' : ''}
-                  {formatMoney(e.amount)}
-                </span>
-                {(e.kind === 'contribution' || e.kind === 'withdrawal') && (
-                  <button className="icon-btn icon-btn--small" aria-label={t('common.edit')} onClick={() => openSheet({ kind: 'edit', txId: e.id })}><Pencil size={15} /></button>
-                )}
-                {e.kind === 'value' && (
-                  <button className="icon-btn icon-btn--small" aria-label={t('inv.deleteValue')} onClick={() => commit((d) => A.deleteValuation(d, e.id), t('inv.valueDeleted'))}><Trash2 size={15} /></button>
-                )}
-              </li>
-            ))}
-          </ul>
+                    <span className="inv-ev__amt">
+                      {e.kind === 'contribution' ? '+' : e.kind === 'withdrawal' ? '−' : ''}
+                      {formatMoney(e.amount)}
+                    </span>
+                    {(e.kind === 'contribution' || e.kind === 'withdrawal') && (
+                      <button className="icon-btn icon-btn--small" aria-label={t('common.edit')} onClick={() => openSheet({ kind: 'edit', txId: e.id })}><Pencil size={15} /></button>
+                    )}
+                    {e.kind === 'value' && (
+                      <button className="icon-btn icon-btn--small" aria-label={t('inv.deleteValue')} onClick={() => commit((d) => A.deleteValuation(d, e.id), t('inv.valueDeleted'))}><Trash2 size={15} /></button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </details>
         </section>
         {archivedSection}
       </div>
@@ -250,76 +269,169 @@ export function Invest() {
   );
 }
 
-/** Altın/döviz hesabı: tür tür miktar ve değer, toplam, fiyatların yaşı ve kaynağı, yenile. */
-function AssetBreakdown({ accountId, asset, failed, loading, hide }: { accountId: ID; asset: AssetHolding; failed: boolean; loading: boolean; hide: boolean }) {
+type InvState = NonNullable<ReturnType<typeof investmentState>>;
+
+/**
+ * Üst kart: tüm (arşivlenmemiş) yatırım hesaplarının toplam değeri, kâr/zarar (maliyeti bilinenler),
+ * önceki kapanışa göre günlük değişim, dağılım çubuğu ve büyük Al / Sat düğmeleri.
+ * Renkler sabit sırayla türe bağlıdır (ör. altın hep 2. renk), sıralamaya göre değişmez.
+ */
+function PortfolioHero({ states, hasAsset }: { states: InvState[]; hasAsset: boolean }) {
   const t = useT();
-  const stale = staleFunds(asset, Date.now());
+  const { data } = useData();
+  const { book } = usePrices();
+  const mix = useMemo(() => portfolioMix(data, book), [data, book]);
+  const day = useMemo(() => portfolioDayChange(data, book), [data, book]);
+  const hide = data.settings.hideTotals;
+  const total = states.reduce((s, x) => s + x.currentValue, 0);
+  const gain = combineReturns(states.map(returnSummary));
+  const canSell = states.some((s) => s.asset && s.asset.positions.length > 0);
+  const mixTotal = mix.reduce((s, x) => s + x.value, 0);
+  const pctText = (v: number) => {
+    const p = mixTotal > 0 ? (v / mixTotal) * 100 : 0;
+    return p > 0 && p < 1 ? '<1' : String(Math.round(p));
+  };
   const M = (v: number, sign = false) => (hide ? hiddenMoney() : formatMoney(v, { sign }));
-  const { quotes } = usePrices();
-  const hasStock = asset.positions.some((p) => isStockUnit(p.unit) && !isFundUnit(p.unit));
-  const hasFund = asset.positions.some((p) => isFundUnit(p.unit));
-  const hasUs = asset.positions.some((p) => isStockUnit(p.unit) && p.unit.startsWith('US:'));
-  const srcText = (p: AssetPosition) => (p.priceSource === 'estimate' ? t('asset.src.estimate') : p.priceSource === 'manual' ? t('asset.src.manual') : p.priceSource === 'last-tx' ? t('asset.src.lastTx') : '');
-  // En eski güncel fiyat zamanı: "Fiyatlar: 5 dk önce"
-  const liveAts = asset.positions.map((p) => p.priceAt).filter((x): x is number => typeof x === 'number');
-  const oldest = liveAts.length ? Math.min(...liveAts) : null;
-  if (asset.positions.length === 0) return <p className="note-line">{t('asset.noHoldingsYet')}</p>;
+  const tone = (v: number) => (v > 0 ? 'tone-pos' : v < 0 ? 'tone-warn' : '');
   return (
-    <>
-      <ul className="asset-breakdown" aria-label={t('asset.breakdown')}>
-        {asset.positions.map((p) => {
-          const src = p.priceSource !== 'live' ? srcText(p) : '';
-          return (
-            <li key={p.unit}>
-              <button className="asset-breakdown__row asset-breakdown__row--btn" onClick={() => openSheet({ kind: 'position', accountId, unit: p.unit })} aria-label={t('pos.open', { name: unitName(t, p.unit) })}>
-              <span className="asset-breakdown__name">
-                {unitName(t, p.unit)}
-                <small>
-                  {p.price !== null ? t('asset.ev.qty', { qty: hide ? '•••' : formatQty(t, p.qty, p.unit), unit: unitShort(t, p.unit), price: formatUnitPrice(p.price, p.unit) }) : `${hide ? '•••' : formatQty(t, p.qty, p.unit)} · ${t('asset.noPriceShort')}`}
-                  {src && <> · {src}</>}
-                  {isStockUnit(p.unit) && quotes[p.unit] && p.priceSource !== 'last-tx' && (
-                    <>{quotes[p.unit]!.ccy === 'USD' && ` · ${formatQuote(quotes[p.unit]!.price, 'USD')}`}{quotes[p.unit]!.source !== 'manual' && ` · ${quoteSourceText(t, quotes[p.unit]!.source)}`}</>
-                  )}
-                </small>
-                {(p.pnl !== null || p.dayChange !== null) && (
-                  <small className="asset-breakdown__pnl">
-                    {p.pnl !== null && <span className={p.pnl > 0 ? 'tone-pos' : p.pnl < 0 ? 'tone-warn' : ''}>{t('pos.costLine', { amount: M(p.cost) })} · {M(p.pnl, true)} ({pctSigned(p.pnlPct!)})</span>}
-                    {p.pnl !== null && p.dayChange !== null && ' · '}
-                    {p.dayChange !== null && <span>{t('pos.dayShort', { pct: pctSigned((p.dayChange / Math.max(1, p.value - p.dayChange)) * 100) })}</span>}
-                  </small>
-                )}
-              </span>
-              <span className="asset-breakdown__val">{hide ? hiddenMoney() : p.price !== null ? formatMoney(p.value) : '—'}<ChevronRight size={16} aria-hidden /></span>
-              </button>
-            </li>
-          );
-        })}
-        {asset.positions.length > 1 && (
-          <li className="asset-breakdown__row asset-breakdown__row--total">
-            <span className="asset-breakdown__name">{t('asset.total')}</span>
-            <span className="asset-breakdown__val">{hide ? hiddenMoney() : formatMoney(asset.value)}</span>
-          </li>
-        )}
-      </ul>
-      {asset.pnl !== null && asset.pricedCost > 0 && (
-        <p className="invest-hero__pnl">
-          <span className={asset.pnl > 0 ? 'tone-pos' : asset.pnl < 0 ? 'tone-warn' : ''}>{t('inv.pnlLine', { amount: M(asset.pnl, true), pct: pctSigned((asset.pnl / asset.pricedCost) * 100) })}</span>{' '}
-          <small className="muted">{t('inv.pnlHint')}</small>
-        </p>
+    <section className="card card--span pf-card inv-top" aria-labelledby="pf-h">
+      <h2 id="pf-h" className="label">{t('pf.title')} · {t('invx.total')}</h2>
+      <Amount value={total} size="xl" tone="invest" hide={hide} />
+      {(gain || day) && (
+        <div className="inv-top__stats">
+          {gain && (
+            <span className="inv-top__stat">
+              <small>{t('invx.gain')}</small>
+              <b className={tone(gain.gain)}>{M(gain.gain, true)}{gain.pct !== null && ` (${pctSigned(gain.pct)})`}</b>
+              {gain.partial && <small className="muted">{t('invx.gainPartial')}</small>}
+            </span>
+          )}
+          {day && (
+            <span className="inv-top__stat">
+              <small>{t('pos.dayChange')}</small>
+              <b className={tone(day.change)}>{M(day.change, true)} ({pctSigned(day.base > 0 ? (day.change / day.base) * 100 : 0)})</b>
+            </span>
+          )}
+        </div>
       )}
+      {mix.length >= 2 && (
+        <>
+          <div className="pf-bar" role="img" aria-label={`${t('pf.barLabel')}: ${mix.map((x) => `${t(MIX_LABEL[x.key])} ${getLangPct(pctText(x.value))}`).join(', ')}`}>
+            {mix.map((x) => (
+              <span key={x.key} className={`pf-bar__seg pf-c-${x.key}`} style={{ flexGrow: x.value }} title={`${t(MIX_LABEL[x.key])} · ${getLangPct(pctText(x.value))}`} />
+            ))}
+          </div>
+          <ul className="pf-legend">
+            {mix.map((x) => (
+              <li key={x.key}>
+                <i className={`pf-sw pf-c-${x.key}`} aria-hidden />
+                <span className="pf-legend__name">{t(MIX_LABEL[x.key])}</span>
+                <span className="pf-legend__pct">{getLangPct(pctText(x.value))}</span>
+                <span className="pf-legend__val">{hide ? hiddenMoney() : formatMoney(x.value)}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {hasAsset && (
+        <div className="trade-cta">
+          <button className="btn btn--primary trade-cta__buy" onClick={() => openSheet({ kind: 'trade', side: 'buy' })} data-testid="inv-buy"><ArrowDownLeft size={20} /> {t('trade.buy')}</button>
+          <button className="btn btn--secondary trade-cta__sell" disabled={!canSell} onClick={() => openSheet({ kind: 'trade', side: 'sell' })} data-testid="inv-sell"><ArrowUpRight size={20} /> {t('trade.sell')}</button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/**
+ * "Varlıkların": tüm hesaplardaki türler tek listede (dokun → ayrıntı, oradan al/sat), ardından TL hesaplar
+ * (dokun → hesap ayrıntısı). Altta fiyatların yaşı, yenile ve fon hatırlatmaları.
+ */
+function HoldingsCard({ states, onTlAccount }: { states: InvState[]; onTlAccount: (id: ID) => void }) {
+  const t = useT();
+  const { data, today } = useData();
+  const { quotes, loading, failed } = usePrices();
+  const hide = data.settings.hideTotals;
+  const assetStates = states.filter((s) => s.asset);
+  const tlStates = states.filter((s) => !s.asset);
+  const rows = assetStates.flatMap((s) => s.asset!.positions.map((p) => ({ account: s.account, p })));
+  const multi = assetStates.length > 1;
+  const now = Date.now();
+  const stale = assetStates.flatMap((s) => staleFunds(s.asset!, now).map((x) => ({ ...x, account: s.account })));
+  const liveAts = rows.map((r) => r.p.priceAt).filter((x): x is number => typeof x === 'number');
+  const oldest = liveAts.length ? Math.min(...liveAts) : null;
+  const units = rows.map((r) => r.p.unit);
+  const hasStock = units.some((u) => isStockUnit(u) && !isFundUnit(u));
+  const hasFund = units.some((u) => isFundUnit(u));
+  const hasUs = units.some((u) => isStockUnit(u) && u.startsWith('US:'));
+  return (
+    <section className="card card--span" aria-labelledby="hold-h">
+      <SectionHead id="hold-h" title={t('invx.holdings')} />
+      {rows.length === 0 && assetStates.length > 0 && <p className="muted">{t('invx.holdingsEmpty')}</p>}
+      <ul className="asset-breakdown" aria-label={t('asset.breakdown')}>
+        {rows.map(({ account, p }) => (
+          <li key={account.id + p.unit}>
+            <PositionRow account={account} p={p} hide={hide} quote={isStockUnit(p.unit) ? quotes[p.unit] : undefined} multi={multi} />
+          </li>
+        ))}
+        {tlStates.map((s) => (
+          <li key={s.account.id}>
+            <button className="asset-breakdown__row asset-breakdown__row--btn" onClick={() => onTlAccount(s.account.id)}>
+              <span className="asset-breakdown__name">
+                <span className="inv-tl-name"><Wallet size={15} aria-hidden /> {s.account.name}</span>
+                <small>{t('invx.tlAcc', { date: shortDate(s.lastValuation.date, today) })}</small>
+              </span>
+              <span className="asset-breakdown__val">{hide ? hiddenMoney() : formatMoney(s.currentValue)}<ChevronRight size={16} aria-hidden /></span>
+            </button>
+          </li>
+        ))}
+      </ul>
       {stale.map((x) => (
-        <p key={x.unit} className="callout callout--quiet stale-fund" role="status">
+        <p key={x.account.id + x.unit} className="callout callout--quiet stale-fund" role="status">
           <span>{t('fund.stale', { sym: unitShort(t, x.unit), n: x.ageDays })}</span>
-          <button className="btn btn--secondary btn--small" onClick={() => openSheet({ kind: 'valuation', accountId, unit: x.unit })}>{t('fund.update')}</button>
+          <button className="btn btn--secondary btn--small" onClick={() => openSheet({ kind: 'valuation', accountId: x.account.id, unit: x.unit })}>{t('fund.update')}</button>
         </p>
       ))}
-      <p className="invest-hero__date">
-        {oldest !== null && <>{t('asset.pricesAgo', { ago: agoText(t, oldest) })} </>}
-        <button className="link link--small" disabled={loading} onClick={() => void refreshPrices({ force: true })}>{loading ? t('asset.refreshing') : t('asset.refresh')}</button>
-      </p>
-      {failed && <p className="note-line">{t('asset.fetchFailed')}</p>}
-      <p className="note-line">{t('asset.valueNote')}{hasStock && <> {t('stock.delayNote')}</>}{hasUs && <> {t('stock.valueNote')}</>}{hasFund && <> {t('stock.fundNote')}</>}</p>
-    </>
+      {rows.length > 0 && (
+        <>
+          <p className="invest-hero__date">
+            {oldest !== null && <>{t('asset.pricesAgo', { ago: agoText(t, oldest) })} </>}
+            <button className="link link--small" disabled={loading} onClick={() => void refreshPrices({ force: true })}>{loading ? t('asset.refreshing') : t('asset.refresh')}</button>
+          </p>
+          {failed && <p className="note-line">{t('asset.fetchFailed')}</p>}
+          <p className="note-line">{t('asset.valueNote')}{hasStock && <> {t('stock.delayNote')}</>}{hasUs && <> {t('stock.valueNote')}</>}{hasFund && <> {t('stock.fundNote')}</>}</p>
+        </>
+      )}
+    </section>
+  );
+}
+
+function PositionRow({ account, p, hide, quote, multi }: { account: Account; p: AssetPosition; hide: boolean; quote?: StockQuote; multi: boolean }) {
+  const t = useT();
+  const M = (v: number, sign = false) => (hide ? hiddenMoney() : formatMoney(v, { sign }));
+  const src = p.priceSource === 'estimate' ? t('asset.src.estimate') : p.priceSource === 'manual' ? t('asset.src.manual') : p.priceSource === 'last-tx' ? t('asset.src.lastTx') : '';
+  return (
+    <button className="asset-breakdown__row asset-breakdown__row--btn" onClick={() => openSheet({ kind: 'position', accountId: account.id, unit: p.unit })} aria-label={t('pos.open', { name: unitName(t, p.unit) })}>
+      <span className="asset-breakdown__name">
+        {unitName(t, p.unit)}
+        <small>
+          {p.price !== null ? t('asset.ev.qty', { qty: hide ? '•••' : formatQty(t, p.qty, p.unit), unit: unitShort(t, p.unit), price: formatUnitPrice(p.price, p.unit) }) : `${hide ? '•••' : formatQty(t, p.qty, p.unit)} · ${t('asset.noPriceShort')}`}
+          {src && <> · {src}</>}
+          {quote && p.priceSource !== 'last-tx' && (
+            <>{quote.ccy === 'USD' && ` · ${formatQuote(quote.price, 'USD')}`}{quote.source !== 'manual' && ` · ${quoteSourceText(t, quote.source)}`}</>
+          )}
+          {multi && <> · {account.name}</>}
+        </small>
+        {(p.pnl !== null || p.dayChange !== null) && (
+          <small className="asset-breakdown__pnl">
+            {p.pnl !== null && <span className={p.pnl > 0 ? 'tone-pos' : p.pnl < 0 ? 'tone-warn' : ''}>{M(p.pnl, true)} ({pctSigned(p.pnlPct!)})</span>}
+            {p.pnl !== null && p.dayChange !== null && ' · '}
+            {p.dayChange !== null && <span>{t('pos.dayShort', { pct: pctSigned((p.dayChange / Math.max(1, p.value - p.dayChange)) * 100) })}</span>}
+          </small>
+        )}
+      </span>
+      <span className="asset-breakdown__val">{hide ? hiddenMoney() : p.price !== null ? formatMoney(p.value) : '—'}<ChevronRight size={16} aria-hidden /></span>
+    </button>
   );
 }
 
@@ -357,62 +469,6 @@ function ValueChart({ history }: { history: { date: string; value: number }[] })
 }
 
 const MIX_LABEL: Record<MixKey, Key> = { tl: 'pf.mix.tl', gold: 'pf.mix.gold', fx: 'pf.mix.fx', crypto: 'pf.mix.crypto', BIST: 'pf.mix.BIST', US: 'pf.mix.US', FON: 'pf.mix.FON' };
-
-/**
- * Tüm (arşivlenmemiş) yatırım hesaplarının dağılımı: ince segmentli çubuk + her türün adı, payı ve tutarı,
- * ve önceki kapanışa göre günlük değişim. Tek bir tür varsa ve günlük değişim yoksa gösterilmez.
- * Renkler sabit sırayla türe bağlıdır (ör. altın hep 2. renk), sıralamaya göre değişmez.
- */
-function PortfolioCard() {
-  const t = useT();
-  const { data } = useData();
-  const { book } = usePrices();
-  const mix = useMemo(() => portfolioMix(data, book), [data, book]);
-  const day = useMemo(() => portfolioDayChange(data, book), [data, book]);
-  const hide = data.settings.hideTotals;
-  const total = mix.reduce((s, x) => s + x.value, 0);
-  if (total <= 0 || (mix.length < 2 && !day)) return null;
-  const pct = (v: number) => (v / total) * 100;
-  const pctText = (v: number) => {
-    const p = pct(v);
-    return p > 0 && p < 1 ? '<1' : String(Math.round(p));
-  };
-  return (
-    <section className="card card--span pf-card" aria-labelledby="pf-h">
-      <div className="pf-card__head">
-        <h2 id="pf-h" className="label">{t('pf.title')}</h2>
-        <Amount value={total} size="md" tone="invest" hide={hide} />
-      </div>
-      {day && (
-        <p className="pf-card__day">
-          <span className={day.change > 0 ? 'tone-pos' : day.change < 0 ? 'tone-warn' : ''}>
-            {t('pf.day', { amount: hide ? hiddenMoney() : formatMoney(day.change, { sign: true }), pct: pctSigned(day.base > 0 ? (day.change / day.base) * 100 : 0) })}
-          </span>{' '}
-          <small className="muted">{t('pf.dayHint')}</small>
-        </p>
-      )}
-      {mix.length >= 2 && (
-        <>
-          <div className="pf-bar" role="img" aria-label={`${t('pf.barLabel')}: ${mix.map((x) => `${t(MIX_LABEL[x.key])} ${getLangPct(pctText(x.value))}`).join(', ')}`}>
-            {mix.map((x) => (
-              <span key={x.key} className={`pf-bar__seg pf-c-${x.key}`} style={{ flexGrow: x.value }} title={`${t(MIX_LABEL[x.key])} · ${getLangPct(pctText(x.value))}`} />
-            ))}
-          </div>
-          <ul className="pf-legend">
-            {mix.map((x) => (
-              <li key={x.key}>
-                <i className={`pf-sw pf-c-${x.key}`} aria-hidden />
-                <span className="pf-legend__name">{t(MIX_LABEL[x.key])}</span>
-                <span className="pf-legend__pct">{getLangPct(pctText(x.value))}</span>
-                <span className="pf-legend__val">{hide ? hiddenMoney() : formatMoney(x.value)}</span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </section>
-  );
-}
 
 /** "%12" (tr) / "12%" (en). */
 const getLangPct = (n: string) => (getLang() === 'en' ? `${n}%` : `%${n}`);

@@ -75,8 +75,8 @@ Paranı 3 dokunuşta kaydet, ay sonuna kadar ne kadar harcayabileceğini bil.
 ```
 Cep Defteri, üniversite hayatı için yapılmış sade ve hızlı bir bütçe defteri. Hesap açmana gerek yok, reklam yok, kayıtların telefonundan hiç çıkmaz.
 
-🐾 Bir yol arkadaşı seç
-Fıstık (kedi), Bilge (baykuş), Ceviz (sincap), Diken (kirpi), Karamel (köpek) ya da Pamuk (tavşan). Maskotun kayıtlarına göre hisseder ve her düşüncesinin bir nedeni vardır: "Neden böyle?" dediğinde kuralı açıkça söyler. Asla seni suçlamaz.
+🐾 10 maskot, 10 tema
+Fıstık (kedi), Bilge (baykuş), Ceviz (sincap), Diken (kirpi), Karamel (köpek), Pamuk (tavşan) ve yeni gelenler Kartopu (penguen), Bambu (panda), Tarçın (tilki), Tospik (kaplumbağa). Her birinin kendi teması, huyu ve replikleri var. Maskotun kayıtlarına göre hisseder ve her düşüncesinin bir nedeni vardır: "Neden böyle?" dediğinde kuralı açıkça söyler. Asla seni suçlamaz.
 
 ⚡ 3 dokunuşta kayıt
 Tutar → kategori → kaydet. Sık girdiğin kayıtlar ve tutarlar tek dokunuşla gelir. Kategori yoksa listede "+ Yeni kategori" ile hemen eklersin.
@@ -90,8 +90,11 @@ Kullanılabilir para; kira, abonelik gibi yaklaşan ödemeleri ve birikim payın
 🗓 Planlar ve borçlar
 Her ay tekrarlanan ödemeler, taksitler, beklenen gelirler, arkadaşlarla hesap bölüşme ve borç/alacak takibi.
 
-🪙 Altın ve döviz birikimi
-Yatırım hesabını gram, çeyrek, yarım, tam, Cumhuriyet altını, dolar, euro, sterlin ya da Borsa İstanbul ve ABD hisseleri (ETF'ler dahil) olarak tutabilirsin; değeri güncel fiyatla hesaplanır.
+📊 Paran nereye gidiyor?
+Kategori pastası, haftalık grafik ve renkli ay karnesi: gelir, harcama, bütçe ve en çok harcadığın kategoriler tek bakışta.
+
+🪙 Altın, döviz ve kripto
+Yatırım hesabını gram, çeyrek, yarım, tam, Cumhuriyet altını, dolar, euro, sterlin, Bitcoin, Ethereum gibi kripto paralar ya da Borsa İstanbul ve ABD hisseleri (ETF'ler dahil) olarak tutabilirsin. Alış fiyatını girersen maliyetini, güncel değerini ve kârını/zararını görürsün.
 
 📱 Widget ve hızlı kayıt
 Maskotunun sahnesiyle ana ekran aracı: kullanılabilir paranı gösterir, Gider/Gelir düğmeleri ve uygulamayı açmadan tek dokunuşla sık kayıt. Bildirim panelinde "+ Kayıt" kutucuğu da var.
@@ -99,8 +102,8 @@ Maskotunun sahnesiyle ana ekran aracı: kullanılabilir paranı gösterir, Gider
 🔒 Gizlilik
 • Hesap yok, reklam yok, izleme yok.
 • Kayıtların yalnızca telefonunda; otomatik günlük yedek Belgeler klasörüne yazılır.
-• PIN ve parmak izi ile uygulama kilidi, bakiyeleri tek dokunuşla gizleme.
-• İnternet yalnızca altın, döviz ve hisse fiyatı için kullanılır ve kapatılabilir.
+• PIN ve parmak izi ile uygulama kilidi; tek dokunuşla tüm tutarları gizleme.
+• İnternet yalnızca altın, döviz, kripto ve hisse fiyatı için kullanılır ve kapatılabilir.
 
 Ayrıca: aylık bütçe ve kategori limitleri, ay karnesi, raporlar, etiketler, sınav haftası modu, karanlık tema, Türkçe ve İngilizce.
 ```
@@ -121,8 +124,8 @@ Log money in 3 taps and know how much you can spend until month end.
 ```
 Cep Defteri is a simple, fast budget notebook made for student life. No account, no ads, and your records never leave your phone.
 
-🐾 Pick a pixel buddy
-Peanut (cat), Sage (owl), Walnut (squirrel), Spike (hedgehog), Caramel (dog) or Cotton (bunny). Your buddy's mood comes from your records, and it always tells you why — tap "Why?" to see the rule. It never shames you.
+🐾 10 mascots, 10 themes
+Peanut (cat), Sage (owl), Walnut (squirrel), Spike (hedgehog), Caramel (dog), Cotton (bunny) and the newcomers Snowball (penguin), Bamboo (panda), Cinnamon (fox) and Shelly (turtle). Each has its own theme, personality and lines. Your buddy's mood comes from your records, and it always tells you why — tap "Why?" to see the rule. It never shames you.
 
 ⚡ Log in 3 taps
 Amount → category → save. Frequent entries and amounts are one tap away. Missing a category? Add it right in the list with "+ New category".
@@ -136,8 +139,11 @@ Set "keep at least this much at month end" and the balance chart draws a plan li
 🗓 Plans and IOUs
 Recurring payments, installments, expected income, splitting bills with friends and tracking who owes whom.
 
-🪙 Gold and currency savings
-Keep an investment account in gold (gram, quarter, half, full, Republic coins), USD/EUR/GBP, or Borsa Istanbul and US stocks (ETFs too); its value updates with current prices.
+📊 Where does your money go?
+A category pie chart, a weekly chart and a colorful monthly report card: income, spending, budget and your top categories at a glance.
+
+🪙 Gold, currency and crypto
+Keep an investment account in gold (gram, quarter, half, full, Republic coins), USD/EUR/GBP, crypto like Bitcoin and Ethereum, or Borsa Istanbul and US stocks (ETFs too). Enter your buy price to see your cost, current value and gain or loss.
 
 📱 Widget and quick entry
 A home-screen widget with your buddy's scene: available money, Expense/Income buttons and one-tap frequent entries without opening the app. There's also a "+ Entry" Quick Settings tile.
@@ -145,8 +151,8 @@ A home-screen widget with your buddy's scene: available money, Expense/Income bu
 🔒 Privacy
 • No account, no ads, no tracking.
 • Records stay on your phone; a daily automatic backup goes to your Documents folder.
-• App lock with PIN or fingerprint, hide balances with one tap.
-• Internet is used only for gold, currency and stock prices, and can be turned off.
+• App lock with PIN or fingerprint; hide every amount with one tap.
+• Internet is used only for gold, currency, crypto and stock prices, and can be turned off.
 
 Also: monthly budget and category limits, monthly report card, reports, tags, exam-week mode, dark theme, Turkish and English.
 ```
@@ -157,7 +163,11 @@ Also: monthly budget and category limits, monthly report card, reports, tags, ex
 |---|---|---|
 | Uygulama simgesi | `graphics/icon-512.png` | 512×512 |
 | Öne çıkan grafik | `graphics/feature-tr.png` (EN girişine `feature-en.png`) | 1024×500 |
-| Telefon ekran görüntüleri (2–8) | `graphics/tr/*.png` (EN girişine `graphics/en/*.png`) | 1080×1920 |
+| Telefon ekran görüntüleri (8) | `graphics/tr/01–08.png` (EN girişine `graphics/en/01–08.png`), bu sırayla yükle: ilk üçü aramada görünür | 1080×1920 |
+
+**Görselleri yeniden üretmek** (yeni maskot/özellik gelince): `npm run build`, ayrı bir terminalde `npx vite preview --port 4173`, sonra
+`node docs/play-store/tools/cap.cjs tr && node docs/play-store/tools/cap.cjs en` (uygulamadan 3x ekran görüntüsü) ve
+`node docs/play-store/tools/compose.cjs tr && node docs/play-store/tools/compose.cjs en` (slaytlar + tanıtım görseli). Metinler ve sıralama `compose.cjs` içinde.
 
 **Kategori:** Finans · **Etiketler:** Bütçe, Kişisel finans · **E-posta:** cep.defteri2026@gmail.com
 

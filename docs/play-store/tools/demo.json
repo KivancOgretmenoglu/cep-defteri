@@ -1,0 +1,1731 @@
+{
+  "app": "cep-defteri",
+  "version": 1,
+  "exportedAt": "2026-12-10T22:26:33.580Z",
+  "data": {
+    "schema": 1,
+    "accounts": [
+      {
+        "id": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "name": "Banka",
+        "kind": "bank",
+        "openingBalance": 650000,
+        "openingDate": "2026-10-01",
+        "createdAt": 1700000001000
+      },
+      {
+        "id": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "name": "Nakit",
+        "kind": "cash",
+        "openingBalance": 40000,
+        "openingDate": "2026-10-01",
+        "createdAt": 1700000002000
+      },
+      {
+        "id": "1ee40161-8a4f-4193-9d7b-8f14e6c29c10",
+        "name": "Yatırım fonu",
+        "kind": "investment",
+        "openingBalance": 400000,
+        "openingDate": "2026-10-01",
+        "createdAt": 1700000003000,
+        "priorContribution": 380000
+      },
+      {
+        "id": "175923cf-67ae-4af2-8eb5-357861fc2048",
+        "name": "Ali",
+        "kind": "person",
+        "openingBalance": 0,
+        "openingDate": "2026-10-01",
+        "createdAt": 1700000127000
+      },
+      {
+        "id": "ccd16671-c7d3-4d72-a9ab-331ad646869c",
+        "name": "Zeynep",
+        "kind": "person",
+        "openingBalance": 0,
+        "openingDate": "2026-10-01",
+        "createdAt": 1700000128000
+      }
+    ],
+    "categories": [
+      {
+        "id": "e-food",
+        "kind": "expense",
+        "name": "Yemek & kafe",
+        "icon": "utensils",
+        "color": "#E0784F",
+        "limit": 250000
+      },
+      {
+        "id": "e-market",
+        "kind": "expense",
+        "name": "Market",
+        "icon": "basket",
+        "color": "#6E9E5B"
+      },
+      {
+        "id": "e-transport",
+        "kind": "expense",
+        "name": "Ulaşım",
+        "icon": "bus",
+        "color": "#4F86C6"
+      },
+      {
+        "id": "e-housing",
+        "kind": "expense",
+        "name": "Yurt & kira",
+        "icon": "home",
+        "color": "#8C6BB1"
+      },
+      {
+        "id": "e-bills",
+        "kind": "expense",
+        "name": "Faturalar",
+        "icon": "bolt",
+        "color": "#D9A33B"
+      },
+      {
+        "id": "e-subs",
+        "kind": "expense",
+        "name": "Abonelikler",
+        "icon": "repeat",
+        "color": "#C2577A"
+      },
+      {
+        "id": "e-phone",
+        "kind": "expense",
+        "name": "Telefon & internet",
+        "icon": "phone",
+        "color": "#3C9C9A"
+      },
+      {
+        "id": "e-school",
+        "kind": "expense",
+        "name": "Okul & kitap",
+        "icon": "book",
+        "color": "#5B6BBF"
+      },
+      {
+        "id": "e-fun",
+        "kind": "expense",
+        "name": "Eğlence",
+        "icon": "ticket",
+        "color": "#E2594B",
+        "limit": 80000
+      },
+      {
+        "id": "e-clothes",
+        "kind": "expense",
+        "name": "Giyim",
+        "icon": "shirt",
+        "color": "#A0785A"
+      },
+      {
+        "id": "e-health",
+        "kind": "expense",
+        "name": "Sağlık & bakım",
+        "icon": "heart",
+        "color": "#D2667A"
+      },
+      {
+        "id": "e-gift",
+        "kind": "expense",
+        "name": "Hediye",
+        "icon": "gift",
+        "color": "#B5884A"
+      },
+      {
+        "id": "e-other",
+        "kind": "expense",
+        "name": "Diğer",
+        "icon": "dots",
+        "color": "#8A857C"
+      },
+      {
+        "id": "i-scholarship",
+        "kind": "income",
+        "name": "Burs",
+        "icon": "grad",
+        "color": "#3F8F6B"
+      },
+      {
+        "id": "i-family",
+        "kind": "income",
+        "name": "Aile desteği",
+        "icon": "hand",
+        "color": "#D07A52"
+      },
+      {
+        "id": "i-job",
+        "kind": "income",
+        "name": "İş geliri",
+        "icon": "briefcase",
+        "color": "#4F7FB8"
+      },
+      {
+        "id": "i-gift",
+        "kind": "income",
+        "name": "Hediye",
+        "icon": "gift",
+        "color": "#B5884A"
+      },
+      {
+        "id": "i-other",
+        "kind": "income",
+        "name": "Diğer gelir",
+        "icon": "dots",
+        "color": "#8A857C"
+      }
+    ],
+    "txs": [
+      {
+        "id": "87f28158-004b-4a42-ae11-2f8bb41491a3",
+        "seq": 1,
+        "createdAt": 1700000010000,
+        "type": "income",
+        "amount": 700000,
+        "date": "2026-10-01",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "i-family",
+        "note": "Aile desteği",
+        "planRef": {
+          "planId": "9dff95d9-fb88-4779-ae52-5b05f54b91ae",
+          "due": "2026-10-01"
+        }
+      },
+      {
+        "id": "75b69adc-daed-43ea-bce1-686ddf4b4d85",
+        "seq": 2,
+        "createdAt": 1700000011000,
+        "type": "expense",
+        "amount": 8500,
+        "date": "2026-10-01",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-food",
+        "note": "Kafeterya"
+      },
+      {
+        "id": "5f8bb279-c105-4619-b054-86ea789efa07",
+        "seq": 3,
+        "createdAt": 1700000012000,
+        "type": "expense",
+        "amount": 11000,
+        "date": "2026-10-02",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "c10012ba-887b-4387-91ad-f6d60ec74f62",
+        "seq": 4,
+        "createdAt": 1700000013000,
+        "type": "expense",
+        "amount": 3000,
+        "date": "2026-10-02",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "e5a1d49f-750c-4b1e-b7c8-a0bf0a80b666",
+        "seq": 5,
+        "createdAt": 1700000014000,
+        "type": "transfer",
+        "amount": 70000,
+        "date": "2026-10-02",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "toAccountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "note": "ATM"
+      },
+      {
+        "id": "d7c05c6d-f55a-467a-bcf0-0fda9e8ead4a",
+        "seq": 6,
+        "createdAt": 1700000015000,
+        "type": "expense",
+        "amount": 36500,
+        "date": "2026-10-03",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-market"
+      },
+      {
+        "id": "1b51936f-8741-4d09-9237-42fce34c892a",
+        "seq": 7,
+        "createdAt": 1700000016000,
+        "type": "expense",
+        "amount": 450000,
+        "date": "2026-10-05",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-housing",
+        "note": "Yurt ödemesi",
+        "planRef": {
+          "planId": "c9a532a6-0212-403c-a0d2-a0c464acbf93",
+          "due": "2026-10-05"
+        }
+      },
+      {
+        "id": "baf01f67-d4c9-4155-a727-5f9c71691c3d",
+        "seq": 8,
+        "createdAt": 1700000017000,
+        "type": "expense",
+        "amount": 3000,
+        "date": "2026-10-05",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "c77f94da-0dce-4d59-b4c9-b0bb2e1860d9",
+        "seq": 9,
+        "createdAt": 1700000018000,
+        "type": "expense",
+        "amount": 9500,
+        "date": "2026-10-06",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "526c2542-fee1-4413-b43a-970e1587a913",
+        "seq": 10,
+        "createdAt": 1700000019000,
+        "type": "expense",
+        "amount": 3000,
+        "date": "2026-10-06",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "fa251f56-fe36-447b-911e-5edca9ea11c6",
+        "seq": 11,
+        "createdAt": 1700000020000,
+        "type": "expense",
+        "amount": 36000,
+        "date": "2026-10-06",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-fun",
+        "note": "Sinema"
+      },
+      {
+        "id": "f386c9c3-223b-4d3a-9e87-fe6414f9158d",
+        "seq": 12,
+        "createdAt": 1700000021000,
+        "type": "income",
+        "amount": 300000,
+        "date": "2026-10-08",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "i-scholarship",
+        "note": "KYK bursu",
+        "planRef": {
+          "planId": "1cf130a8-2233-4a33-b438-976af2cc6835",
+          "due": "2026-10-08"
+        }
+      },
+      {
+        "id": "9e01aa59-83af-48ac-be9a-3c061299b3fa",
+        "seq": 13,
+        "createdAt": 1700000022000,
+        "type": "expense",
+        "amount": 4000,
+        "date": "2026-10-08",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "ebc578dd-e2d7-4db5-a05b-0402d1bdf330",
+        "seq": 14,
+        "createdAt": 1700000023000,
+        "type": "expense",
+        "amount": 2000,
+        "date": "2026-10-08",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "44629b45-d74b-4f38-8852-b10b270610af",
+        "seq": 15,
+        "createdAt": 1700000024000,
+        "type": "expense",
+        "amount": 35000,
+        "date": "2026-10-08",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-fun",
+        "note": "Sinema"
+      },
+      {
+        "id": "bd4de016-02fc-4ee9-840b-97f22f6b2e4f",
+        "seq": 16,
+        "createdAt": 1700000025000,
+        "type": "transfer",
+        "amount": 100000,
+        "date": "2026-10-10",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "toAccountId": "1ee40161-8a4f-4193-9d7b-8f14e6c29c10",
+        "note": "Aylık yatırım",
+        "planRef": {
+          "planId": "435855a4-2a3f-4a4f-ab07-3d081b967694",
+          "due": "2026-10-10"
+        }
+      },
+      {
+        "id": "784942da-0e7f-4462-8188-c160a3f0bf51",
+        "seq": 17,
+        "createdAt": 1700000026000,
+        "type": "expense",
+        "amount": 9000,
+        "date": "2026-10-10",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-food",
+        "note": "Kafeterya"
+      },
+      {
+        "id": "6624e24a-c469-45f8-a7ad-5e91ce26198a",
+        "seq": 18,
+        "createdAt": 1700000027000,
+        "type": "expense",
+        "amount": 49000,
+        "date": "2026-10-10",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-market"
+      },
+      {
+        "id": "72050242-d0a2-42ad-a0d2-aa53b1f6759d",
+        "seq": 19,
+        "createdAt": 1700000028000,
+        "type": "expense",
+        "amount": 40000,
+        "date": "2026-10-10",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-fun",
+        "note": "Konser"
+      },
+      {
+        "id": "2a9e60fc-c16b-40a9-86a3-db89369d19aa",
+        "seq": 20,
+        "createdAt": 1700000029000,
+        "type": "expense",
+        "amount": 13500,
+        "date": "2026-10-11",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food",
+        "note": "Kafeterya"
+      },
+      {
+        "id": "be21e197-8f97-409f-a218-3483c35a0675",
+        "seq": 21,
+        "createdAt": 1700000030000,
+        "type": "expense",
+        "amount": 6000,
+        "date": "2026-10-12",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-subs",
+        "note": "Müzik aboneliği",
+        "planRef": {
+          "planId": "6a275122-90f1-4d8b-9f09-b16b440dbed9",
+          "due": "2026-10-12"
+        }
+      },
+      {
+        "id": "d9a5b961-dcc7-4606-a5e6-25b72f05a8ee",
+        "seq": 22,
+        "createdAt": 1700000031000,
+        "type": "expense",
+        "amount": 3000,
+        "date": "2026-10-12",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "79cf1083-936b-4ac2-92e0-93eeefa4cb16",
+        "seq": 23,
+        "createdAt": 1700000032000,
+        "type": "expense",
+        "amount": 17500,
+        "date": "2026-10-12",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-fun",
+        "note": "Konser"
+      },
+      {
+        "id": "74e191a5-d445-4223-b6d8-e91a250a5835",
+        "seq": 24,
+        "createdAt": 1700000033000,
+        "type": "expense",
+        "amount": 12500,
+        "date": "2026-10-13",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "d9e6962f-5571-4b54-8321-d3f2357abf6e",
+        "seq": 25,
+        "createdAt": 1700000034000,
+        "type": "expense",
+        "amount": 2500,
+        "date": "2026-10-13",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "c31d8012-c74b-4d14-bd47-b865b782f539",
+        "seq": 26,
+        "createdAt": 1700000035000,
+        "type": "expense",
+        "amount": 10000,
+        "date": "2026-10-14",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-food",
+        "note": "Kafeterya"
+      },
+      {
+        "id": "c4568723-ec5b-42ef-81a4-d5c7e7aa3991",
+        "seq": 27,
+        "createdAt": 1700000036000,
+        "type": "expense",
+        "amount": 3500,
+        "date": "2026-10-14",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "a5fb19d5-59f3-4e28-b035-fd50566fa0f4",
+        "seq": 28,
+        "createdAt": 1700000037000,
+        "type": "expense",
+        "amount": 9000,
+        "date": "2026-10-15",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food",
+        "note": "Kafeterya"
+      },
+      {
+        "id": "41da4fbd-3cde-4290-8731-19280049e0cf",
+        "seq": 29,
+        "createdAt": 1700000038000,
+        "type": "expense",
+        "amount": 2500,
+        "date": "2026-10-15",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "162551f3-fbc9-4374-97c2-7ae197744d49",
+        "seq": 30,
+        "createdAt": 1700000039000,
+        "type": "income",
+        "amount": 156500,
+        "date": "2026-10-15",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "i-job",
+        "note": "Özel ders"
+      },
+      {
+        "id": "d1f8bdfb-a7b6-4f6d-85ec-a8e9843f1a0a",
+        "seq": 31,
+        "createdAt": 1700000040000,
+        "type": "expense",
+        "amount": 3500,
+        "date": "2026-10-16",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "7958c5ba-9aba-4bc2-a716-7b7fbb1ced8e",
+        "seq": 32,
+        "createdAt": 1700000041000,
+        "type": "transfer",
+        "amount": 70000,
+        "date": "2026-10-16",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "toAccountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "note": "ATM"
+      },
+      {
+        "id": "d8a2fc4c-23e5-441a-aaba-198c3e19907b",
+        "seq": 33,
+        "createdAt": 1700000042000,
+        "type": "expense",
+        "amount": 5000,
+        "date": "2026-10-17",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food",
+        "note": "Kafeterya"
+      },
+      {
+        "id": "9683c67d-fc6e-4b69-b8e7-113bd5a69bdf",
+        "seq": 34,
+        "createdAt": 1700000043000,
+        "type": "expense",
+        "amount": 27000,
+        "date": "2026-10-17",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-market"
+      },
+      {
+        "id": "0a023393-b8a9-4db6-be12-6ca5693d1275",
+        "seq": 35,
+        "createdAt": 1700000044000,
+        "type": "expense",
+        "amount": 11500,
+        "date": "2026-10-18",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "ea47d5eb-df0e-45ce-bc5a-666fce7002af",
+        "seq": 36,
+        "createdAt": 1700000045000,
+        "type": "expense",
+        "amount": 15500,
+        "date": "2026-10-19",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "9a225208-e8b3-4701-b799-50829c49c30f",
+        "seq": 37,
+        "createdAt": 1700000046000,
+        "type": "expense",
+        "amount": 2500,
+        "date": "2026-10-19",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "6a9639f1-4127-477f-ae5d-e427ca53028b",
+        "seq": 38,
+        "createdAt": 1700000047000,
+        "type": "expense",
+        "amount": 35000,
+        "date": "2026-10-20",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-phone",
+        "note": "Telefon faturası",
+        "planRef": {
+          "planId": "c93ef1fd-5e64-4270-a901-4b72fd8788ac",
+          "due": "2026-10-20"
+        }
+      },
+      {
+        "id": "c37501df-d97b-4e53-b812-1b58682d8f22",
+        "seq": 39,
+        "createdAt": 1700000048000,
+        "type": "expense",
+        "amount": 15000,
+        "date": "2026-10-20",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "ade9790c-a067-4265-9822-a010bc8d6dce",
+        "seq": 40,
+        "createdAt": 1700000049000,
+        "type": "expense",
+        "amount": 12000,
+        "date": "2026-10-21",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "7836e39f-28fe-48c2-a182-c4d7db48b11f",
+        "seq": 41,
+        "createdAt": 1700000050000,
+        "type": "expense",
+        "amount": 15000,
+        "date": "2026-10-22",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "e5fd2734-d2f6-431f-8571-57ef4d4e6645",
+        "seq": 42,
+        "createdAt": 1700000051000,
+        "type": "expense",
+        "amount": 2500,
+        "date": "2026-10-23",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "33a48d47-76ad-41bc-88c9-3c0cc1ea82a1",
+        "seq": 43,
+        "createdAt": 1700000052000,
+        "type": "expense",
+        "amount": 7500,
+        "date": "2026-10-24",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "40edefc2-e723-42e6-92d3-2e4bd01b70fc",
+        "seq": 44,
+        "createdAt": 1700000053000,
+        "type": "expense",
+        "amount": 34500,
+        "date": "2026-10-24",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-market"
+      },
+      {
+        "id": "7b0f46c9-49be-4c70-a0ab-07b3f9cac61e",
+        "seq": 45,
+        "createdAt": 1700000054000,
+        "type": "expense",
+        "amount": 14000,
+        "date": "2026-10-24",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-food",
+        "note": "Kahve",
+        "tags": [
+          "kampüs"
+        ]
+      },
+      {
+        "id": "3d3d9b0b-2dd0-4723-be60-9f474ee4a993",
+        "seq": 46,
+        "createdAt": 1700000055000,
+        "type": "expense",
+        "amount": 2500,
+        "date": "2026-10-26",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "862acde8-2bf6-45fb-a908-bb875cdab5f6",
+        "seq": 47,
+        "createdAt": 1700000056000,
+        "type": "expense",
+        "amount": 35500,
+        "date": "2026-10-26",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-school",
+        "note": "Kitap"
+      },
+      {
+        "id": "6c4695f3-1d01-4e33-abcf-3b8096e356f8",
+        "seq": 48,
+        "createdAt": 1700000057000,
+        "type": "expense",
+        "amount": 12000,
+        "date": "2026-10-27",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food",
+        "note": "Kafeterya"
+      },
+      {
+        "id": "6cd49ece-f298-438f-9da6-1e1775f304ac",
+        "seq": 49,
+        "createdAt": 1700000058000,
+        "type": "expense",
+        "amount": 8000,
+        "date": "2026-10-28",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-food",
+        "note": "Kafeterya"
+      },
+      {
+        "id": "5bd1e701-b1f2-4c17-a3d2-3096779ec0ff",
+        "seq": 50,
+        "createdAt": 1700000059000,
+        "type": "expense",
+        "amount": 8500,
+        "date": "2026-10-29",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food",
+        "note": "Kafeterya"
+      },
+      {
+        "id": "3c1b8e3f-dc07-4bb8-afba-1f1893e4351e",
+        "seq": 51,
+        "createdAt": 1700000060000,
+        "type": "expense",
+        "amount": 2500,
+        "date": "2026-10-29",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "730980c0-59c5-4bd0-8c64-c95aed48ba49",
+        "seq": 52,
+        "createdAt": 1700000061000,
+        "type": "expense",
+        "amount": 2500,
+        "date": "2026-10-30",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "03393438-1a77-4df0-af43-4a958526d77a",
+        "seq": 53,
+        "createdAt": 1700000062000,
+        "type": "expense",
+        "amount": 40000,
+        "date": "2026-10-31",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-market"
+      },
+      {
+        "id": "35563ed2-a571-45bf-b569-58cc9a051650",
+        "seq": 55,
+        "createdAt": 1700000064000,
+        "type": "income",
+        "amount": 700000,
+        "date": "2026-11-01",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "i-family",
+        "note": "Aile desteği",
+        "planRef": {
+          "planId": "9dff95d9-fb88-4779-ae52-5b05f54b91ae",
+          "due": "2026-11-01"
+        }
+      },
+      {
+        "id": "f4fa167d-33e3-4b3f-acc3-2d9f8bbde63e",
+        "seq": 56,
+        "createdAt": 1700000065000,
+        "type": "expense",
+        "amount": 7500,
+        "date": "2026-11-01",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food",
+        "note": "Kafeterya"
+      },
+      {
+        "id": "fdd3401a-f800-4c71-83fc-c02dcb6a5de0",
+        "seq": 57,
+        "createdAt": 1700000066000,
+        "type": "expense",
+        "amount": 17500,
+        "date": "2026-11-02",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-fun",
+        "note": "Konser"
+      },
+      {
+        "id": "02f60eb1-aea2-49cb-83e9-d9b786322b05",
+        "seq": 58,
+        "createdAt": 1700000067000,
+        "type": "transfer",
+        "amount": 70000,
+        "date": "2026-11-02",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "toAccountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "note": "ATM"
+      },
+      {
+        "id": "68dd5c7f-c0a9-4f37-9dee-443d96d6f982",
+        "seq": 59,
+        "createdAt": 1700000068000,
+        "type": "expense",
+        "amount": 3500,
+        "date": "2026-11-04",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "0f56ec39-966c-47c3-80d5-e7ae72e2744d",
+        "seq": 60,
+        "createdAt": 1700000069000,
+        "type": "expense",
+        "amount": 450000,
+        "date": "2026-11-05",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-housing",
+        "note": "Yurt ödemesi",
+        "planRef": {
+          "planId": "c9a532a6-0212-403c-a0d2-a0c464acbf93",
+          "due": "2026-11-05"
+        }
+      },
+      {
+        "id": "c2bef10d-660a-402b-be28-dc58819b5dfa",
+        "seq": 61,
+        "createdAt": 1700000070000,
+        "type": "expense",
+        "amount": 3500,
+        "date": "2026-11-05",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "811b4673-e229-4913-99db-14b3bf70c3f0",
+        "seq": 62,
+        "createdAt": 1700000071000,
+        "type": "expense",
+        "amount": 44000,
+        "date": "2026-11-07",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-market"
+      },
+      {
+        "id": "a29d4c32-b5e2-4b16-9c5f-448ec07fa798",
+        "seq": 63,
+        "createdAt": 1700000072000,
+        "type": "income",
+        "amount": 300000,
+        "date": "2026-11-08",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "i-scholarship",
+        "note": "KYK bursu",
+        "planRef": {
+          "planId": "1cf130a8-2233-4a33-b438-976af2cc6835",
+          "due": "2026-11-08"
+        }
+      },
+      {
+        "id": "357700c0-c5f2-4110-9a88-5842f3f38322",
+        "seq": 64,
+        "createdAt": 1700000073000,
+        "type": "expense",
+        "amount": 5500,
+        "date": "2026-11-08",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "eaa2ea1c-fe87-4304-a618-cd40c45b7bce",
+        "seq": 65,
+        "createdAt": 1700000074000,
+        "type": "expense",
+        "amount": 9000,
+        "date": "2026-11-09",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "2ac27b79-431e-4842-892a-3a74de07d124",
+        "seq": 66,
+        "createdAt": 1700000075000,
+        "type": "expense",
+        "amount": 3000,
+        "date": "2026-11-09",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "dd723ef5-bf20-4d12-8e48-e0f1af9cf525",
+        "seq": 67,
+        "createdAt": 1700000076000,
+        "type": "transfer",
+        "amount": 100000,
+        "date": "2026-11-10",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "toAccountId": "1ee40161-8a4f-4193-9d7b-8f14e6c29c10",
+        "note": "Aylık yatırım",
+        "planRef": {
+          "planId": "435855a4-2a3f-4a4f-ab07-3d081b967694",
+          "due": "2026-11-10"
+        }
+      },
+      {
+        "id": "864d676f-5410-4827-ac61-357f65b46369",
+        "seq": 68,
+        "createdAt": 1700000077000,
+        "type": "expense",
+        "amount": 7500,
+        "date": "2026-11-10",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "ae08f680-2b1e-4b33-9e3b-64e7729f7e9a",
+        "seq": 69,
+        "createdAt": 1700000078000,
+        "type": "expense",
+        "amount": 2000,
+        "date": "2026-11-10",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "1f11ee3a-1d7c-4a0b-9cfb-c98246af736f",
+        "seq": 70,
+        "createdAt": 1700000079000,
+        "type": "expense",
+        "amount": 6000,
+        "date": "2026-11-12",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-subs",
+        "note": "Müzik aboneliği",
+        "planRef": {
+          "planId": "6a275122-90f1-4d8b-9f09-b16b440dbed9",
+          "due": "2026-11-12"
+        }
+      },
+      {
+        "id": "44e0b765-1537-4b86-949a-c7f281ceb1c5",
+        "seq": 71,
+        "createdAt": 1700000080000,
+        "type": "expense",
+        "amount": 14500,
+        "date": "2026-11-12",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food",
+        "note": "Kafeterya"
+      },
+      {
+        "id": "11c7b0a2-e2be-4d92-93cf-8653dfd030f9",
+        "seq": 72,
+        "createdAt": 1700000081000,
+        "type": "expense",
+        "amount": 3500,
+        "date": "2026-11-12",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "8d25b78c-8159-441e-a9c3-0205d1da4175",
+        "seq": 73,
+        "createdAt": 1700000082000,
+        "type": "expense",
+        "amount": 13500,
+        "date": "2026-11-13",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food",
+        "note": "Kafeterya"
+      },
+      {
+        "id": "ae7811a4-fa7b-44a7-8943-993283a6a2e6",
+        "seq": 74,
+        "createdAt": 1700000083000,
+        "type": "expense",
+        "amount": 2000,
+        "date": "2026-11-13",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "31e4a7b6-7af6-44c2-8dda-188fc81b9138",
+        "seq": 75,
+        "createdAt": 1700000084000,
+        "type": "expense",
+        "amount": 43000,
+        "date": "2026-11-14",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-market"
+      },
+      {
+        "id": "c9e83fb2-7ac0-4638-a07d-598663998732",
+        "seq": 76,
+        "createdAt": 1700000085000,
+        "type": "income",
+        "amount": 132500,
+        "date": "2026-11-15",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "i-job",
+        "note": "Özel ders"
+      },
+      {
+        "id": "d8a0fbea-9167-4e8b-b084-81cd29ea1b43",
+        "seq": 77,
+        "createdAt": 1700000086000,
+        "type": "expense",
+        "amount": 14000,
+        "date": "2026-11-16",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "2bc6f9ae-8215-41ae-9f9e-475c3e5e800c",
+        "seq": 78,
+        "createdAt": 1700000087000,
+        "type": "expense",
+        "amount": 2000,
+        "date": "2026-11-16",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "af446b94-4b61-4211-9ccf-688e042b67d5",
+        "seq": 79,
+        "createdAt": 1700000088000,
+        "type": "transfer",
+        "amount": 70000,
+        "date": "2026-11-16",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "toAccountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "note": "ATM"
+      },
+      {
+        "id": "12b7423f-5d25-4200-aa97-9f0927d2feb4",
+        "seq": 80,
+        "createdAt": 1700000089000,
+        "type": "expense",
+        "amount": 6500,
+        "date": "2026-11-17",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "b305b875-8465-4a01-b634-ebc9c9647cbf",
+        "seq": 81,
+        "createdAt": 1700000090000,
+        "type": "expense",
+        "amount": 14000,
+        "date": "2026-11-18",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "f5682a69-1a5d-49e6-9aca-56d0a595b49a",
+        "seq": 82,
+        "createdAt": 1700000091000,
+        "type": "expense",
+        "amount": 7500,
+        "date": "2026-11-19",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "a8b1edae-dbbc-4d7d-893d-cb1e31502f3e",
+        "seq": 83,
+        "createdAt": 1700000092000,
+        "type": "expense",
+        "amount": 3000,
+        "date": "2026-11-19",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "6b9844c5-28e0-4749-9b24-6c37ff632a2e",
+        "seq": 84,
+        "createdAt": 1700000093000,
+        "type": "expense",
+        "amount": 36000,
+        "date": "2026-11-20",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-phone",
+        "note": "Telefon faturası",
+        "planRef": {
+          "planId": "c93ef1fd-5e64-4270-a901-4b72fd8788ac",
+          "due": "2026-11-20"
+        }
+      },
+      {
+        "id": "9b2ce5fc-c01a-43fb-8def-069b4970a35e",
+        "seq": 85,
+        "createdAt": 1700000094000,
+        "type": "expense",
+        "amount": 41500,
+        "date": "2026-11-21",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-market"
+      },
+      {
+        "id": "97bce95f-5250-4ad3-8c41-dade506db159",
+        "seq": 86,
+        "createdAt": 1700000095000,
+        "type": "expense",
+        "amount": 10500,
+        "date": "2026-11-23",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food",
+        "note": "Kafeterya"
+      },
+      {
+        "id": "bcb6cd36-23c2-49b8-a403-295771d8fcdb",
+        "seq": 87,
+        "createdAt": 1700000096000,
+        "type": "expense",
+        "amount": 13500,
+        "date": "2026-11-25",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "13529d29-7dec-4acb-94ba-69911958a3ff",
+        "seq": 88,
+        "createdAt": 1700000097000,
+        "type": "expense",
+        "amount": 2500,
+        "date": "2026-11-25",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "908d7e34-a605-41db-8242-5a9758cd168b",
+        "seq": 89,
+        "createdAt": 1700000098000,
+        "type": "expense",
+        "amount": 8000,
+        "date": "2026-11-26",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food",
+        "note": "Kafeterya"
+      },
+      {
+        "id": "9e4e7d3d-91a0-4b3e-ae28-58d98b6b32a5",
+        "seq": 90,
+        "createdAt": 1700000099000,
+        "type": "expense",
+        "amount": 2500,
+        "date": "2026-11-26",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "fc4a6c5d-161b-4a8b-b0a4-45cb11f41b3b",
+        "seq": 91,
+        "createdAt": 1700000100000,
+        "type": "expense",
+        "amount": 13000,
+        "date": "2026-11-27",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food",
+        "note": "Kafeterya"
+      },
+      {
+        "id": "5c2cc96a-4418-4a2f-8960-0e18add89b46",
+        "seq": 92,
+        "createdAt": 1700000101000,
+        "type": "expense",
+        "amount": 45500,
+        "date": "2026-11-28",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-market"
+      },
+      {
+        "id": "e5ec0057-492f-4a91-8962-c12d791c76a4",
+        "seq": 93,
+        "createdAt": 1700000102000,
+        "type": "expense",
+        "amount": 8500,
+        "date": "2026-11-29",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food",
+        "note": "Kafeterya"
+      },
+      {
+        "id": "fc951243-c032-4bff-904a-1717727ddbda",
+        "seq": 95,
+        "createdAt": 1700000104000,
+        "type": "income",
+        "amount": 700000,
+        "date": "2026-12-01",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "i-family",
+        "note": "Aile desteği",
+        "planRef": {
+          "planId": "9dff95d9-fb88-4779-ae52-5b05f54b91ae",
+          "due": "2026-12-01"
+        }
+      },
+      {
+        "id": "56933106-80cb-4e72-a2aa-74d312805dd9",
+        "seq": 96,
+        "createdAt": 1700000105000,
+        "type": "expense",
+        "amount": 4500,
+        "date": "2026-12-01",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food",
+        "note": "Kafeterya"
+      },
+      {
+        "id": "2a880fd1-9ae7-4656-ab55-75e0e9bfb5be",
+        "seq": 97,
+        "createdAt": 1700000106000,
+        "type": "expense",
+        "amount": 3500,
+        "date": "2026-12-01",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "7808a8bf-1400-4e92-a009-80f5b61724f2",
+        "seq": 98,
+        "createdAt": 1700000107000,
+        "type": "expense",
+        "amount": 24000,
+        "date": "2026-12-01",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-fun",
+        "note": "Konser"
+      },
+      {
+        "id": "32f28a65-56c3-4636-8c47-c5c8a6f518ea",
+        "seq": 99,
+        "createdAt": 1700000108000,
+        "type": "expense",
+        "amount": 6000,
+        "date": "2026-12-02",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "e7282b7e-01d9-4d91-8fbb-e0fa0947c670",
+        "seq": 100,
+        "createdAt": 1700000109000,
+        "type": "expense",
+        "amount": 3000,
+        "date": "2026-12-02",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "59b67d98-d125-421d-b29c-26c45182f859",
+        "seq": 101,
+        "createdAt": 1700000110000,
+        "type": "transfer",
+        "amount": 70000,
+        "date": "2026-12-02",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "toAccountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "note": "ATM"
+      },
+      {
+        "id": "a0984486-1c10-4024-a64e-65ce2388c29b",
+        "seq": 102,
+        "createdAt": 1700000111000,
+        "type": "expense",
+        "amount": 4500,
+        "date": "2026-12-04",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "8252872d-4368-4802-be0a-9abfe4082468",
+        "seq": 103,
+        "createdAt": 1700000112000,
+        "type": "expense",
+        "amount": 3000,
+        "date": "2026-12-04",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "81665f8f-9e85-4813-b222-bf7c3d238d9e",
+        "seq": 104,
+        "createdAt": 1700000113000,
+        "type": "expense",
+        "amount": 450000,
+        "date": "2026-12-05",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-housing",
+        "note": "Yurt ödemesi",
+        "planRef": {
+          "planId": "c9a532a6-0212-403c-a0d2-a0c464acbf93",
+          "due": "2026-12-05"
+        }
+      },
+      {
+        "id": "f017f8a3-8b46-4d41-a5c6-e3921ada111d",
+        "seq": 105,
+        "createdAt": 1700000114000,
+        "type": "expense",
+        "amount": 26500,
+        "date": "2026-12-05",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-market"
+      },
+      {
+        "id": "136682f2-be00-4719-a311-48554dd635fc",
+        "seq": 106,
+        "createdAt": 1700000115000,
+        "type": "expense",
+        "amount": 14500,
+        "date": "2026-12-07",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "5e5cbbd0-189e-4c1c-be7a-f7635232ca09",
+        "seq": 107,
+        "createdAt": 1700000116000,
+        "type": "expense",
+        "amount": 2500,
+        "date": "2026-12-07",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "94ef97b5-55eb-43d3-91a6-caa66ca6d812",
+        "seq": 108,
+        "createdAt": 1700000117000,
+        "type": "expense",
+        "amount": 36000,
+        "date": "2026-12-07",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-fun",
+        "note": "Sinema"
+      },
+      {
+        "id": "06ac432d-2f3b-4619-8d94-ce2dc31b77ae",
+        "seq": 109,
+        "createdAt": 1700000118000,
+        "type": "income",
+        "amount": 300000,
+        "date": "2026-12-08",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "i-scholarship",
+        "note": "KYK bursu",
+        "planRef": {
+          "planId": "1cf130a8-2233-4a33-b438-976af2cc6835",
+          "due": "2026-12-08"
+        }
+      },
+      {
+        "id": "a3b2c7a7-1ca2-43e5-89a8-5f683c29e4d0",
+        "seq": 110,
+        "createdAt": 1700000119000,
+        "type": "expense",
+        "amount": 12500,
+        "date": "2026-12-08",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-food"
+      },
+      {
+        "id": "e81bd6f3-8a08-4d86-b776-07a43b44b38b",
+        "seq": 111,
+        "createdAt": 1700000120000,
+        "type": "expense",
+        "amount": 2500,
+        "date": "2026-12-08",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "3dc5f6b4-04a6-4242-8468-51bb2b30f040",
+        "seq": 112,
+        "createdAt": 1700000121000,
+        "type": "expense",
+        "amount": 6500,
+        "date": "2026-12-08",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-food",
+        "note": "Kahve",
+        "tags": [
+          "kampüs"
+        ]
+      },
+      {
+        "id": "668fd6a4-d207-4271-84c8-2e87a6fb0f52",
+        "seq": 113,
+        "createdAt": 1700000122000,
+        "type": "expense",
+        "amount": 4000,
+        "date": "2026-12-09",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food",
+        "note": "Kafeterya"
+      },
+      {
+        "id": "e96377c7-0d3e-41b2-ac4a-2c6a90d682a1",
+        "seq": 114,
+        "createdAt": 1700000123000,
+        "type": "expense",
+        "amount": 2500,
+        "date": "2026-12-09",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "0b4876ff-f365-4f49-bc37-a319b23bb062",
+        "seq": 115,
+        "createdAt": 1700000124000,
+        "type": "transfer",
+        "amount": 100000,
+        "date": "2026-12-10",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "toAccountId": "1ee40161-8a4f-4193-9d7b-8f14e6c29c10",
+        "note": "Aylık yatırım",
+        "planRef": {
+          "planId": "435855a4-2a3f-4a4f-ab07-3d081b967694",
+          "due": "2026-12-10"
+        }
+      },
+      {
+        "id": "4da98fd3-597e-4849-8402-2cec0f4cc166",
+        "seq": 116,
+        "createdAt": 1700000125000,
+        "type": "expense",
+        "amount": 9500,
+        "date": "2026-12-10",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food",
+        "note": "Kafeterya"
+      },
+      {
+        "id": "ee85106f-9e66-4352-bbf2-206e2684457d",
+        "seq": 117,
+        "createdAt": 1700000126000,
+        "type": "expense",
+        "amount": 3000,
+        "date": "2026-12-10",
+        "accountId": "a40e8c70-4850-4ecc-adb2-f862e78cabb1",
+        "categoryId": "e-transport",
+        "note": "Dolmuş"
+      },
+      {
+        "id": "bac80025-7c62-416d-8f4c-f3d519ffb36a",
+        "seq": 118,
+        "createdAt": 1700000129000,
+        "type": "expense",
+        "amount": 32000,
+        "date": "2026-12-01",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-food",
+        "note": "Akşam yemeği",
+        "tags": [
+          "doğum günü"
+        ]
+      },
+      {
+        "id": "63168dbb-54fc-4530-832f-4d171bf94755",
+        "seq": 119,
+        "createdAt": 1700000130000,
+        "type": "transfer",
+        "amount": 32000,
+        "date": "2026-12-01",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "toAccountId": "175923cf-67ae-4af2-8eb5-357861fc2048",
+        "note": "Akşam yemeği · Ali payı",
+        "tags": [
+          "doğum günü"
+        ]
+      },
+      {
+        "id": "22fa3b48-e28b-40b8-9554-668ff2788f77",
+        "seq": 120,
+        "createdAt": 1700000131000,
+        "type": "expense",
+        "amount": 18000,
+        "date": "2026-12-03",
+        "accountId": "ccd16671-c7d3-4d72-a9ab-331ad646869c",
+        "categoryId": "e-fun",
+        "note": "Sinema bileti",
+        "tags": [
+          "doğum günü"
+        ]
+      },
+      {
+        "id": "0658526d-f5e6-40ea-adbd-2ec6dc8c8c40",
+        "seq": 121,
+        "createdAt": 1700000132000,
+        "type": "transfer",
+        "amount": 20000,
+        "date": "2026-12-05",
+        "accountId": "175923cf-67ae-4af2-8eb5-357861fc2048",
+        "toAccountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "note": "Ali kısmen ödedi"
+      },
+      {
+        "id": "1d161c28-2757-463c-b9cb-55c0e1a3985f",
+        "seq": 122,
+        "createdAt": 1700000134000,
+        "type": "expense",
+        "amount": 41500,
+        "date": "2026-10-14",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-phone",
+        "note": "Kulaklık taksiti",
+        "planRef": {
+          "planId": "f290c904-4338-439a-adb2-ae43532042fc",
+          "due": "2026-10-14"
+        }
+      },
+      {
+        "id": "f063b2f2-d9e2-404f-b3f5-aa99fa93f6b6",
+        "seq": 123,
+        "createdAt": 1700000135000,
+        "type": "expense",
+        "amount": 41500,
+        "date": "2026-11-14",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-phone",
+        "note": "Kulaklık taksiti",
+        "planRef": {
+          "planId": "f290c904-4338-439a-adb2-ae43532042fc",
+          "due": "2026-11-14"
+        }
+      },
+      {
+        "id": "0c20fd6e-5052-4d80-bdc6-831fc13df9a9",
+        "seq": 124,
+        "createdAt": 1700000136000,
+        "type": "expense",
+        "amount": 89000,
+        "date": "2026-10-19",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-clothes",
+        "note": "Mont"
+      },
+      {
+        "id": "2af5e039-6c4b-4e15-9df7-6e10a0fecb82",
+        "seq": 125,
+        "createdAt": 1700000137000,
+        "type": "refund",
+        "amount": 89000,
+        "date": "2026-10-25",
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "categoryId": "e-clothes",
+        "refundOf": "0c20fd6e-5052-4d80-bdc6-831fc13df9a9",
+        "note": "Mont iadesi"
+      }
+    ],
+    "valuations": [
+      {
+        "id": "da5408ae-667e-4af6-9fa4-baf4a94242c2",
+        "seq": 54,
+        "accountId": "1ee40161-8a4f-4193-9d7b-8f14e6c29c10",
+        "date": "2026-10-31",
+        "value": 476050,
+        "createdAt": 1700000063000
+      },
+      {
+        "id": "4cca81fe-1da8-4908-b531-d77a45b7e76c",
+        "seq": 94,
+        "accountId": "1ee40161-8a4f-4193-9d7b-8f14e6c29c10",
+        "date": "2026-11-30",
+        "value": 571380,
+        "createdAt": 1700000103000
+      }
+    ],
+    "plans": [
+      {
+        "id": "9dff95d9-fb88-4779-ae52-5b05f54b91ae",
+        "skipped": [],
+        "createdAt": 1700000004000,
+        "kind": "income",
+        "title": "Aile desteği",
+        "amount": 700000,
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "freq": "monthly",
+        "startDate": "2026-10-01",
+        "categoryId": "i-family"
+      },
+      {
+        "id": "1cf130a8-2233-4a33-b438-976af2cc6835",
+        "skipped": [],
+        "createdAt": 1700000005000,
+        "kind": "income",
+        "title": "KYK bursu",
+        "amount": 300000,
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "freq": "monthly",
+        "startDate": "2026-10-08",
+        "categoryId": "i-scholarship"
+      },
+      {
+        "id": "c9a532a6-0212-403c-a0d2-a0c464acbf93",
+        "skipped": [],
+        "createdAt": 1700000006000,
+        "kind": "expense",
+        "title": "Yurt ödemesi",
+        "amount": 450000,
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "freq": "monthly",
+        "startDate": "2026-10-05",
+        "categoryId": "e-housing"
+      },
+      {
+        "id": "6a275122-90f1-4d8b-9f09-b16b440dbed9",
+        "skipped": [],
+        "createdAt": 1700000007000,
+        "kind": "expense",
+        "title": "Müzik aboneliği",
+        "amount": 6000,
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "freq": "monthly",
+        "startDate": "2026-10-12",
+        "categoryId": "e-subs"
+      },
+      {
+        "id": "c93ef1fd-5e64-4270-a901-4b72fd8788ac",
+        "skipped": [],
+        "createdAt": 1700000008000,
+        "kind": "expense",
+        "title": "Telefon faturası",
+        "amount": 35000,
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "freq": "monthly",
+        "startDate": "2026-10-20",
+        "categoryId": "e-phone"
+      },
+      {
+        "id": "435855a4-2a3f-4a4f-ab07-3d081b967694",
+        "skipped": [],
+        "createdAt": 1700000009000,
+        "kind": "transfer",
+        "title": "Aylık yatırım",
+        "amount": 100000,
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "freq": "monthly",
+        "startDate": "2026-10-10",
+        "toAccountId": "1ee40161-8a4f-4193-9d7b-8f14e6c29c10"
+      },
+      {
+        "id": "f290c904-4338-439a-adb2-ae43532042fc",
+        "skipped": [],
+        "createdAt": 1700000133000,
+        "kind": "expense",
+        "title": "Kulaklık taksiti",
+        "amount": 41500,
+        "accountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+        "freq": "monthly",
+        "startDate": "2026-10-14",
+        "categoryId": "e-phone",
+        "installments": 6,
+        "endDate": "2027-03-14"
+      }
+    ],
+    "goals": [
+      {
+        "id": "45202e4a-fca1-425f-8828-4d379767629d",
+        "title": "Yaz okulu fonu",
+        "target": 1000000,
+        "accountId": "1ee40161-8a4f-4193-9d7b-8f14e6c29c10",
+        "createdAt": 1700000138000
+      }
+    ],
+    "settings": {
+      "monthlyBudget": 1000000,
+      "reserve": 100000,
+      "periodMode": "month",
+      "theme": "system",
+      "mascot": {
+        "key": "fistik",
+        "name": null,
+        "outfit": "plain"
+      },
+      "lang": "tr",
+      "appIconFollows": null,
+      "examUntil": null,
+      "lastAccountId": "f5d4a345-7a83-4e45-ba2b-4aa249abb99a",
+      "lastBackupAt": null,
+      "hideTotals": false,
+      "quips": true,
+      "reportCardSeen": null,
+      "hintsSeen": [],
+      "cameos": true,
+      "monthEndFloor": null,
+      "guideVersion": 99
+    },
+    "nextSeq": 126
+  }
+}

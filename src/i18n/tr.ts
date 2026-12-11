@@ -9,6 +9,7 @@ import { stocksTr } from './stocks.tr';
 import { offBudgetTr } from './offbudget.tr';
 import { growthTr } from './growth.tr';
 import { portfolioTr } from './portfolio.tr';
+import { tradeTr } from './trade.tr';
 import { defaultsTr } from './defaults.tr';
 
 import { ringsTr } from './rings.tr';
@@ -25,6 +26,7 @@ export const tr = {
   ...offBudgetTr,
   ...growthTr,
   ...portfolioTr,
+  ...tradeTr,
   ...defaultsTr,
   'err.validDate': "Geçerli bir tarih seç.",
   'err.futureDate': "Gelecek tarihli kayıt girilemez. Yaklaşan ödemeler için plan ekleyebilirsin.",
@@ -183,6 +185,8 @@ export const tr = {
   'home.addPayment': "Ödeme ekle",
   'home.upcoming': "Yaklaşan",
   'home.plans': "Planlar",
+  'home.noDue2': "Önümüzdeki 2 günde ödeme yok.",
+  'home.nextDue': "Sıradaki: {title}, {when}.",
   'home.noUpcoming': "Önümüzdeki 2 haftada planlı ödeme ya da beklenen gelir yok.",
   'home.addPlan': "Plan ekle",
   'home.next7': "Önümüzdeki 7 günde {amount} ödeme var",
