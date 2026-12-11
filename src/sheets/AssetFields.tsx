@@ -33,7 +33,7 @@ export const unitName = (T: TFn, u: AssetUnit) => unitLabel(T, u, isStockUnit(u)
 /** Kısa ad: "gram", "USD", "THYAO". */
 export const unitShort = (T: TFn, u: AssetUnit) => unitShortLabel(T, u);
 /** Seçim çipinde: altın/dövizde uzun ad, hissede yalnız kod (çip kısa kalsın). */
-const chipName = (T: TFn, u: AssetUnit) => (isStockUnit(u) ? stockSymbol(u) : unitName(T, u));
+export const chipName = (T: TFn, u: AssetUnit) => (isStockUnit(u) ? stockSymbol(u) : unitName(T, u));
 
 /** Hisse kotasyonunun kaynağı: "Yahoo Finance", "Nasdaq", "İş Yatırım, son kapanış", "elle girdin". */
 export const quoteSourceText = (T: TFn, s: QuoteSource) => (s === 'manual' ? T('asset.src.manual') : T(`stock.src.${s}`));
@@ -255,7 +255,7 @@ export const newLotRow = (unit: AssetUnit = 'gram'): LotRow => ({ id: rowId(), u
 /** Tam adet zorunlu mu (BIST hissesi). */
 const isWhole = (u: AssetUnit) => qtyDecimals(u) === 0;
 
-function QtyInput({ label, value, onChange, whole }: { label: string; value: string; onChange: (v: string) => void; whole?: boolean }) {
+export function QtyInput({ label, value, onChange, whole }: { label: string; value: string; onChange: (v: string) => void; whole?: boolean }) {
   const T = useT();
   const q = value.trim() !== '' ? parseQty(value, getLang()) : undefined;
   const error = q === null ? T('asset.qtyFormat') : whole && q !== undefined && !Number.isInteger(q) ? T('stock.qtyWhole') : null;
@@ -267,7 +267,7 @@ function QtyInput({ label, value, onChange, whole }: { label: string; value: str
 }
 
 /** Birim fiyat alanı; `ccy` verilmezse TL ("TL" / "₺"). */
-function PriceInput({ label, value, onChange, ccy, unit }: { label: string; value: string; onChange: (v: string) => void; ccy?: string; unit?: AssetUnit }) {
+export function PriceInput({ label, value, onChange, ccy, unit }: { label: string; value: string; onChange: (v: string) => void; ccy?: string; unit?: AssetUnit }) {
   const T = useT();
   const invalid = value.trim() !== '' && parseUnitPrice(value, unit) === null;
   return (

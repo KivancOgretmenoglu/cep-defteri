@@ -39,6 +39,8 @@ export type SheetState =
   | { kind: 'valuation'; accountId: ID; unit?: string }
   /** Yatırım hesabındaki bir türün (altın, hisse, fon…) ayrıntısı */
   | { kind: 'position'; accountId: ID; unit: string }
+  /** Tek ekranda al / sat (altın, döviz, kripto, hisse, fon) */
+  | { kind: 'trade'; side: 'buy' | 'sell'; accountId?: ID; unit?: string }
   | { kind: 'goal'; goalId?: ID; accountId?: ID }
   | { kind: 'category'; categoryId?: ID; catKind?: 'expense' | 'income' }
   | { kind: 'budget' }

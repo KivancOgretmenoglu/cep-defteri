@@ -371,3 +371,189 @@ button.pos-ev {
 .pos-actions {
   flex-wrap: wrap;
 }
+
+/* ───────── Yatırım: üst kart + Al / Sat ───────── */
+.inv-top .label {
+  margin: 0 0 2px;
+}
+.inv-top__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 8px 0 4px;
+}
+.inv-top__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.inv-top__stat > small:first-child {
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+.inv-top__stat b {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.trade-cta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+.trade-cta .btn {
+  min-height: 54px;
+  font-size: 17px;
+  justify-content: center;
+}
+.trade-cta--sheet {
+  margin: 4px 0 14px;
+}
+.trade-cta .btn:disabled {
+  opacity: 0.5;
+}
+.trade-cta__buy {
+  background: var(--invest);
+  color: #fff;
+}
+.trade-cta__buy:hover {
+  background: color-mix(in srgb, var(--invest) 88%, var(--ink));
+}
+.inv-tl-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Hesap ayrıntıları (katlanır) */
+.inv-details__box {
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.inv-details__box > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  cursor: pointer;
+  list-style: none;
+}
+.inv-details__box > summary::-webkit-details-marker {
+  display: none;
+}
+.inv-details__box > summary::after {
+  content: '▾';
+  color: var(--ink-2);
+  transition: transform 0.15s;
+}
+.inv-details__box[open] > summary::after {
+  transform: rotate(180deg);
+}
+.inv-details__name {
+  display: flex;
+  flex-direction: column;
+  font-weight: 700;
+  flex: 1;
+  min-width: 0;
+}
+.inv-details__name small {
+  font-weight: 400;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+.inv-details__actions {
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.inv-details__part {
+  margin-top: 16px;
+}
+.inv-details__part > .label {
+  margin: 0 0 8px;
+}
+
+/* ───────── Al / Sat penceresi ───────── */
+.trade-block {
+  margin-top: 14px;
+}
+.trade-picked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.trade-picked__name {
+  display: flex;
+  flex-direction: column;
+  font-weight: 700;
+  min-width: 0;
+}
+.trade-picked__name small {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.trade-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.trade-list__row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.trade-list__name {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+}
+.trade-list__name small {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.trade-list__qty {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.trade-groups {
+  display: grid;
+  gap: 10px;
+}
+.trade-group__label {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  margin-bottom: 4px;
+}
+.trade-block .segmented {
+  margin-bottom: 10px;
+}
+.trade-preview {
+  margin-top: 10px;
+}
+.trade-sub {
+  margin: 12px 0 4px;
+}
+.trade-date {
+  margin-top: 12px;
+}

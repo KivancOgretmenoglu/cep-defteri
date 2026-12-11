@@ -7,6 +7,7 @@ import { stocksEn } from './stocks.en';
 import { offBudgetEn } from './offbudget.en';
 import { growthEn } from './growth.en';
 import { portfolioEn } from './portfolio.en';
+import { tradeEn } from './trade.en';
 import { defaultsEn } from './defaults.en';
 import { ringsEn } from './rings.en';
 import { planEn } from './plan.en';
@@ -22,6 +23,7 @@ export const en: Dict = {
   ...offBudgetEn,
   ...growthEn,
   ...portfolioEn,
+  ...tradeEn,
   ...defaultsEn,
   'err.validDate': "Pick a valid date.",
   'err.futureDate': "You can't log something in the future. Add a plan for upcoming payments instead.",
@@ -180,6 +182,8 @@ export const en: Dict = {
   'home.addPayment': "Add payment",
   'home.upcoming': "Upcoming",
   'home.plans': "Plans",
+  'home.noDue2': "Nothing due in the next 2 days.",
+  'home.nextDue': "Next: {title}, {when}.",
   'home.noUpcoming': "No planned payments or expected income in the next 2 weeks.",
   'home.addPlan': "Add plan",
   'home.next7': "{amount} in payments over the next 7 days",

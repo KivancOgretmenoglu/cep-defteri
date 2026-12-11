@@ -43,7 +43,7 @@ export function PositionSheet({ accountId, unit: raw }: { accountId: ID; unit: s
 
   const go = (dir: 'in' | 'out') => {
     closeSheet();
-    openSheet({ kind: 'add', preset: { type: 'invest', direction: dir, accountId, unit } });
+    openSheet({ kind: 'trade', side: dir === 'in' ? 'buy' : 'sell', accountId, unit });
   };
 
   return (
@@ -52,13 +52,15 @@ export function PositionSheet({ accountId, unit: raw }: { accountId: ID; unit: s
       onClose={closeSheet}
       footer={
         <div className="btn-row pos-actions">
-          <button className="btn btn--secondary" onClick={() => go('in')}><ArrowDownLeft size={16} /> {t('pos.buy')}</button>
-          {p && <button className="btn btn--ghost" onClick={() => go('out')}><ArrowUpRight size={16} /> {t('pos.sell')}</button>}
           <button className="btn btn--ghost" onClick={() => { closeSheet(); openSheet({ kind: 'valuation', accountId, unit }); }}><RefreshCw size={16} /> {t('fund.update')}</button>
         </div>
       }
     >
       <p className="muted">{account.name}</p>
+      <div className="trade-cta trade-cta--sheet">
+        <button className="btn btn--primary trade-cta__buy" onClick={() => go('in')}><ArrowDownLeft size={18} /> {t('pos.buy')}</button>
+        {p && <button className="btn btn--secondary trade-cta__sell" onClick={() => go('out')}><ArrowUpRight size={18} /> {t('pos.sell')}</button>}
+      </div>
       {!p ? (
         <p className="callout callout--quiet">{t('pos.none')}</p>
       ) : (

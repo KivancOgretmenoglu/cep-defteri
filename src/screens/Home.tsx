@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { Settings, ChevronRight, Plus, Sprout, Info, Eye, EyeOff, HandCoins, Mail, ChartLine, ChartColumn } from 'lucide-react';
 import { monthOf } from '../domain/dates';
-import { formatMoney, hiddenMoney, monthLabel, monthName, shortDate } from '../i18n/format';
+import { dueLabel, formatMoney, hiddenMoney, monthLabel, monthName, shortDate } from '../i18n/format';
 import { useT } from '../i18n';
 import {
   availability, balanceSeries, budgetStatus, cashBalance, dailyBalance, debtTotals, investmentTotal, isDaily, isInvestment, monthSummary, pendingReportCard, personBalances, upcomingOutflows, pendingUntil, trackingStart,
@@ -45,7 +45,10 @@ export function Home() {
     const sum = monthSummary(data, month);
     const budget = budgetStatus(data, month, today);
     const up = upcomingOutflows(data, today, 7);
-    const soon = pendingUntil(data, addDays(today, 14)).slice(0, 6);
+    // Ana ekranda yalnız 2 gün içindekiler (gecikmişler dahil); hiç yoksa sıradaki tek satırla anılır.
+    const ahead = pendingUntil(data, addDays(today, 14));
+    const soon = ahead.filter((o) => o.due <= addDays(today, 2)).slice(0, 6);
+    const nextDue = soon.length === 0 ? ahead[0] ?? null : null;
     const start = trackingStart(data);
     const from = start && start > addDays(today, -29) ? start : addDays(today, -29);
     const spark = start ? balanceSeries(data, from, today) : [];
@@ -53,9 +56,9 @@ export function Home() {
     const sp = start ? spendingPlan(data, today) : null;
     const spend = sp && sp.source !== null ? sp : null;
     const card = pendingReportCard(data, today);
-    return { av, mood, sum, budget, up, soon, spark, spend, card };
+    return { av, mood, sum, budget, up, soon, nextDue, spark, spend, card };
   }, [data, today, month, lang]);
-  const { av, sum, budget, soon } = d;
+  const { av, sum, budget, soon, nextDue } = d;
   const mascotName = useMascot().name;
   const mascotFrom = lang === 'en' ? mascotName : properSuffix(mascotName, 'abl');
   // Doğum günü / kullanım yıl dönümü: maskot notu kutlamaya döner (kurallı not "Neden böyle?" içinde kalır).
@@ -84,7 +87,7 @@ export function Home() {
   }, [special, today]);
   const dailyAccs = data.accounts.filter((a) => isDaily(a) && (!a.archived || cashBalance(data, a.id) !== 0));
   const invAccs = data.accounts.filter((a) => isInvestment(a) && !a.archived);
-  const recent = [...data.txs].sort((a, b) => (a.date === b.date ? b.seq - a.seq : a.date < b.date ? 1 : -1)).slice(0, 5);
+  const recent = [...data.txs].sort((a, b) => (a.date === b.date ? b.seq - a.seq : a.date < b.date ? 1 : -1)).slice(0, 3);
   const recentRef = useListSettle<HTMLUListElement>(recent.map((x) => x.id));
   const daily = dailyBalance(data);
   const priceBook = usePrices().book;
@@ -219,7 +222,11 @@ export function Home() {
 
         <section className="card" id="yaklasan" aria-labelledby="up-h">
           <SectionHead id="up-h" title={t('home.upcoming')} action={<button className="link" onClick={() => go('budget')}>{t('home.plans')} <ChevronRight size={16} /></button>} />
-          {soon.length === 0 ? (
+          {soon.length === 0 && nextDue ? (
+            <p className="muted">
+              {t('home.noDue2')} {t('home.nextDue', { title: nextDue.plan.title, when: dueLabel(nextDue.due, today) })}
+            </p>
+          ) : soon.length === 0 ? (
             <p className="muted">
               {t('home.noUpcoming')}{' '}
               <button className="link link--small" onClick={() => openSheet({ kind: 'plan' })}>{t('home.addPlan')}</button>

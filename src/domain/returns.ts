@@ -28,3 +28,16 @@ export function returnSummary(st: InvestmentState): ReturnSummary | null {
   if (st.basis === null || st.valueDiff === null) return null;
   return { cost: st.basis, value: st.currentValue, gain: st.valueDiff, pct: st.basis > 0 ? (st.valueDiff / st.basis) * 100 : null, partial: false };
 }
+
+/**
+ * Birden çok hesabın getirisi tek özet: maliyetler, değerler ve getiriler toplanır.
+ * Bir hesabın özeti yoksa (maliyeti bilinmiyor) toplam "kısmi" sayılır; hiçbiri yoksa null.
+ */
+export function combineReturns(rs: (ReturnSummary | null)[]): ReturnSummary | null {
+  const ok = rs.filter((r): r is ReturnSummary => r !== null);
+  if (ok.length === 0) return null;
+  const cost = ok.reduce((s, r) => s + r.cost, 0);
+  const value = ok.reduce((s, r) => s + r.value, 0);
+  const gain = ok.reduce((s, r) => s + r.gain, 0);
+  return { cost, value, gain, pct: cost > 0 ? (gain / cost) * 100 : null, partial: ok.length < rs.length || ok.some((r) => r.partial) };
+}

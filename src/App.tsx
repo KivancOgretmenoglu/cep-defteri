@@ -36,6 +36,7 @@ const LimitSheet = lazyNamed(() => import('./sheets/OtherSheets'), 'LimitSheet')
 const PlanSheet = lazyNamed(() => import('./sheets/OtherSheets'), 'PlanSheet');
 const ValuationSheet = lazyNamed(() => import('./sheets/OtherSheets'), 'ValuationSheet');
 const PositionSheet = lazyNamed(() => import('./sheets/PositionSheet'), 'PositionSheet');
+const TradeSheet = lazyNamed(() => import('./sheets/TradeSheet'), 'TradeSheet');
 const GuideHost = lazyNamed(() => import('./guide/Coach'), 'GuideHost');
 const CameoHost = lazyNamed(() => import('./mascot/cameo/Cameo'), 'CameoHost');
 const ScrollPeek = lazyNamed(() => import('./mascot/peek/ScrollPeek'), 'ScrollPeek');
@@ -146,6 +147,8 @@ function SheetBody() {
       return <ValuationSheet accountId={sheet.accountId} unit={sheet.unit} />;
     case 'position':
       return <PositionSheet accountId={sheet.accountId} unit={sheet.unit} />;
+    case 'trade':
+      return <TradeSheet key={'trade' + sheet.side + (sheet.accountId ?? '') + (sheet.unit ?? '')} side={sheet.side} accountId={sheet.accountId} unit={sheet.unit} />;
     case 'goal':
       return <GoalSheet goalId={sheet.goalId} accountId={sheet.accountId} />;
     case 'category':
