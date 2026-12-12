@@ -26,9 +26,21 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # cepdefteri.com.tr: kök = tanıtım sayfası (site/, APK'ya girmez; Play Store'a düğmeyle geçer),
+      # /indir/ = eski bio linki (köke yönlenir), /uygulama/ = web uygulaması,
+      # /privacy.html kökte kalır (Play Console'daki gizlilik adresi).
+      # Bu adımı kaldırma: 1.1 hattı main'e alınırken (#8) silinmişti ve alan adı tanıtım sayfası yerine
+      # doğrudan web uygulamasını açar olmuştu.
+      - name: Siteyi birleştir
+        run: |
+          test -f site/index.html && test -f site/indir/index.html
+          mkdir -p _site
+          cp -r site/. _site/
+          cp -r dist _site/uygulama
+          cp public/privacy.html _site/privacy.html
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: _site
   deploy:
     # Yalnız varsayılan daldan yayınla.
     if: github.ref_name == github.event.repository.default_branch
