@@ -313,6 +313,8 @@ a { color: inherit; }
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
+/* Son satırda tek maskot kalırsa ortada dursun (10 maskot: 3+3+3+1). */
+.crew__grid .pal:last-child:nth-child(3n + 1) { grid-column: 2; }
 .pal {
   display: flex;
   flex-direction: column;
@@ -406,7 +408,7 @@ html.ios .not-ios { display: none; }
 
   <section class="crew">
     <h2>Yol arkadaşını seç</h2>
-    <p>Altı maskottan birini seçersin. Kayıtlarına göre hisseder, asla suçlamaz.</p>
+    <p>On maskottan birini seçersin. Kayıtlarına göre hisseder, asla suçlamaz.</p>
     <div class="crew__grid" id="crew"><!--CREW--></div>
   </section>
 
@@ -422,7 +424,7 @@ html.ios .not-ios { display: none; }
 <script>
 (function () {
   'use strict';
-  /*MASCOTS*/var M = {"fistik":{"name":"Fıstık","kind":"Sokak kedisi","intro":"Selam! Ben Fıstık. Kahve paramı da ben tutarım, seninkini de.","pal":{"accent":"#AE4716","soft":"#F8DCC8","line":"#E9AE8C","paper":"#F6EEE6","darkAccent":"#F0874F","darkSoft":"#4A2A1C","darkLine":"#7E4430"}},"bilge":{"name":"Bilge","kind":"Baykuş","intro":"Merhaba, ben Bilge. Rakamlar konuşur, ben de onları dinlerim.","pal":{"accent":"#4351A3","soft":"#DEE2F6","line":"#AEB6E4","paper":"#F0F0F2","darkAccent":"#8E9BEA","darkSoft":"#262B4A","darkLine":"#3E4677"}},"ceviz":{"name":"Ceviz","kind":"Sincap","intro":"Ben Ceviz! Her kuruşu bir ceviz gibi saklarım. Kış gelir, biliyorsun.","pal":{"accent":"#7A5418","soft":"#F1E2C6","line":"#D8BB86","paper":"#F5EFE4","darkAccent":"#E0B060","darkSoft":"#3D2E16","darkLine":"#6A5226"}},"diken":{"name":"Diken","kind":"Kirpi","intro":"Diken ben. Gereksizse alma, gerekliyse yaz. Bu kadar.","pal":{"accent":"#56661B","soft":"#E4EBCB","line":"#BFCB8F","paper":"#F0F0E6","darkAccent":"#B5C95E","darkSoft":"#2F361A","darkLine":"#4E5A27"}},"karamel":{"name":"Karamel","kind":"Sokak köpeği","intro":"Hav! Ben Karamel. Hesabı bölüşürüz, borcu unutmayız, söz!","pal":{"accent":"#1F5F96","soft":"#D7E6F3","line":"#A5C4E2","paper":"#EEF1F3","darkAccent":"#79B4E6","darkSoft":"#1C2E40","darkLine":"#30506F"}},"pamuk":{"name":"Pamuk","kind":"Tavşan","intro":"Selam tatlım, ben Pamuk! Kendine küçük bir kahve ısmarlamak serbest, yeter ki deftere yazalım.","pal":{"accent":"#B8366A","soft":"#FADCE7","line":"#EDB3C9","paper":"#F8EFF2","darkAccent":"#F28DB4","darkSoft":"#4A2234","darkLine":"#7A3A57"}}};/*END*/
+  /*MASCOTS*/var M = {"fistik":{"name":"Fıstık","kind":"Sokak kedisi","intro":"Selam! Ben Fıstık. Kahve paramı da ben tutarım, seninkini de.","pal":{"accent":"#AE4716","soft":"#F8DCC8","line":"#E9AE8C","paper":"#F6EEE6","darkAccent":"#F0874F","darkSoft":"#4A2A1C","darkLine":"#7E4430"}},"bilge":{"name":"Bilge","kind":"Baykuş","intro":"Merhaba, ben Bilge. Rakamlar konuşur, ben de onları dinlerim.","pal":{"accent":"#4351A3","soft":"#DEE2F6","line":"#AEB6E4","paper":"#F0F0F2","darkAccent":"#8E9BEA","darkSoft":"#262B4A","darkLine":"#3E4677"}},"ceviz":{"name":"Ceviz","kind":"Sincap","intro":"Ben Ceviz! Her kuruşu bir ceviz gibi saklarım. Kış gelir, biliyorsun.","pal":{"accent":"#7A5418","soft":"#F1E2C6","line":"#D8BB86","paper":"#F5EFE4","darkAccent":"#E0B060","darkSoft":"#3D2E16","darkLine":"#6A5226"}},"diken":{"name":"Diken","kind":"Kirpi","intro":"Diken ben. Gereksizse alma, gerekliyse yaz. Bu kadar.","pal":{"accent":"#56661B","soft":"#E4EBCB","line":"#BFCB8F","paper":"#F0F0E6","darkAccent":"#B5C95E","darkSoft":"#2F361A","darkLine":"#4E5A27"}},"karamel":{"name":"Karamel","kind":"Sokak köpeği","intro":"Hav! Ben Karamel. Hesabı bölüşürüz, borcu unutmayız, söz!","pal":{"accent":"#1F5F96","soft":"#D7E6F3","line":"#A5C4E2","paper":"#EEF1F3","darkAccent":"#79B4E6","darkSoft":"#1C2E40","darkLine":"#30506F"}},"pamuk":{"name":"Pamuk","kind":"Tavşan","intro":"Selam tatlım, ben Pamuk! Kendine küçük bir kahve ısmarlamak serbest, yeter ki deftere yazalım.","pal":{"accent":"#B8366A","soft":"#FADCE7","line":"#EDB3C9","paper":"#F8EFF2","darkAccent":"#F28DB4","darkSoft":"#4A2234","darkLine":"#7A3A57"}},"kartopu":{"name":"Kartopu","kind":"Penguen","intro":"İyi günler efendim, ben Kartopu. Kayıtlarınızı buz gibi bir düzenle tutarım. Arada kayarım, o ayrı.","pal":{"accent":"#A8323C","soft":"#F6DDDF","line":"#E5AEB3","paper":"#F1F3F5","darkAccent":"#F08A92","darkSoft":"#43202A","darkLine":"#713843"}},"bambu":{"name":"Bambu","kind":"Panda","intro":"Hıımm... merhaba, ben Bambu. Yavaş ye, yavaş harca, keyfini çıkar. Deftere de yazalım tabii.","pal":{"accent":"#3C7533","soft":"#DFEED8","line":"#AFD3A2","paper":"#F1F4EE","darkAccent":"#8ACB78","darkSoft":"#1F331C","darkLine":"#37552F"}},"tarcin":{"name":"Tarçın","kind":"Tilki","intro":"Psst, ben Tarçın. İndirimi kokusundan bilirim ama listeye sadık kalırım. Akıllı alışveriş, akıllı defter.","pal":{"accent":"#1D6B6B","soft":"#D4ECE9","line":"#9ECECA","paper":"#EEF3F2","darkAccent":"#6CC3BC","darkSoft":"#173332","darkLine":"#2A5451"}},"tospik":{"name":"Tospik","kind":"Kaplumbağa","intro":"Merhaba evlat, ben Tospik. Yavaş giden yol alır. Küçük ama düzenli adımlar, zamanla kocaman bir birikim olur.","pal":{"accent":"#6E4A9A","soft":"#E8DDF3","line":"#C8B3E2","paper":"#F3F0F5","darkAccent":"#B79AE6","darkSoft":"#2E2340","darkLine":"#4C3B69"}}};/*END*/
 
   var PKG = 'io.github.kivancogretmenoglu.cepdefteri';
   var WEB = 'https://play.google.com/store/apps/details?id=' + PKG + '&hl=tr';
