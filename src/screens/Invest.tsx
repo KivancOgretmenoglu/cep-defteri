@@ -5,7 +5,7 @@ import type { Money } from '../domain/money';
 import { monthEnd, monthOf, monthStart } from '../domain/dates';
 import { formatMoney, hiddenMoney, pctForm, pctPlain, shortDate } from '../i18n/format';
 import { useT } from '../i18n';
-import { accountIndex, goalProgress, investmentLists, investmentState, isInvestment, portfolioDayChange, portfolioMix, rangeSummary, staleFunds, transferKind, type MixKey } from '../domain/ledger';
+import { accountIndex, goalProgress, investmentLists, investmentState, isInvestment, portfolioDayChange, portfolioMix, oldestAutoPriceAt, rangeSummary, staleFunds, transferKind, type MixKey } from '../domain/ledger';
 import * as A from '../domain/actions';
 import { commit } from '../store/store';
 import { Amount, Chip, Progress, SectionHead } from '../ui/kit';
@@ -358,8 +358,7 @@ function HoldingsCard({ states, onTlAccount }: { states: InvState[]; onTlAccount
   const multi = assetStates.length > 1;
   const now = Date.now();
   const stale = assetStates.flatMap((s) => staleFunds(s.asset!, now).map((x) => ({ ...x, account: s.account })));
-  const liveAts = rows.map((r) => r.p.priceAt).filter((x): x is number => typeof x === 'number');
-  const oldest = liveAts.length ? Math.min(...liveAts) : null;
+  const oldest = oldestAutoPriceAt(rows.map((r) => r.p));
   const units = rows.map((r) => r.p.unit);
   const hasStock = units.some((u) => isStockUnit(u) && !isFundUnit(u));
   const hasFund = units.some((u) => isFundUnit(u));

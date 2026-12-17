@@ -103,3 +103,24 @@ describe('fon fiyatı hatırlatması', () => {
     expect(L.staleFunds(h(fresh), NOW).map((x) => x.unit)).toEqual(['FON:AFT']);
   });
 });
+
+describe('fiyatların yaşı', () => {
+  it('yalnız otomatik gelen fiyatlar sayılır; elle girilen fon fiyatı etiketi eskitmez', () => {
+    let d = emptyData();
+    const inv = A.addAccount(d, { name: 'Yatırım', kind: 'investment', openingBalance: 0, openingDate: '2026-11-01', asset: { opening: [{ unit: 'bilezik22', qty: 3, price: TL(5000) }, { unit: 'FON:YLB', qty: 4987, price: 2.0 }, { unit: 'FON:ZBJ', qty: 3154, price: 5.8 }] } });
+    d = inv.data;
+    const pos = (b: PriceBook) => L.investmentState(d, inv.account.id, b)!.asset!.positions;
+    const DAY = 86_400_000;
+    const book: PriceBook = {
+      bilezik22: { buy: TL(5568.32), sell: TL(5755.47), at: NOW - 60_000, source: 'live' },
+      'FON:YLB': { buy: 2.03, sell: 2.03, at: NOW - 29 * 3_600_000, source: 'manual' },
+    };
+    // Altın 1 dk önce geldi; fon fiyatı 29 saat önce elle girildi, ZBJ'nin yalnız açılış fiyatı var.
+    expect(L.oldestAutoPriceAt(pos(book))).toBe(NOW - 60_000);
+    // Tahmini (yedek kaynak) de otomatiktir.
+    expect(L.oldestAutoPriceAt(pos({ ...book, USD: { buy: TL(51), sell: TL(51), at: NOW - DAY, source: 'estimate' } }))).toBe(NOW - 60_000);
+    expect(L.oldestAutoPriceAt(pos({ ...book, bilezik22: { ...book.bilezik22!, at: NOW - 2 * DAY } }))).toBe(NOW - 2 * DAY);
+    // Otomatik fiyatlı hiçbir şey yoksa yaş yazılmaz.
+    expect(L.oldestAutoPriceAt(pos({ 'FON:YLB': book['FON:YLB']! }))).toBeNull();
+  });
+});

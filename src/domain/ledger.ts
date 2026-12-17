@@ -451,6 +451,20 @@ export function staleFunds(holding: AssetHolding, now: number, days = 7): { unit
   return out;
 }
 
+/**
+ * "Fiyatlar: … önce" için: internetten otomatik gelen (canlı/tahmini) fiyatların en eskisinin zamanı.
+ * Elle girilen fiyatlar (ör. fonlar) ve son işlem fiyatları katılmaz: onların yaşı satırlarında ayrıca
+ * yazar; katılırlarsa altın/döviz az önce yenilense de etiket günler önceyi gösterir.
+ */
+export function oldestAutoPriceAt(positions: AssetPosition[]): number | null {
+  let oldest: number | null = null;
+  for (const p of positions) {
+    if (typeof p.priceAt !== 'number' || (p.priceSource !== 'live' && p.priceSource !== 'estimate')) continue;
+    if (oldest === null || p.priceAt < oldest) oldest = p.priceAt;
+  }
+  return oldest;
+}
+
 /** Bir değerlemenin, o hesap için hangi hareketleri kapsadığını açıklamak için: değerlemeden sonraki net akış. */
 export function flowsAfter(data: Data, accountId: ID, v: Valuation): Money {
   const accounts = accountIndex(data);
