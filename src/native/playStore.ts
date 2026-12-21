@@ -73,7 +73,9 @@ export async function maybeAskReview(data: Data, mode: 'real' | 'demo', now = Da
 
 /*
  * Maskotun puanlama kartı (ana ekran). Google'ın penceresini kota ya da kurulum kaynağı yüzünden hiç görmeyen
- * kullanıcı için: en az 2 gün ve 5 kayıttan sonra maskot tarafsız bir dille Play'de yorum ister; düğme Play Store
+ * kullanıcı için: kullanımın 2. gününden sonra (en az bir kayıt varsa) maskot tarafsız bir dille Play'de yorum ister.
+ * Kart geldiği sürümde uygulamayı zaten kullanan herkese ilk girişte bir kez çıkar; yeni kuranlar 2 gün bekler.
+ * Düğme Play Store
  * sayfasını açar (her zaman çalışır). Google'ın kuralı gereği "beğendin mi / 5 yıldız verir misin" diye sorulmaz,
  * yalnız mutlu kullanıcıya yönlendirme yapılmaz. "Sonra" bir hafta susturur; üç "Sonra"dan sonra bir daha çıkmaz.
  * Durum veri dışında ayrı bir anahtarda tutulur (cep-defteri:v1:* kayıtlarına dokunmaz).
@@ -81,6 +83,8 @@ export async function maybeAskReview(data: Data, mode: 'real' | 'demo', now = Da
 const NUDGE_KEY = 'cep-defteri:rate';
 export const NUDGE_LATER_DAYS = 7;
 export const NUDGE_MAX_LATER = 3;
+/** Kart için en az kayıt: uygulamayı kullanan herkes (Google penceresinin 5 kayıt şartı burada yok). */
+export const NUDGE_MIN_TXS = 1;
 
 export interface NudgeState {
   done: boolean;
@@ -114,7 +118,7 @@ export function rateNudgeDue(data: Data, mode: 'real' | 'demo', native: boolean,
   if (st.done || st.laters >= NUDGE_MAX_LATER) return false;
   if (st.laterUntil !== null && now < st.laterUntil) return false;
   const since = Math.min(...data.accounts.map((a) => a.createdAt));
-  if (now - since < REVIEW_MIN_DAYS * DAY || data.txs.length < REVIEW_MIN_TXS) return false;
+  if (now - since < REVIEW_MIN_DAYS * DAY || data.txs.length < NUDGE_MIN_TXS) return false;
   // Google'ın penceresi son bir gün içinde istendiyse aynı gün ikinci kez sorulmaz.
   return askedAt === null || now - askedAt >= DAY;
 }

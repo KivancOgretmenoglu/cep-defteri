@@ -30,13 +30,17 @@ describe('puanlama isteği zamanı', () => {
 
 describe('maskotun puanlama kartı', () => {
   const fresh = { done: false, laterUntil: null, laters: 0 };
-  it('telefonda, gerçek veride, 2 gün ve 5 kayıttan sonra çıkar', () => {
+  it('uygulamayı zaten kullanan herkese (tek kayıt yeter) ilk girişte; yeni kuran 2 gün bekler', () => {
+    expect(rateNudgeDue(withTxs(1), 'real', true, fresh, null, T0 + 30 * DAY)).toBe(true);
+    expect(rateNudgeDue(withTxs(1), 'real', true, fresh, null, T0 + 1 * DAY)).toBe(false);
+    expect(rateNudgeDue(withTxs(0), 'real', true, fresh, null, T0 + 30 * DAY)).toBe(false);
+  });
+  it('telefonda, gerçek veride, 2 günden sonra çıkar', () => {
     const d = withTxs(5);
     expect(rateNudgeDue(d, 'real', true, fresh, null, T0 + 1 * DAY)).toBe(false);
     expect(rateNudgeDue(d, 'real', true, fresh, null, T0 + 2 * DAY)).toBe(true);
     expect(rateNudgeDue(d, 'real', false, fresh, null, T0 + 3 * DAY)).toBe(false);
     expect(rateNudgeDue(d, 'demo', true, fresh, null, T0 + 3 * DAY)).toBe(false);
-    expect(rateNudgeDue(withTxs(4), 'real', true, fresh, null, T0 + 3 * DAY)).toBe(false);
   });
   it('puanlandıysa ya da üç kez "Sonra" dendiyse bir daha çıkmaz; "Sonra" süresince susar', () => {
     const d = withTxs(5);

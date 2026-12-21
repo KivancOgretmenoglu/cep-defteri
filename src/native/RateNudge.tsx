@@ -1,6 +1,6 @@
 /**
- * Ana ekranda maskotun puanlama kartı (kural ve metin: playStore.rateNudgeDue). Yalnız Play'den kurulan Android
- * uygulamasında, gerçek veride, birkaç gün kullanıldıktan sonra; yedek hatırlatması açıkken çıkmaz (tek kart yeter).
+ * Ana ekranda maskotun puanlama kartı (kural: playStore.rateNudgeDue). Android uygulamasında, gerçek veride,
+ * kullanımın 2. gününden sonra; uygulamayı zaten kullananlara güncellemeden sonraki ilk girişte çıkar.
  */
 import { useState } from 'react';
 import { Star } from 'lucide-react';
@@ -10,7 +10,6 @@ import { isNative } from '../platform';
 import { Mascot } from '../mascot/Mascot';
 import { useMascot } from '../mascot/MascotNote';
 import { rateNudgeDue, rateNudgeGo, rateNudgeLater, rateNudgeSnapshot } from './playStore';
-import { useBackupReminder } from './BackupReminder';
 import './rateNudge.css';
 
 export function RateNudgeCard() {
@@ -18,10 +17,9 @@ export function RateNudgeCard() {
   const m = useMascot();
   const data = useStore((s) => s.data);
   const mode = useStore((s) => s.mode);
-  const backup = useBackupReminder();
   const [snap] = useState(rateNudgeSnapshot);
   const [hidden, setHidden] = useState(false);
-  if (hidden || backup || !rateNudgeDue(data, mode, isNative(), snap.st, snap.askedAt, Date.now())) return null;
+  if (hidden || !rateNudgeDue(data, mode, isNative(), snap.st, snap.askedAt, Date.now())) return null;
   return (
     <section className="rate-nudge" role="status" aria-labelledby="rate-title">
       <div className="rate-nudge__mascot" aria-hidden>
