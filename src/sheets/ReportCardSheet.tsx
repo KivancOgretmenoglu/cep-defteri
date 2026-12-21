@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { maybeAskReview } from '../native/playStore';
 import { Share2 } from 'lucide-react';
-import { catName, formatMoney, monthLabel, monthName, pctForm, shortDate } from '../i18n/format';
+import { catName, formatMoney, monthLabel, monthName, pctForm, pctPlain, shortDate } from '../i18n/format';
 import { useT } from '../i18n';
 import { monthReport } from '../domain/ledger';
 import * as A from '../domain/actions';
@@ -18,7 +18,9 @@ import { shareImage } from '../platform';
 import { CategoryDonut } from '../ui/CategoryDonut';
 import { ActiveDays, BudgetMeter, StatTiles, type TileData } from '../ui/SummaryVisuals';
 import { CatIcon } from '../ui/icons';
-import { monthOf } from '../domain/dates';
+import { daysInMonth, monthOf } from '../domain/dates';
+import { REST_ID, donutSlices, pctOf } from '../ui/donut';
+import { renderReportCard, type CardImageInput, type CardTileKind } from '../ui/reportCardImage';
 
 /** Biten ayın kısa karnesi: yalnızca o ayın kayıtlarından; yorum bütçe tanımlıysa bütçeye göre. */
 export function ReportCardSheet({ month }: { month: string }) {
@@ -28,6 +30,7 @@ export function ReportCardSheet({ month }: { month: string }) {
   const m = useMascot();
   const r = useMemo(() => monthReport(data, month, today), [data, month, today]);
   const mascotRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const s = r.summary;
   const b = r.budget;
@@ -51,17 +54,6 @@ export function ReportCardSheet({ month }: { month: string }) {
     return () => clearTimeout(id);
     // Yalnız açılışta karar verilir.
   }, []);
-
-  const lines: [string, string][] = [
-    [t('tx.income'), formatMoney(s.income)],
-    [t('txs.spending'), formatMoney(s.spending)],
-    [t('rep.net'), formatMoney(r.net, { sign: true })],
-  ];
-  if (s.contributions) lines.push([t('home.statInvest'), formatMoney(s.contributions)]);
-  if (b.budget !== null) lines.push([t('nav.budget'), `${formatMoney(b.spent)} / ${formatMoney(b.budget)}`]);
-  if (r.topCategory) lines.push([t('rc.top'), `${cats.get(r.topCategory.id) ? catName(cats.get(r.topCategory.id)) : '—'} · ${formatMoney(r.topCategory.amount)}`]);
-  if (r.spendingChange !== null) lines.push([t('rc.vsPrev'), formatMoney(r.spendingChange, { sign: true })]);
-  lines.push([t('rc.activeDays'), t('common.days', { n: r.activeDays })]);
 
   const tiles: TileData[] = [
     { kind: 'income', label: t('tx.income'), value: s.income },
@@ -87,58 +79,52 @@ export function ReportCardSheet({ month }: { month: string }) {
   async function share() {
     setBusy(true);
     try {
-      const W = 1080, H = 1350;
-      const c = document.createElement('canvas');
-      c.width = W;
-      c.height = H;
-      const g = c.getContext('2d')!;
-      g.fillStyle = '#F4EFE6';
-      g.fillRect(0, 0, W, H);
-      g.fillStyle = '#FFFDF8';
-      g.beginPath();
-      g.roundRect(60, 60, W - 120, H - 120, 40);
-      g.fill();
-      g.fillStyle = '#7D7567';
-      g.font = '700 34px "Atkinson Hyperlegible Next Variable", system-ui, sans-serif';
-      g.fillText(t('rc.imageHeader'), 120, 160);
-      g.fillStyle = '#23201B';
-      g.font = '800 84px "Bricolage Grotesque Variable", system-ui, sans-serif';
-      g.fillText(monthLabel(month), 120, 260);
-      // Maskot
-      const svg = mascotRef.current?.querySelector('svg');
-      if (svg) {
-        const xml = new XMLSerializer().serializeToString(svg);
-        const img = new Image();
-        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
-        await img.decode();
-        g.imageSmoothingEnabled = false;
-        g.drawImage(img, W - 120 - 300, 140, 300, 244);
+      // Ekrandaki karnenin aynısı: simgeler ekrandaki SVG'lerden alınır, tutarlar formatMoney ile (gizle modunda maskeli).
+      const root = cardRef.current;
+      const svgs = (sel: string) => [...(root?.querySelectorAll(sel) ?? [])].map((el) => el.querySelector('svg'));
+      const tileIcons = svgs('.tile__icon');
+      const keyIcons = svgs('.donut__key i');
+      const chipIcons = svgs('.week__chips .chip-soft');
+      const slices = donutSlices(catRows, 5);
+      const byId = new Map(catRows.map((x) => [x.id, x]));
+      const chips: CardImageInput['chips'] = [];
+      if (r.topCategory) {
+        const c = cats.get(r.topCategory.id);
+        chips.push({ text: `${t('rc.top')}: ${c ? catName(c) : '—'} · ${formatMoney(r.topCategory.amount)}`, color: c?.color ?? null, icon: chipIcons[0] ?? null });
       }
-      let y = 430;
-      g.font = '600 40px "Atkinson Hyperlegible Next Variable", system-ui, sans-serif';
-      for (const [k, v] of lines) {
-        g.fillStyle = '#5B5448';
-        g.textAlign = 'left';
-        g.fillText(k, 120, y);
-        g.fillStyle = '#23201B';
-        g.font = '800 42px "Bricolage Grotesque Variable", system-ui, sans-serif';
-        g.textAlign = 'right';
-        g.fillText(v, W - 120, y);
-        g.font = '600 40px "Atkinson Hyperlegible Next Variable", system-ui, sans-serif';
-        g.strokeStyle = '#E2D9C8';
-        g.setLineDash([10, 10]);
-        g.beginPath();
-        g.moveTo(120, y + 28);
-        g.lineTo(W - 120, y + 28);
-        g.stroke();
-        y += 92;
-      }
-      g.setLineDash([]);
-      g.textAlign = 'left';
-      g.fillStyle = '#C4542F';
-      g.font = '700 36px "Atkinson Hyperlegible Next Variable", system-ui, sans-serif';
-      wrap(g, `${m.name}: ${comment}`, 120, Math.min(y + 30, H - 220), W - 240, 48);
-      const blob = await new Promise<Blob>((res, rej) => c.toBlob((x) => (x ? res(x) : rej(new Error('png'))), 'image/png'));
+      if (r.spendingChange !== null) chips.push({ text: `${t('rc.vsPrev')}: ${formatMoney(r.spendingChange, { sign: true })}`, color: null, icon: null });
+      const notes: string[] = [];
+      if (b.budget !== null && b.usedPct !== null) notes.push(t('rc.usedPct', { pct: pctForm(b.usedPct, 'acc') }));
+      if (r.biggestExpense) notes.push(`${t('rc.biggest')} ${r.biggestExpense.note || catName(cats.get(r.biggestExpense.categoryId ?? ''))} · ${formatMoney(r.biggestExpense.amount)} (${shortDate(r.biggestExpense.date)})`);
+      const blob = await renderReportCard({
+        header: t('rc.imageHeader'),
+        title: monthLabel(month),
+        mascotSvg: mascotRef.current?.querySelector('svg') ?? null,
+        mascotName: m.name,
+        cheer: within ? t('rc.celebrate') : null,
+        comment,
+        tiles: tiles.map((x, i) => ({ kind: x.kind as CardTileKind, label: x.label, value: formatMoney(x.value, { sign: x.sign }), icon: tileIcons[i] ?? null })),
+        budget: b.budget !== null ? { label: t('nav.budget'), text: `${formatMoney(b.spent)} / ${formatMoney(b.budget)}`, pct: b.budget > 0 ? Math.round((b.spent / b.budget) * 100) : 0 } : null,
+        categories: slices.length
+          ? {
+              title: t('viz.categories'),
+              centerLabel: t('donut.total'),
+              centerValue: formatMoney(slices.reduce((a, x) => a + x.value, 0), { compact: true }),
+              slices: slices.map((x, i) => ({
+                ...x,
+                label: x.id === REST_ID ? t('donut.rest', { n: x.rest!.length }) : byId.get(x.id)?.name ?? '',
+                pct: pctPlain(pctOf(x.share)),
+                icon: keyIcons[i] ?? null,
+              })),
+            }
+          : null,
+        days: {
+          title: `${t('rc.activeDays')} · ${t('common.days', { n: r.activeDays })}`,
+          on: Array.from({ length: daysInMonth(month) }, (_, i) => activeSet.has(`${month}-${String(i + 1).padStart(2, '0')}`)),
+        },
+        chips,
+        notes,
+      });
       const r2 = await shareImage(`cep-defteri-karne-${month}.png`, blob);
       if (r2 === 'downloaded') showToast(t('rc.downloaded'));
     } catch {
@@ -162,7 +148,7 @@ export function ReportCardSheet({ month }: { month: string }) {
         </div>
       }
     >
-      <div className="rcard">
+      <div className="rcard" ref={cardRef}>
         <div className={`rcard__mascot ${party ? 'rcard__mascot--party' : ''}`} ref={mascotRef}>
           <Mascot who={m.who} mood={mood} outfit="scholar" size={140} idle={false} lang={m.lang} name={m.name} />
         </div>
@@ -196,16 +182,3 @@ export function ReportCardSheet({ month }: { month: string }) {
   );
 }
 
-function wrap(g: CanvasRenderingContext2D, text: string, x: number, y: number, max: number, lh: number) {
-  const words = text.split(' ');
-  let line = '';
-  for (const w of words) {
-    const t = line ? line + ' ' + w : w;
-    if (g.measureText(t).width > max && line) {
-      g.fillText(line, x, y);
-      line = w;
-      y += lh;
-    } else line = t;
-  }
-  if (line) g.fillText(line, x, y);
-}

@@ -15,4 +15,9 @@ export const polishEn = {
   'swipe.delete': "Delete",
   'swipe.duplicate': "Duplicate",
   'rc.celebrate': "Stayed within budget!",
+  'rate.title': "{name}: We've been at this for a few days!",
+  'rate.body': "Would you share a few words about Cep Defteri on the Play Store? We read every review; that's how the app gets better.",
+  'rate.go': "Rate on Play",
+  'rate.later': "Later",
+  'rate.thanks': "Thank you! {name} is very happy.",
 } as const;

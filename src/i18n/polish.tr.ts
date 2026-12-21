@@ -15,4 +15,9 @@ export const polishTr = {
   'swipe.delete': "Sil",
   'swipe.duplicate': "Kopyala",
   'rc.celebrate': "Bütçe içinde kalındı!",
+  'rate.title': "{name}: Birkaç gündür birlikteyiz!",
+  'rate.body': "Cep Defteri hakkında ne düşündüğünü Play Store'da birkaç kelimeyle yazar mısın? Her yorumu okuyoruz; uygulama onlarla gelişiyor.",
+  'rate.go': "Play'de puanla",
+  'rate.later': "Sonra",
+  'rate.thanks': "Teşekkürler! {name} çok sevindi.",
 } as const;
