@@ -28,6 +28,7 @@ import { go, openSheet } from '../ui/nav';
 import { useData, useLookups } from '../ui/hooks';
 import { ACCOUNT_ICONS } from '../ui/icons';
 import { BackupReminderCard } from '../native/BackupReminder';
+import { RateNudgeCard } from '../native/RateNudge';
 import { Sky } from '../ui/Sky';
 import { GuideInvite } from '../guide/Invite';
 
@@ -150,6 +151,7 @@ export function Home() {
 
       <GuideInvite />
       <BackupReminderCard />
+      <RateNudgeCard />
 
       <div className="home-grid">
         <section className="card receipt" aria-labelledby="avail-h">

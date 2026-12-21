@@ -1,0 +1,38 @@
+/* Ana ekrandaki puanlama kartı: maskot + kısa, tarafsız istek. */
+.rate-nudge {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  color: var(--ink);
+}
+.rate-nudge__mascot {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.rate-nudge__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rate-nudge__title {
+  margin: 0;
+  font-weight: 700;
+}
+.rate-nudge__why {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+.rate-nudge__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}

@@ -71,6 +71,72 @@ export async function maybeAskReview(data: Data, mode: 'real' | 'demo', now = Da
   }
 }
 
+/*
+ * Maskotun puanlama kartı (ana ekran). Google'ın penceresini kota ya da kurulum kaynağı yüzünden hiç görmeyen
+ * kullanıcı için: en az 2 gün ve 5 kayıttan sonra maskot tarafsız bir dille Play'de yorum ister; düğme Play Store
+ * sayfasını açar (her zaman çalışır). Google'ın kuralı gereği "beğendin mi / 5 yıldız verir misin" diye sorulmaz,
+ * yalnız mutlu kullanıcıya yönlendirme yapılmaz. "Sonra" bir hafta susturur; üç "Sonra"dan sonra bir daha çıkmaz.
+ * Durum veri dışında ayrı bir anahtarda tutulur (cep-defteri:v1:* kayıtlarına dokunmaz).
+ */
+const NUDGE_KEY = 'cep-defteri:rate';
+export const NUDGE_LATER_DAYS = 7;
+export const NUDGE_MAX_LATER = 3;
+
+export interface NudgeState {
+  done: boolean;
+  laterUntil: number | null;
+  laters: number;
+}
+
+export function readNudge(): NudgeState {
+  try {
+    const o = JSON.parse(localStorage.getItem(NUDGE_KEY) ?? '{}') as Partial<NudgeState>;
+    return {
+      done: o.done === true,
+      laterUntil: typeof o.laterUntil === 'number' ? o.laterUntil : null,
+      laters: typeof o.laters === 'number' ? o.laters : 0,
+    };
+  } catch {
+    return { done: false, laterUntil: null, laters: 0 };
+  }
+}
+function writeNudge(st: NudgeState) {
+  try {
+    localStorage.setItem(NUDGE_KEY, JSON.stringify(st));
+  } catch {
+    /* depo yoksa yalnız bu oturumda gizlenir */
+  }
+}
+
+/** Maskotun puanlama kartı gösterilmeli mi (saf). */
+export function rateNudgeDue(data: Data, mode: 'real' | 'demo', native: boolean, st: NudgeState, askedAt: number | null, now: number): boolean {
+  if (!native || mode !== 'real' || data.accounts.length === 0) return false;
+  if (st.done || st.laters >= NUDGE_MAX_LATER) return false;
+  if (st.laterUntil !== null && now < st.laterUntil) return false;
+  const since = Math.min(...data.accounts.map((a) => a.createdAt));
+  if (now - since < REVIEW_MIN_DAYS * DAY || data.txs.length < REVIEW_MIN_TXS) return false;
+  // Google'ın penceresi son bir gün içinde istendiyse aynı gün ikinci kez sorulmaz.
+  return askedAt === null || now - askedAt >= DAY;
+}
+
+/** Kartın o anki durumu (yerel depodan). */
+export function rateNudgeSnapshot(): { st: NudgeState; askedAt: number | null } {
+  return { st: readNudge(), askedAt: read().reviewAskedAt };
+}
+
+/** "Sonra": bir hafta sus. */
+export function rateNudgeLater(now = Date.now()): void {
+  const st = readNudge();
+  writeNudge({ ...st, laters: st.laters + 1, laterUntil: now + NUDGE_LATER_DAYS * DAY });
+}
+
+/** "Play'de puanla": kart bir daha çıkmaz, Google'ın penceresi de 120 gün sorulmaz; Play Store sayfası açılır. */
+export async function rateNudgeGo(now = Date.now()): Promise<void> {
+  writeNudge({ ...readNudge(), done: true });
+  write({ reviewAskedAt: now });
+  await openStorePage();
+}
+
 /** Arka plandan dönüşte Play'e yeniden sormak için en az bu kadar uzak kalınmış olmalı (dosya seçici gibi kısa ayrılışlar sayılmaz). */
 export const RETURN_MIN_AWAY_MS = 20_000;
 /** Play'in güncelleme penceresinden sonuç bu sürede gelmezse kaybolmuş sayılır (yeni denetimler engellenmesin). */
