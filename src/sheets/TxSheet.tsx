@@ -4,6 +4,8 @@ import { isAssetUnit } from '../domain/assets';
 import { maybeAskReview } from '../native/playStore';
 import { mascotMood } from '../domain/mood';
 import type { ID, PlanRef, Tx } from '../domain/types';
+import type { Money } from '../domain/money';
+import { isCard } from '../domain/card';
 import * as A from '../domain/actions';
 import { addDays, diffDays, type ISODate } from '../domain/dates';
 import { catName, dueLabel, formatMoney, lower, parseMoney, pctPlain, shortDate } from '../i18n/format';
@@ -16,7 +18,7 @@ import { commit, getState } from '../store/store';
 import { closeSheet, openSheet, type SheetState } from '../ui/nav';
 import { discardTxDraft, stashTxDraft, takeTxDraft, type TxSnap } from './txDraft';
 import { Chip, FormError, MoneyInput, Segmented, Sheet, inputFromMoney } from '../ui/kit';
-import { CatIcon, ACCOUNT_ICONS } from '../ui/icons';
+import { CatIcon, accountIcon } from '../ui/icons';
 import { categoryOrder, dailyAccounts, frequentTemplates, useData, useLookups } from '../ui/hooks';
 import { quickAmounts } from '../domain/smart';
 
@@ -36,7 +38,7 @@ function tabOf(tx: Tx, accounts: Map<ID, import('../domain/types').Account>): { 
   return { tab: tx.type === 'income' ? 'income' : 'expense', dir: 'in' };
 }
 
-export function TxSheet({ txId, preset }: { txId?: ID; preset?: { type?: string; direction?: 'in' | 'out'; accountId?: ID; personId?: ID; paidByPerson?: boolean; unit?: string } }) {
+export function TxSheet({ txId, preset }: { txId?: ID; preset?: { type?: string; direction?: 'in' | 'out'; accountId?: ID; personId?: ID; paidByPerson?: boolean; unit?: string; toAccountId?: ID; amount?: Money } }) {
   const T = useT();
   const { data, today } = useData();
   const { accounts, cats } = useLookups(data);
@@ -56,10 +58,12 @@ export function TxSheet({ txId, preset }: { txId?: ID; preset?: { type?: string;
   const newDaily = newAcc && daily.some((d) => d.account.id === newAcc.id) ? newAcc.id : undefined;
   const pick = <K extends keyof TxSnap>(k: K, orig: TxSnap[K]): TxSnap[K] => (rs ? rs[k] : orig);
 
+  // "Borcu öde" (kredi kartı): transfer hedefi hazır gelir.
+  const presetTo = !editing && preset?.toAccountId && daily.some((d) => d.account.id === preset.toAccountId) ? preset.toAccountId : undefined;
   const init = editing ? tabOf(editing, accounts) : { tab: ((preset?.type === 'invest' ? 'invest' : preset?.type) as Tab) ?? 'expense', dir: preset?.direction ?? 'in' };
   const [tab, setTab] = useState<Tab>(pick('tab', init.tab) as Tab);
   const [dir, setDir] = useState<'in' | 'out'>(pick('dir', init.dir));
-  const [amount, setAmount] = useState(pick('amount', editing ? inputFromMoney(editing.amount) : ''));
+  const [amount, setAmount] = useState(pick('amount', editing ? inputFromMoney(editing.amount) : preset?.amount ? inputFromMoney(preset.amount) : ''));
   const [categoryId, setCategoryId] = useState<ID | null>(newCat && newCat.kind === (pick('tab', '') === 'income' ? 'income' : 'expense') ? newCat.id : pick('categoryId', editing?.categoryId ?? null));
   const initDaily = editing
     ? (init.tab === 'invest' && init.dir === 'out') || (init.tab === 'debt' && init.dir === 'in')
@@ -67,7 +71,10 @@ export function TxSheet({ txId, preset }: { txId?: ID; preset?: { type?: string;
       : editing.accountId
     : preset?.paidByPerson && preset.personId
       ? preset.personId
-      : defaultAcc;
+      : presetTo && defaultAcc === presetTo
+        // Kart ödemesi: kaynak, kartın kendisi olamaz; ilk kart olmayan günlük hesap.
+        ? daily.find((d) => d.account.id !== presetTo && !isCard(d.account))?.account.id ?? daily.find((d) => d.account.id !== presetTo)?.account.id ?? ''
+        : defaultAcc;
   const newPerson = newAcc && isPerson(newAcc) ? newAcc.id : undefined;
   const [personId, setPersonId] = useState<ID>(
     (rs?.target !== 'splitPerson' && newPerson) ||
@@ -82,7 +89,7 @@ export function TxSheet({ txId, preset }: { txId?: ID; preset?: { type?: string;
   const [tagInput, setTagInput] = useState(pick('tagInput', ''));
   const [accountId, setAccountId] = useState<ID>((newDaily && rs?.target !== 'toAccountId' && rs?.target !== 'invId' ? newDaily : undefined) ?? pick('accountId', initDaily));
   const otherDaily = daily.find((d) => d.account.id !== defaultAcc)?.account.id ?? '';
-  const [toAccountId, setToAccountId] = useState<ID>((newDaily && rs?.target === 'toAccountId' ? newDaily : undefined) ?? pick('toAccountId', editing?.type === 'transfer' && init.tab === 'transfer' ? editing.toAccountId! : otherDaily));
+  const [toAccountId, setToAccountId] = useState<ID>((newDaily && rs?.target === 'toAccountId' ? newDaily : undefined) ?? pick('toAccountId', editing?.type === 'transfer' && init.tab === 'transfer' ? editing.toAccountId! : presetTo ?? otherDaily));
   const [invId, setInvId] = useState<ID>(
     (newAcc && isInvestment(newAcc) ? newAcc.id : undefined) ?? pick('invId', editing && init.tab === 'invest' ? (init.dir === 'in' ? editing.toAccountId! : editing.accountId) : preset?.accountId && isInvestment(accounts.get(preset.accountId)) ? preset.accountId : invAccounts[0]?.id ?? ''),
   );
@@ -283,7 +290,7 @@ export function TxSheet({ txId, preset }: { txId?: ID; preset?: { type?: string;
       {daily
         .filter((d) => d.account.id !== exclude)
         .map(({ account, balance }) => {
-          const I = ACCOUNT_ICONS[account.kind];
+          const I = accountIcon(account);
           return (
             <Chip key={account.id} on={value === account.id} onClick={() => set(account.id)}>
               <I size={16} aria-hidden /> {account.name} {!hide && <span className="chip__meta">{formatMoney(balance)}</span>}

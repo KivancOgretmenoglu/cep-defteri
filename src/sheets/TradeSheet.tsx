@@ -21,7 +21,7 @@ import { mascotEvent } from '../mascot/events';
 import { commit } from '../store/store';
 import { fetchStockQuote, refreshPrices, usePrices } from '../store/prices';
 import { stockName, useStockList } from '../store/stockList';
-import { ACCOUNT_ICONS } from '../ui/icons';
+import { accountIcon } from '../ui/icons';
 import { Chip, FormError, MoneyInput, Segmented, Sheet } from '../ui/kit';
 import { closeSheet, openSheet } from '../ui/nav';
 import { dailyAccounts, useData } from '../ui/hooks';
@@ -323,7 +323,7 @@ export function TradeSheet({ side: side0, accountId: acc0, unit: unit0 }: { side
           ) : (
             <div className="chip-row" role="group" aria-label={T(side === 'buy' ? 'trade.fromAcc' : 'trade.toAcc')}>
               {daily.map(({ account: a, balance }) => {
-                const I = ACCOUNT_ICONS[a.kind];
+                const I = accountIcon(a);
                 return (
                   <Chip key={a.id} on={dailyId === a.id} onClick={() => setDailyId(a.id)}>
                     <I size={16} aria-hidden /> {a.name} {!hide && <span className="chip__meta">{formatMoney(balance)}</span>}

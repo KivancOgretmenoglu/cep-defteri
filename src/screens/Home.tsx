@@ -26,7 +26,8 @@ import { Rings } from '../ui/Rings';
 import { TxRow } from '../ui/TxRow';
 import { go, openSheet } from '../ui/nav';
 import { useData, useLookups } from '../ui/hooks';
-import { ACCOUNT_ICONS } from '../ui/icons';
+import { accountIcon } from '../ui/icons';
+import { cardSummary } from '../ui/cardSummary';
 import { BackupReminderCard } from '../native/BackupReminder';
 import { RateNudgeCard } from '../native/RateNudge';
 import { Sky } from '../ui/Sky';
@@ -283,12 +284,15 @@ export function Home() {
           {dailyAccs.length === 0 && invAccs.length === 0 && <p className="muted">{t('home.noAccounts')}</p>}
           <ul className="acc-list">
             {dailyAccs.map((a) => {
-              const I = ACCOUNT_ICONS[a.kind];
+              const I = accountIcon(a);
               return (
                 <li key={a.id}>
                   <button className="acc-row" onClick={() => go('tx', { filter: { accountId: a.id } })}>
                     <I size={18} aria-hidden />
-                    <span className="acc-row__name">{a.name}{a.archived && <small> {t('home.archivedTag')}</small>}</span>
+                    <span className="acc-row__name">
+                      {a.name}{a.archived && <small> {t('home.archivedTag')}</small>}
+                      {a.card && <small>{cardSummary(t, a.card, cashBalance(data, a.id), today)}</small>}
+                    </span>
                     <Amount value={cashBalance(data, a.id)} hide={hide} animate />
                   </button>
                 </li>

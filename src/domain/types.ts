@@ -1,6 +1,7 @@
 import type { Money } from './money';
 import type { ISODate } from './dates';
 import type { AssetAccount, AssetUnit } from './assets';
+import type { CardInfo } from './card';
 
 export type ID = string;
 
@@ -34,6 +35,11 @@ export interface Account {
    * openingBalance = Σ qty × price. Yoksa klasik TL hesabıdır. Kaydı olan hesapta mod değiştirilemez.
    */
   asset?: AssetAccount;
+  /**
+   * Yalnız banka hesabı: kredi kartı (limit, son ödeme günü). Kart ayrı bir tür değildir ki eski sürümler de
+   * okuyabilsin (bkz. src/domain/card.ts); bu alanı bilmeyen sürüm onu sıradan banka hesabı olarak gösterir.
+   */
+  card?: CardInfo;
   archived?: boolean;
   createdAt: number;
 }

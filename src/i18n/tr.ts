@@ -18,6 +18,7 @@ import { guideTr } from './guide.tr';
 import { polishTr } from './polish.tr';
 import { emptyTr } from './empty.tr';
 import { accdelTr } from './accdel.tr';
+import { cardTr } from './card.tr';
 
 export const tr = {
   ...hintsTr,
@@ -271,7 +272,7 @@ export const tr = {
   'set.restoreReplaceCurrent': "Bu yedek şu anki verilerinin yerine geçecek. Mevcut veri, geri alabilmen için cihazda saklanır.",
   'set.restoreConfirm': "Geri yükle",
   'set.demoStarted': "Örnek verilerle açıldı. Gerçek kayıtların ayrı ve dokunulmadan duruyor.",
-  'set.creditCardNote': "Kredi kartı henüz ayrı bir hesap türü değil. Kartla yaptığın harcamayı, borcu ödediğin banka hesabından gider olarak girmen yeterli; böylece iki kez sayılmaz.",
+  'set.creditCardNote': "Kredi kartlarını ayrı hesap olarak ekleyebilirsin (Ekle → Kredi kartı), istediğin kadar. Kartla yapılan harcamayı karttan gider olarak gir; borcu ödediğinde bankadan karta transfer yap. Böylece hiçbir şey iki kez sayılmaz.",
   'set.categories': "Kategoriler",
   'set.catKind': "Kategori türü",
   'set.incomeSource': "Gelir kaynağı",
@@ -1066,5 +1067,6 @@ export const tr = {
   ...polishTr,
   ...emptyTr,
   ...accdelTr,
+  ...cardTr,
   // @end
 } satisfies Record<string, Entry>;

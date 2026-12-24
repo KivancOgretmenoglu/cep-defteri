@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import type { ID, TxType } from '../domain/types';
 import type { MonthKey } from '../domain/dates';
+import type { Money } from '../domain/money';
 
 export type Screen = 'home' | 'tx' | 'budget' | 'invest' | 'reports' | 'settings' | 'balance' | 'people';
 export const SCREENS: Screen[] = ['home', 'tx', 'budget', 'invest', 'reports', 'settings', 'balance', 'people'];
@@ -25,7 +26,7 @@ export interface PlanPrefill {
 }
 
 export type SheetState =
-  | { kind: 'add'; preset?: { type?: TxType | 'invest' | 'debt'; direction?: 'in' | 'out'; accountId?: ID; personId?: ID; paidByPerson?: boolean; unit?: string } }
+  | { kind: 'add'; preset?: { type?: TxType | 'invest' | 'debt'; direction?: 'in' | 'out'; accountId?: ID; personId?: ID; paidByPerson?: boolean; unit?: string; toAccountId?: ID; amount?: Money } }
   | { kind: 'edit'; txId: ID }
   | { kind: 'refund'; txId: ID }
   | { kind: 'confirm'; planId: ID; due: string }
@@ -34,7 +35,7 @@ export type SheetState =
   | { kind: 'reportCard'; month: string }
   /** Ayın ilk günlerinde maskottan mektup (biten ay) */
   | { kind: 'letter'; month: string }
-  | { kind: 'account'; accountId?: ID; kindPreset?: 'investment' | 'person' }
+  | { kind: 'account'; accountId?: ID; kindPreset?: 'investment' | 'person' | 'card' }
   | { kind: 'plan'; planId?: ID; preset?: 'expense' | 'income' | 'transfer'; draft?: PlanPrefill }
   | { kind: 'valuation'; accountId: ID; unit?: string }
   /** Yatırım hesabındaki bir türün (altın, hisse, fon…) ayrıntısı */

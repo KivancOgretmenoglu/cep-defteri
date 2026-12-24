@@ -3,6 +3,7 @@
  * geçersiz girişte ActionError fırlatır. Bakiye/rapor gibi türetilmiş değerler saklanmaz,
  * bu yüzden düzenleme ve silme her şeyi kendiliğinden tutarlı günceller.
  */
+import { cleanCard, isCardInfo, type CardInfo } from './card';
 import { isBirthday } from './special';
 import type { Account, Category, Data, Goal, ID, Lang, Plan, PlanRef, Settings, Tx, TxType, Valuation } from './types';
 import { translate, type Key, type Vars } from '../i18n/core';
@@ -247,6 +248,8 @@ export interface AccountDraft {
    * birim fiyat; boş olabilir). Yoksa/null ise TL hesabı. openingBalance kalemlerden hesaplanır.
    */
   asset?: { opening: AssetLot[] } | null;
+  /** Yalnız banka: kredi kartı bilgisi (src/domain/card.ts). Yoksa/null ise sıradan banka hesabı. */
+  card?: CardInfo | null;
 }
 
 /** Varlık hesabında açılış değeri Σ miktar × fiyattır; taslaktaki openingBalance yok sayılır. */
@@ -270,6 +273,11 @@ function validateAccount(data: Data, d: AccountDraft, editing?: Account) {
   if (!isISODate(d.openingDate)) fail('err.startDateInvalid');
   if (d.priorContribution != null && (!isMoney(d.priorContribution) || d.priorContribution < 0))
     fail('err.priorInvalid');
+  if (d.card) {
+    if (d.kind !== 'bank') fail('err.cardKind');
+    if (d.card.limit != null && (!isMoney(d.card.limit) || d.card.limit <= 0)) fail('err.cardLimit');
+    if (d.card.dueDay != null && !isCardInfo({ dueDay: d.card.dueDay })) fail('err.cardDueDay');
+  }
   if (d.asset) {
     if (d.kind !== 'investment' || !Array.isArray(d.asset.opening)) fail('err.assetInvalid');
     for (const l of d.asset.opening) {
@@ -295,7 +303,9 @@ export function addAccount(data: Data, d: AccountDraft, now = Date.now()): { dat
   if (d.kind === 'investment') account.priorContribution = d.priorContribution ?? null;
   const af = assetFields(d);
   if (af) Object.assign(account, af);
-  const settings = !data.settings.lastAccountId && (d.kind === 'bank' || d.kind === 'cash') ? { ...data.settings, lastAccountId: account.id } : data.settings;
+  if (d.kind === 'bank' && d.card) account.card = cleanCard(d.card);
+  // Varsayılan hesap ilk banka/nakit hesabıdır; kredi kartı varsayılan olmaz.
+  const settings = !data.settings.lastAccountId && ((d.kind === 'bank' && !d.card) || d.kind === 'cash') ? { ...data.settings, lastAccountId: account.id } : data.settings;
   return { data: { ...data, accounts: [...data.accounts, account], settings }, account };
 }
 
@@ -332,6 +342,8 @@ export function updateAccount(data: Data, id: ID, d: AccountDraft): Data {
   if (d.kind === 'investment') next.priorContribution = d.priorContribution ?? null;
   else delete next.priorContribution;
   delete next.asset;
+  delete next.card;
+  if (d.kind === 'bank' && d.card) next.card = cleanCard(d.card);
   const af = assetFields(d);
   if (af) {
     Object.assign(next, af);

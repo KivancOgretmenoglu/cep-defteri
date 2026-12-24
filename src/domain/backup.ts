@@ -1,4 +1,5 @@
 /** Yedek (JSON) ve CSV dışa aktarma. Geri yükleme, veriyi kullanmadan önce baştan sona doğrular. */
+import { isCardInfo } from './card';
 import { unlockedOf } from '../mascot/secret';
 import type { Data, Lang, Tx } from './types';
 import { translator, type Key, type Vars } from '../i18n/core';
@@ -76,6 +77,8 @@ export function parseBackup(text: string, lang: Lang = 'tr'): Result {
     // Altın/döviz hesabı (isteğe bağlı; eski tek birimli biçim yukarıda çevrildi)
     if (a.asset !== undefined && (!isAssetAccount(a.asset) || a.kind !== 'investment')) return err('bk.asset');
     if (a.openingQty !== undefined || a.openingPrice !== undefined) return err('bk.asset');
+    // Kredi kartı bilgisi yalnız banka hesabında (src/domain/card.ts); bozuksa onarım yolunda atılır, hesap kalır.
+    if (a.card !== undefined && (!isCardInfo(a.card) || a.kind !== 'bank')) return err('bk.account');
     if (accIds.has(a.id)) return err('bk.dupAccount');
     accIds.add(a.id);
   }
@@ -203,6 +206,7 @@ function salvage(text: string): { data: Data; dropped: number } | null {
     if (x.priorContribution != null && !isMoney(x.priorContribution)) x.priorContribution = null;
     delete x.openingQty;
     delete x.openingPrice;
+    if (x.card !== undefined && (x.kind !== 'bank' || !isCardInfo(x.card))) delete x.card;
     if (x.asset !== undefined) {
       if (x.kind !== 'investment' || !isObj(x.asset)) delete x.asset;
       else {

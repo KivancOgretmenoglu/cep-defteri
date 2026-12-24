@@ -1,0 +1,23 @@
+/** Credit card account (src/domain/card.ts) strings (spread into en.ts). */
+export const cardEn = {
+  'acc.kind.card': "Credit card",
+  'acc.kind.cardShort': "Card",
+  'card.addTitle': "Add credit card",
+  'card.editTitle': "Edit card",
+  'card.ph': "e.g. Travel card",
+  'card.debtLabel': "Current card balance owed",
+  'card.debtHint': "What the card owed on the day you start tracking. Leave empty if nothing.",
+  'card.limit': "Credit limit (optional)",
+  'card.dueDay': "Payment due day (optional)",
+  'card.dueDayHint': "Which day of the month do you pay? E.g. 15",
+  'card.dueDayPh': "e.g. 15",
+  'card.howUse': "Log card purchases as expenses from this card. When you pay the card, add a transfer from your bank to the card; nothing is counted twice.",
+  'card.debtNow': "Card balance owed: {amount}",
+  'card.noDebt': "Nothing owed on the card",
+  'card.remaining': "Available credit: {amount}",
+  'card.due': "Payment due: {date}",
+  'card.pay': "Pay card",
+  'err.cardKind': "A credit card can only be kept as a bank account.",
+  'err.cardLimit': "The credit limit must be more than zero.",
+  'err.cardDueDay': "The payment due day must be a day between 1 and 31.",
+} as const;
