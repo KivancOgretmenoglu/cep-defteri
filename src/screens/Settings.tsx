@@ -14,7 +14,8 @@ import * as storage from '../store/storage';
 import { SectionHead, Segmented } from '../ui/kit';
 import { go, openSheet } from '../ui/nav';
 import { useData } from '../ui/hooks';
-import { CatIcon, ACCOUNT_ICONS } from '../ui/icons';
+import { CatIcon, accountIcon } from '../ui/icons';
+import { cardSummary } from '../ui/cardSummary';
 import { SecuritySettings, NotificationSettings, AutoBackupSettings, WidgetSettings } from '../native/NativeSettings';
 import { appIconSupported, followIcon } from '../native/appIcon';
 import { MascotSettings } from '../mascot/MascotSettings';
@@ -47,7 +48,7 @@ export function Settings() {
           <SectionHead id="s-acc" title={t('home.accounts')} action={<button className="link" onClick={() => openSheet({ kind: 'account' })}><Plus size={16} /> {t('common.add')}</button>} />
           <ul className="acc-list">
             {data.accounts.map((a) => {
-              const I = ACCOUNT_ICONS[a.kind];
+              const I = accountIcon(a);
               const val = a.kind === 'investment' ? investmentState(data, a.id, priceBook)!.currentValue : cashBalance(data, a.id);
               return (
                 <li key={a.id}>
@@ -55,7 +56,7 @@ export function Settings() {
                     <I size={18} aria-hidden />
                     <span className="acc-row__name">
                       {a.name}
-                      <small>{a.kind === 'bank' ? t('acc.kind.bank') : a.kind === 'cash' ? t('acc.kind.cash') : a.kind === 'person' ? (val > 0 ? `${t('acc.kind.person')} · ${t('people.owesYou')}` : val < 0 ? `${t('acc.kind.person')} · ${t('people.youOweThem')}` : t('acc.kind.person')) : t('acc.kind.investment')}{a.archived ? ` · ${t('common.archived')}` : ''}</small>
+                      <small>{a.kind === 'bank' && a.card ? cardSummary(t, a.card, val, today) : a.kind === 'bank' ? t('acc.kind.bank') : a.kind === 'cash' ? t('acc.kind.cash') : a.kind === 'person' ? (val > 0 ? `${t('acc.kind.person')} · ${t('people.owesYou')}` : val < 0 ? `${t('acc.kind.person')} · ${t('people.youOweThem')}` : t('acc.kind.person')) : t('acc.kind.investment')}{a.archived ? ` · ${t('common.archived')}` : ''}</small>
                     </span>
                     <span className={a.kind === 'investment' ? 'tone-invest' : ''}>{a.kind === 'person' ? formatMoney(Math.abs(val)) : data.settings.hideTotals ? hiddenMoney() : formatMoney(val)}</span>
                     <ChevronRight size={16} aria-hidden />

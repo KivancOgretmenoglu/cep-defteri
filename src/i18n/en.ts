@@ -15,6 +15,7 @@ import { guideEn } from './guide.en';
 import { polishEn } from './polish.en';
 import { emptyEn } from './empty.en';
 import { accdelEn } from './accdel.en';
+import { cardEn } from './card.en';
 
 export const en: Dict = {
   ...hintsEn,
@@ -268,7 +269,7 @@ export const en: Dict = {
   'set.restoreReplaceCurrent': "This backup will replace your current data. Your current data is kept on this device so you can undo.",
   'set.restoreConfirm': "Restore",
   'set.demoStarted': "Opened with sample data. Your real records are kept separately, untouched.",
-  'set.creditCardNote': "Credit cards aren't a separate account type yet. Just log card spending as an expense from the bank account you pay the card from, so nothing is counted twice.",
+  'set.creditCardNote': "You can add credit cards as accounts (Add → Credit card), as many as you like. Log card purchases as expenses from the card; when you pay it, add a transfer from your bank to the card. Nothing is counted twice.",
   'set.categories': "Categories",
   'set.catKind': "Category type",
   'set.incomeSource': "Income source",
@@ -1063,5 +1064,6 @@ export const en: Dict = {
   ...polishEn,
   ...emptyEn,
   ...accdelEn,
+  ...cardEn,
   // @end
 };

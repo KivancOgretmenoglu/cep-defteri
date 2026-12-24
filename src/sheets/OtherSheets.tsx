@@ -13,6 +13,7 @@ import { Chip, Field, FormError, MoneyInput, Segmented, Sheet, inputFromMoney } 
 import { CATEGORY_COLORS, CATEGORY_ICONS, CatIcon } from '../ui/icons';
 import { dailyAccounts, useData, useLookups } from '../ui/hooks';
 import { usePrices } from '../store/prices';
+import { cardDebt, cardRemaining, isCard, nextDueDate } from '../domain/card';
 import { AssetModePicker, OpeningLots, lotRowsFrom, newLotRow, parseLotRows, useManualPrice, type LotRow } from './AssetFields';
 
 const parseSigned = (raw: string) => {
@@ -24,13 +25,19 @@ const parseSigned = (raw: string) => {
 };
 
 // ───────────────────────── Hesap ─────────────────────────
-export function AccountSheet({ accountId, kindPreset }: { accountId?: ID; kindPreset?: 'investment' | 'person' }) {
+/** Hesap sayfasındaki tür seçimi: kredi kartı, kart bilgili bir banka hesabı olarak saklanır (src/domain/card.ts). */
+type AccKindUi = AccountKind | 'card';
+
+export function AccountSheet({ accountId, kindPreset }: { accountId?: ID; kindPreset?: 'investment' | 'person' | 'card' }) {
   const T = useT();
   const { data, today } = useData();
   const acc = accountId ? data.accounts.find((a) => a.id === accountId) : undefined;
   const used = acc ? A.isAccountUsed(data, acc.id) : false;
   const [name, setName] = useState(acc?.name ?? (kindPreset === 'investment' ? T('acc.defaultInvName') : ''));
-  const [kind, setKind] = useState<AccountKind>(acc?.kind ?? kindPreset ?? 'bank');
+  const [kind, setKind] = useState<AccKindUi>(acc ? (isCard(acc) ? 'card' : acc.kind) : kindPreset ?? 'bank');
+  // Kredi kartı: limit ve son ödeme günü (ikisi de isteğe bağlı)
+  const [cardLimit, setCardLimit] = useState(inputFromMoney(acc?.card?.limit ?? null));
+  const [dueDay, setDueDay] = useState(acc?.card?.dueDay != null ? String(acc.card.dueDay) : '');
   const [opening, setOpening] = useState(acc ? inputFromMoney(Math.abs(acc.openingBalance)) : '');
   // Kişi hesabında açılış yönü: + o bana borçlu, − ben ona borçluyum
   const [owesDir, setOwesDir] = useState<'none' | 'they' | 'me'>(acc?.kind === 'person' ? (acc.openingBalance > 0 ? 'they' : acc.openingBalance < 0 ? 'me' : 'none') : 'none');
@@ -55,12 +62,23 @@ export function AccountSheet({ accountId, kindPreset }: { accountId?: ID; kindPr
       asset = { opening: r.lots };
     }
     if (kind === 'person') ob = owesDir === 'none' ? 0 : owesDir === 'they' ? Math.abs(ob) : -Math.abs(ob);
+    // Kart: girilen tutar borçtur, bakiye eksidir.
+    let card: A.AccountDraft['card'] = null;
+    if (kind === 'card') {
+      ob = -Math.abs(ob);
+      const limit = cardLimit.trim() ? parseSigned(cardLimit) : null;
+      if (limit !== null && limit <= 0) return setErr(T('err.cardLimit'));
+      if (cardLimit.trim() && limit === null) return setErr(T('kit.amountFormat'));
+      const day = dueDay.trim() ? Number(dueDay.trim()) : null;
+      if (day !== null && (!Number.isInteger(day) || day < 1 || day > 31)) return setErr(T('err.cardDueDay'));
+      card = { limit, dueDay: day };
+    }
     let pc: number | null = null;
     if (kind === 'investment' && priorKnown) {
       pc = prior.trim() ? parseSigned(prior) : 0;
       if (pc === null || pc < 0) return setErr(T('acc.priorFormat'));
     }
-    const draft: A.AccountDraft = { name, kind, openingBalance: ob, openingDate, priorContribution: pc, asset };
+    const draft: A.AccountDraft = { name, kind: kind === 'card' ? 'bank' : kind, openingBalance: ob, openingDate, priorContribution: pc, asset, card };
     const e = acc ? commit((d) => A.updateAccount(d, acc.id, draft), T('acc.updated')) : commit((d) => A.addAccount(d, draft).data, T('acc.added', { name: name.trim() }));
     if (e) setErr(e);
     else closeSheet();
@@ -110,7 +128,7 @@ export function AccountSheet({ accountId, kindPreset }: { accountId?: ID; kindPr
 
   return (
     <Sheet
-      title={acc ? (kind === 'person' ? T('acc.editPerson') : T('inv.editAccount')) : kind === 'investment' ? T('home.addInvestAccount') : kind === 'person' ? T('people.addPerson') : T('home.addAccount')}
+      title={acc ? (kind === 'person' ? T('acc.editPerson') : kind === 'card' ? T('card.editTitle') : T('inv.editAccount')) : kind === 'investment' ? T('home.addInvestAccount') : kind === 'person' ? T('people.addPerson') : kind === 'card' ? T('card.addTitle') : T('home.addAccount')}
       onClose={closeSheet}
       footer={
         <div className="sheet-actions">
@@ -129,12 +147,13 @@ export function AccountSheet({ accountId, kindPreset }: { accountId?: ID; kindPr
       }
     >
       {!(acc && used) && (
-        <Segmented<AccountKind>
+        <Segmented<AccKindUi>
           label={T('acc.kindLabel')}
           value={kind}
           onChange={setKind}
           options={[
             { value: 'bank', label: T('acc.kind.bank') },
+            { value: 'card', label: T('acc.kind.cardShort') },
             { value: 'cash', label: T('acc.kind.cash') },
             { value: 'investment', label: T('acc.kind.investment') },
             { value: 'person', label: T('people.person') },
@@ -143,7 +162,7 @@ export function AccountSheet({ accountId, kindPreset }: { accountId?: ID; kindPr
       )}
       {kind === 'investment' && <AssetModePicker value={assetMode} onChange={setAssetMode} locked={assetLocked} />}
       <Field label={kind === 'person' ? T('acc.personName') : T('acc.name')}>
-        <input className="input" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder={kind === 'cash' ? T('acc.ph.cash') : kind === 'bank' ? T('acc.ph.bank') : kind === 'person' ? T('acc.ph.person') : T('acc.ph.inv')} />
+        <input className="input" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder={kind === 'cash' ? T('acc.ph.cash') : kind === 'card' ? T('card.ph') : kind === 'bank' ? T('acc.ph.bank') : kind === 'person' ? T('acc.ph.person') : T('acc.ph.inv')} />
       </Field>
       {kind === 'person' ? (
         <div className="callout">
@@ -158,6 +177,16 @@ export function AccountSheet({ accountId, kindPreset }: { accountId?: ID; kindPr
           </div>
           {haveSome && <OpeningLots rows={lotRows} onChange={setLotRows} />}
         </div>
+      ) : kind === 'card' ? (
+        <>
+          <MoneyInput label={T('card.debtLabel')} value={opening} onChange={(v) => setOpening(v)} allowZero placeholder="0" />
+          <p className="field__hint">{T('card.debtHint')}</p>
+          <MoneyInput label={T('card.limit')} value={cardLimit} onChange={setCardLimit} allowZero placeholder="" />
+          <Field label={T('card.dueDay')} hint={T('card.dueDayHint')}>
+            <input className="input" inputMode="numeric" maxLength={2} value={dueDay} placeholder={T('card.dueDayPh')} onChange={(e) => setDueDay(e.target.value.replace(/\D/g, ''))} />
+          </Field>
+          <p className="note-line">{T('card.howUse')}</p>
+        </>
       ) : (
       <MoneyInput
         label={kind === 'investment' ? T('acc.openingInv') : T('acc.opening')}
@@ -186,7 +215,18 @@ export function AccountSheet({ accountId, kindPreset }: { accountId?: ID; kindPr
         const b = cashBalance(data, acc.id);
         return <p className="note-line">{T('acc.personState', { state: b === 0 ? T('people.settled') : b > 0 ? T('acc.owesYouAmt', { amount: formatMoney(b) }) : T('acc.youOweAmt', { amount: formatMoney(-b) }) })}</p>;
       })()}
-      {balanceNow !== null && (
+      {balanceNow !== null && acc && isCard(acc) ? (
+        <div className="callout">
+          <p><b>{cardDebt(balanceNow) > 0 ? T('card.debtNow', { amount: formatMoney(cardDebt(balanceNow)) }) : T('card.noDebt')}</b></p>
+          {cardRemaining(acc.card!, balanceNow) !== null && <p className="note-line">{T('card.remaining', { amount: formatMoney(cardRemaining(acc.card!, balanceNow)!) })}</p>}
+          {nextDueDate(acc.card!, today) && <p className="note-line">{T('card.due', { date: shortDate(nextDueDate(acc.card!, today)!) })}</p>}
+          {cardDebt(balanceNow) > 0 && !acc.archived && (
+            <button className="btn btn--secondary btn--small" onClick={() => openSheet({ kind: 'add', preset: { type: 'transfer', toAccountId: acc.id, amount: cardDebt(balanceNow) } })}>
+              {T('card.pay')}
+            </button>
+          )}
+        </div>
+      ) : balanceNow !== null && (
         <p className="note-line">{T('acc.balanceNow', { amount: formatMoney(balanceNow) })}</p>
       )}
       {acc?.archived && <p className="note-line">{isInvestment(acc) ? T('accdel.archivedNoteInv') : T('acc.archivedNote')}</p>}

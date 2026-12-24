@@ -173,6 +173,7 @@ const CHIP_EMOJI: Record<string, string> = {
   shirt: '👕', heart: '❤️', gift: '🎁', dots: '🧾', grad: '🎓', hand: '🤝', briefcase: '💼', coffee: '☕', gym: '🏋️',
   pet: '🐾', plane: '✈️', game: '🎮', music: '🎵', laptop: '💻', pill: '💊', baby: '🍼', scissors: '✂️', car: '🚗',
   fuel: '⛽', sparkles: '✨', wallet: '👛', bank: '🏦', sprout: '🌱', cash: '💵',
+  lira: '₺', dollar: '💵', euro: '💶', pound: '💷', card: '💳',
 };
 
 /** Sık tekrarlanan giderlerden (ui/hooks.ts frequentTemplates) en fazla 3 çip. hidden: tutarsız etiket ("☕ Kahve"). */

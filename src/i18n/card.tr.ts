@@ -1,0 +1,23 @@
+/** Kredi kartı hesabı (src/domain/card.ts) metinleri (tr.ts'e yayılır). */
+export const cardTr = {
+  'acc.kind.card': "Kredi kartı",
+  'acc.kind.cardShort': "Kart",
+  'card.addTitle': "Kredi kartı ekle",
+  'card.editTitle': "Kartı düzenle",
+  'card.ph': "ör. Bonus kart",
+  'card.debtLabel': "Şu anki kart borcu",
+  'card.debtHint': "Takibe başladığın gün kartın toplam borcu. Borç yoksa boş bırak.",
+  'card.limit': "Kart limiti (isteğe bağlı)",
+  'card.dueDay': "Son ödeme günü (isteğe bağlı)",
+  'card.dueDayHint': "Ayın kaçında ödüyorsun? Ör. 15",
+  'card.dueDayPh': "ör. 15",
+  'card.howUse': "Kartla yaptığın harcamayı bu karttan gider olarak gir. Borcu ödediğinde bankadan karta transfer yap; böylece hiçbir şey iki kez sayılmaz.",
+  'card.debtNow': "Kart borcu: {amount}",
+  'card.noDebt': "Kart borcu yok",
+  'card.remaining': "Kalan limit: {amount}",
+  'card.due': "Son ödeme: {date}",
+  'card.pay': "Borcu öde",
+  'err.cardKind': "Kredi kartı yalnız banka hesabı olarak tutulabilir.",
+  'err.cardLimit': "Kart limiti sıfırdan büyük bir tutar olmalı.",
+  'err.cardDueDay': "Son ödeme günü 1 ile 31 arasında bir gün olmalı.",
+} as const;
